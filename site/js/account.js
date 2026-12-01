@@ -1,349 +1,78 @@
-/* Отметки, подборки, недавние и аккаунт.
-   Всё хранится в браузере (localStorage) и работает без входа. После входа изменения
-   копятся в очереди операций и уходят на сервер одной пачкой через пару секунд:
-   сервер хранит один JSON-документ с номером версии; при конфликте клиент берёт свежую
-   версию и заново применяет к ней свои операции. «Недавние» на сервер не уходят.
-   Подключается после common.js и до скрипта страницы. */
+/* Избранное и недавние — статическая версия для GitHub Pages: всё хранится только в браузере
+   (localStorage), сервера нет. Подключается после common.js и до скрипта страницы. */
 (function () {
   const I = window.I18N;
   const B = window.BAR;
-  const { DATA, byId, esc, title, subtitle, term, field, thumbHTML } = B;
+  const { byId, esc, title, subtitle, term, field, thumbHTML } = B;
 
   I.add({
     ru: {
-      "nav.cabinet": "Кабинет", "acc.signin": "Войти", "title.cabinet": "Кабинет — Барная карта",
-      "title.share": "Подборка — Барная карта",
-      "acc.list.fav": "Избранное", "acc.list.want": "Хочу попробовать", "acc.list.tried": "Пробовал(а)",
+      "nav.favs": "Избранное", "title.favs": "Избранное — Барная карта",
       "acc.fav.add": "В избранное", "acc.fav.on": "В избранном", "acc.fav.remove": "Убрать из избранного",
-      "acc.tolist": "В список…", "acc.menu.lists": "Отметки", "acc.menu.colls": "Подборки",
-      "acc.menu.newcoll": "Новая подборка", "acc.menu.newlist": "Новая категория", "acc.menu.cabinet": "Открыть кабинет →",
-      "acc.menu.name": "Название", "acc.menu.create": "Создать",
-      "acc.limit": "Достигнут предел: {what}.",
-      "acc.limit.lists": "не больше 27 своих категорий", "acc.limit.colls": "не больше 50 подборок",
-      "acc.limit.items": "не больше 500 коктейлей в одном списке",
-      "acc.untitled": "Без названия",
+      "favs.tab.fav": "Избранное", "favs.tab.recent": "Недавние",
+      "favs.text": "Избранное и история просмотров хранятся только в этом браузере.",
+      "favs.empty": "Здесь пока пусто", "favs.empty.text": "Нажмите сердечко на карточке коктейля или в его окне.",
+      "favs.rm": "убрать",
+      "favs.recent.text": "Последние {n} открытых коктейлей.", "favs.recent.clear": "Очистить историю",
+      "favs.recent.empty": "Вы ещё не открывали коктейли",
+      "favs.recent.empty.text": "Откройте любой рецепт в поиске — он появится здесь.",
     },
     en: {
-      "nav.cabinet": "Profile", "acc.signin": "Sign in", "title.cabinet": "Profile — Bar Map",
-      "title.share": "Collection — Bar Map",
-      "acc.list.fav": "Favorites", "acc.list.want": "Want to try", "acc.list.tried": "Tried",
+      "nav.favs": "Favorites", "title.favs": "Favorites — Bar Map",
       "acc.fav.add": "Add to favorites", "acc.fav.on": "In favorites", "acc.fav.remove": "Remove from favorites",
-      "acc.tolist": "Add to list…", "acc.menu.lists": "Marks", "acc.menu.colls": "Collections",
-      "acc.menu.newcoll": "New collection", "acc.menu.newlist": "New category", "acc.menu.cabinet": "Open profile →",
-      "acc.menu.name": "Name", "acc.menu.create": "Create",
-      "acc.limit": "Limit reached: {what}.",
-      "acc.limit.lists": "at most 27 custom categories", "acc.limit.colls": "at most 50 collections",
-      "acc.limit.items": "at most 500 cocktails per list",
-      "acc.untitled": "Untitled",
+      "favs.tab.fav": "Favorites", "favs.tab.recent": "Recent",
+      "favs.text": "Favorites and viewing history are stored in this browser only.",
+      "favs.empty": "Nothing here yet", "favs.empty.text": "Tap the heart on a cocktail card or in its window.",
+      "favs.rm": "remove",
+      "favs.recent.text": "The last {n} cocktails you opened.", "favs.recent.clear": "Clear history",
+      "favs.recent.empty": "You haven't opened any cocktails yet",
+      "favs.recent.empty.text": "Open any recipe in search — it will show up here.",
     },
   });
   const t = I.t;
 
-  /* ---------- локальное хранилище ---------- */
+  /* ---------- хранилище ---------- */
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* приватный режим */ } },
-    del(k) { try { localStorage.removeItem(k); } catch (_) { /* ignore */ } },
   };
-  const K = { state: "bar.state", pending: "bar.pending", ver: "bar.ver", auth: "bar.auth", pw: "bar.pw",
-              recent: "bar.recent", pulled: "bar.pulled", shares: "bar.shares" };
-  const BUILTIN = ["fav", "want", "tried"];
-  const LIMITS = { lists: 27, colls: 50, items: 500 };
-  const RECENT_MAX = 30;
+  const K = { fav: "bar.fav", recent: "bar.recent" };
+  const MAX_FAV = 500, RECENT_MAX = 30;
+  const known = ids => (Array.isArray(ids) ? ids : []).filter(id => typeof id === "string" && byId[id]);
 
-  const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [] });
-  function normalize(s) {
-    s = s && typeof s === "object" ? s : {};
-    const lists = Array.isArray(s.lists) ? s.lists : [];
-    const colls = Array.isArray(s.colls) ? s.colls : [];
-    const fix = l => ({ ...l, items: Array.isArray(l.items) ? l.items.filter(x => typeof x === "string") : [] });
-    return {
-      lists: [...BUILTIN.map(id => fix(lists.find(l => l.id === id) || { id })),
-              ...lists.filter(l => l && !BUILTIN.includes(l.id)).map(fix)],
-      colls: colls.filter(Boolean).map(fix),
-    };
-  }
-  const newId = p => p + "_" + (Math.random().toString(36).slice(2) + "00000000").slice(0, 8);
-
-  let state = normalize(LS.get(K.state));
-  let auth = LS.get(K.auth, null);
-  let pending = LS.get(K.pending, []);
-  let ver = LS.get(K.ver, 0);
-  let shares = LS.get(K.shares, {});
-
-  function save() {
-    LS.set(K.state, state); LS.set(K.pending, pending); LS.set(K.ver, ver); LS.set(K.shares, shares);
-  }
-
-  /* ---------- операции: одна и та же функция меняет и локальную, и серверную копию ---------- */
-  const find = (s, id) => s.lists.find(l => l.id === id) || s.colls.find(c => c.id === id);
-  function apply(s, op) {
-    const L = find(s, op.id);
-    switch (op.t) {
-      case "add": if (L && !L.items.includes(op.c) && L.items.length < LIMITS.items) L.items.unshift(op.c); break;
-      case "rm": if (L) L.items = L.items.filter(x => x !== op.c); break;
-      case "newList": if (!L) s.lists.push({ id: op.id, name: op.name, items: [] }); break;
-      case "newColl": if (!L) s.colls.unshift({ id: op.id, title: op.title, desc: op.desc || "",
-                                                 items: [...(op.items || [])], created: op.created || 0 }); break;
-      case "edit":
-        if (!L) break;
-        if (op.name != null && L.name != null) L.name = op.name;
-        if (op.title != null && L.title != null) L.title = op.title;
-        if (op.desc != null && L.title != null) L.desc = op.desc;
-        break;
-      case "del":
-        if (BUILTIN.includes(op.id)) break;
-        s.lists = s.lists.filter(x => x.id !== op.id);
-        s.colls = s.colls.filter(x => x.id !== op.id);
-        break;
-    }
-  }
-
+  let favs = known(LS.get(K.fav, []));
   const listeners = new Set();
   const emit = () => listeners.forEach(f => { try { f(); } catch (e) { console.error(e); } });
 
-  function mutate(op) {
-    apply(state, op);
-    if (auth) { pending.push(op); scheduleSync(); }
-    save();
+  const has = id => favs.includes(id);
+  function toggleFav(id, on) {
+    on = on ?? !has(id);
+    favs = on ? [id, ...favs.filter(x => x !== id)].slice(0, MAX_FAV) : favs.filter(x => x !== id);
+    LS.set(K.fav, favs);
     emit();
   }
-
+  const recent = () => known(LS.get(K.recent, []));
+  function pushRecent(id) {
+    LS.set(K.recent, [id, ...LS.get(K.recent, []).filter(x => x !== id)].slice(0, RECENT_MAX));
+  }
   // другая вкладка что-то поменяла — подхватываем
   window.addEventListener("storage", e => {
-    if (e.key === K.state || e.key === K.auth) {
-      state = normalize(LS.get(K.state)); auth = LS.get(K.auth, null);
-      pending = LS.get(K.pending, []); ver = LS.get(K.ver, 0); shares = LS.get(K.shares, {});
-      emit();
-    }
+    if (e.key === K.fav) favs = known(LS.get(K.fav, []));
+    if (e.key === K.fav || e.key === K.recent) emit();
   });
 
-  /* ---------- сервер ---------- */
-  async function api(path, opts = {}) {
-    const method = opts.method || "GET";
-    const headers = {};
-    if (opts.body) headers["Content-Type"] = "application/json";
-    if (method !== "GET") headers["X-Bar"] = "1";
-    let r;
-    try {
-      r = await fetch("/api/" + path, { method, headers, credentials: "same-origin", keepalive: !!opts.keepalive,
-                                         body: opts.body ? JSON.stringify(opts.body) : undefined });
-    } catch (_) {
-      const e = new Error("offline"); e.status = 0; throw e;
-    }
-    let j = {};
-    try { j = await r.json(); } catch (_) { /* пусто */ }
-    if (!r.ok) {
-      if (r.status === 401 && auth && !opts.noLogout) dropAuth();
-      const e = new Error(j.error || "http_" + r.status); e.status = r.status; e.data = j; throw e;
-    }
-    return j;
-  }
-
-  let timer = null, syncing = null;
-  function scheduleSync(delay = 2500) {
-    clearTimeout(timer);
-    timer = setTimeout(() => sync(), delay);
-  }
-  function rebase(srv) {
-    const s = normalize(srv.data);
-    pending.forEach(op => apply(s, op));
-    state = s; ver = srv.version; shares = srv.shares || shares;
-  }
-  /** Отправить накопленные изменения. Возвращает промис — им пользуется «Поделиться». */
-  function sync() {
-    if (!auth || !pending.length) return Promise.resolve();
-    if (syncing) return syncing;
-    clearTimeout(timer);
-    syncing = (async () => {
-      let retry = 0;
-      try {
-        for (let tries = 0; tries < 3; tries++) {
-          const n = pending.length;
-          try {
-            const r = await api("state", { method: "PUT", body: { base: ver, data: state } });
-            ver = r.version; shares = r.shares || shares;
-            pending = pending.slice(n);
-            break;
-          } catch (e) {
-            if (e.status !== 409) throw e;
-            rebase(e.data);
-          }
-        }
-      } catch (e) {
-        if (e.status === 400 || e.status === 413) pending = [];    // сервер не примет — не долбим его
-        else if (e.status !== 401) retry = e.status === 429 ? 30000 : 15000;
-      } finally {
-        syncing = null;
-        save(); emit();
-        if (pending.length && auth) scheduleSync(retry || 2500);
-      }
-    })();
-    return syncing;
-  }
-  // уходим со страницы — отправляем хвост без ожидания ответа
-  window.addEventListener("pagehide", () => {
-    if (auth && pending.length && !syncing)
-      api("state", { method: "PUT", keepalive: true, body: { base: ver, data: state } })
-        .then(r => { ver = r.version; pending = []; save(); }).catch(() => {});
-  });
-
-  /** Забрать свежую версию с сервера (не чаще раза в 30 секунд, если не force). */
-  async function pull(force) {
-    if (!auth) return;
-    if (!force && Date.now() - LS.get(K.pulled, 0) < 30000) return;
-    LS.set(K.pulled, Date.now());
-    try {
-      const srv = await api("state");
-      rebase(srv);
-      save(); emit();
-      if (pending.length) sync();
-    } catch (_) { /* офлайн — работаем с локальной копией */ }
-  }
-
-  /* ---------- proof-of-work: SHA-256 на чистом JS (WebCrypto слишком медленный на миллион вызовов) ---------- */
-  const KK = new Uint32Array([
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
-  const W = new Uint32Array(64);
-  /** SHA-256 ASCII-строки; возвращает первые два 32-битных слова — больше для проверки не нужно. */
-  function sha256head(str) {
-    const len = str.length, nb = (len + 9 + 63) >> 6;
-    const M = new Uint32Array(nb * 16);
-    for (let i = 0; i < len; i++) M[i >> 2] |= str.charCodeAt(i) << (24 - (i & 3) * 8);
-    M[len >> 2] |= 0x80 << (24 - (len & 3) * 8);
-    M[nb * 16 - 1] = len * 8;
-    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a,
-        h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
-    for (let b = 0; b < nb; b++) {
-      for (let i = 0; i < 16; i++) W[i] = M[b * 16 + i];
-      for (let i = 16; i < 64; i++) {
-        const x = W[i - 15], y = W[i - 2];
-        const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
-        const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
-        W[i] = W[i - 16] + s0 + W[i - 7] + s1;
-      }
-      let a = h0, bb = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
-      for (let i = 0; i < 64; i++) {
-        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
-        const t1 = (h + S1 + ((e & f) ^ (~e & g)) + KK[i] + W[i]) | 0;
-        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
-        const t2 = (S0 + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
-        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
-      }
-      h0 = (h0 + a) | 0; h1 = (h1 + bb) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
-      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
-    }
-    return [h0 >>> 0, h1 >>> 0];
-  }
-  const zeroBits = (h, bits) => bits <= 32 ? (h[0] >>> (32 - bits)) === 0
-    : h[0] === 0 && (h[1] >>> (64 - bits)) === 0;
-  async function solvePow(c, bits) {
-    for (let n = 0; n < 2 ** 31; n++) {
-      if (zeroBits(sha256head(c + ":" + n), bits)) return String(n);
-      if (n % 25000 === 24999) await new Promise(r => setTimeout(r, 0));   // не замораживаем страницу
-    }
-    throw new Error("pow_failed");
-  }
-
-  /* ---------- вход, регистрация, выход ---------- */
-  function guestOps(g, s) {
-    const ops = [];
-    for (const l of g.lists) {
-      let id = l.id;
-      if (!BUILTIN.includes(id)) {
-        const same = s.lists.find(x => x.name && String(x.name).toLowerCase() === String(l.name).toLowerCase());
-        if (same) id = same.id;
-        else ops.push({ t: "newList", id, name: l.name });
-      }
-      for (const c of [...l.items].reverse()) ops.push({ t: "add", id, c });
-    }
-    for (const c of [...g.colls].reverse())
-      if (!find(s, c.id)) ops.push({ t: "newColl", id: c.id, title: c.title, desc: c.desc, items: c.items, created: c.created });
-    return ops;
-  }
-  async function authenticate(kind, login, password) {
-    const p = await api("pow");
-    const n = await solvePow(p.c, p.bits);
-    const r = await api(kind, { method: "POST", noLogout: true, body: { login, password, pow: { c: p.c, n } } });
-    auth = { login: r.login, created: r.created };
-    LS.set(K.auth, auth);
-    LS.set(K.pw, password);
-    // данные, собранные без входа, переносим в аккаунт
-    const guest = state;
-    const srv = await api("state");
-    pending = guestOps(guest, normalize(srv.data));
-    rebase(srv);
-    LS.set(K.pulled, Date.now());
-    save(); emit();
-    await sync();
-    return auth;
-  }
-  function dropAuth() {
-    auth = null; state = blank(); pending = []; ver = 0; shares = {};
-    clearTimeout(timer);
-    [K.auth, K.pw, K.pulled].forEach(LS.del);
-    save(); emit();
-  }
-  async function logout() {
-    await sync().catch(() => {});
-    try { await api("logout", { method: "POST" }); } catch (_) { /* всё равно выходим */ }
-    dropAuth();
-  }
-
-  /* ---------- недавние ---------- */
-  const recent = () => LS.get(K.recent, []).filter(id => byId[id]);
-  function pushRecent(id) {
-    const r = [id, ...LS.get(K.recent, []).filter(x => x !== id)].slice(0, RECENT_MAX);
-    LS.set(K.recent, r);
-  }
-
-  /* ---------- удобные функции ---------- */
-  const has = (lid, cid) => { const L = find(state, lid); return !!L && L.items.includes(cid); };
-  const listName = l => l.title != null ? (l.title || t("acc.untitled"))
-    : BUILTIN.includes(l.id) ? t("acc.list." + l.id) : (l.name || t("acc.untitled"));
-  function limitAlert(what) { alert(t("acc.limit", { what: t("acc.limit." + what) })); }
-  function toggle(lid, cid, on) {
-    const L = find(state, lid);
-    if (!L) return;
-    on = on ?? !L.items.includes(cid);
-    if (on && L.items.length >= LIMITS.items) return limitAlert("items");
-    mutate({ t: on ? "add" : "rm", id: lid, c: cid });
-  }
-  function createList(name) {
-    if (state.lists.length - BUILTIN.length >= LIMITS.lists) return limitAlert("lists"), null;
-    const id = newId("l");
-    mutate({ t: "newList", id, name: String(name).trim().slice(0, 40) || t("acc.untitled") });
-    return id;
-  }
-  function createColl(title, items = [], desc = "") {
-    if (state.colls.length >= LIMITS.colls) return limitAlert("colls"), null;
-    const id = newId("c");
-    mutate({ t: "newColl", id, title: String(title).trim().slice(0, 80) || t("acc.untitled"),
-             desc: String(desc).slice(0, 500), items: items.slice(0, LIMITS.items), created: Date.now() });
-    return id;
-  }
-
-  /* ---------- сердечко на карточке ---------- */
+  /* ---------- сердечко ---------- */
   const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.4-9.5C1.4 7.6 3.6 4.3 7 4.3c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z"/></svg>`;
   function favBtn(id) {
-    const on = has("fav", id);
-    const label = t(on ? "acc.fav.remove" : "acc.fav.add");
+    const on = has(id), label = t(on ? "acc.fav.remove" : "acc.fav.add");
     return `<span class="fav-btn${on ? " on" : ""}" role="button" tabindex="0" data-fav="${esc(id)}"
       aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}">${HEART}</span>`;
   }
   function refreshHearts() {
     document.querySelectorAll("[data-fav]").forEach(el => {
-      const on = has("fav", el.dataset.fav);
+      const on = has(el.dataset.fav), label = t(on ? "acc.fav.remove" : "acc.fav.add");
       el.classList.toggle("on", on);
       el.setAttribute("aria-pressed", on);
-      const label = t(on ? "acc.fav.remove" : "acc.fav.add");
       el.setAttribute("aria-label", label); el.title = label;
       const txt = el.querySelector(".fav-txt");
       if (txt) txt.textContent = t(on ? "acc.fav.on" : "acc.fav.add");
@@ -354,13 +83,13 @@
     const el = e.target.closest && e.target.closest("[data-fav]");
     if (!el) return;
     e.preventDefault(); e.stopPropagation();
-    toggle("fav", el.dataset.fav);
+    toggleFav(el.dataset.fav);
   }, true);
   document.addEventListener("keydown", e => {
     const el = (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-fav]");
     if (!el) return;
     e.preventDefault(); e.stopPropagation();
-    toggle("fav", el.dataset.fav);
+    toggleFav(el.dataset.fav);
   }, true);
 
   /** Карточка коктейля — как в поиске, с сердечком. extra — HTML внизу карточки. */
@@ -380,78 +109,18 @@
     </button>`;
   }
 
-  /* ---------- кнопки в окне коктейля ---------- */
-  let openId = null;
-  function actionsHTML(id) {
-    return `<div class="acc-actions">
-      <button type="button" class="acc-btn fav-big" data-fav="${esc(id)}">${HEART}<span class="fav-txt"></span></button>
-      <div class="acc-menu-wrap">
-        <button type="button" class="acc-btn" data-acc-menu aria-haspopup="true" aria-expanded="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${esc(t("acc.tolist"))}</button>
-        <div class="acc-menu" hidden></div>
-      </div>
-    </div>`;
-  }
-  function menuHTML(id) {
-    const row = l => `<label class="acc-check"><input type="checkbox" data-in="${esc(l.id)}" ${l.items.includes(id) ? "checked" : ""}>
-      <span>${esc(listName(l))}</span><i>${l.items.length}</i></label>`;
-    return `
-      <div class="acc-menu-sec">${esc(t("acc.menu.lists"))}</div>
-      ${state.lists.map(row).join("")}
-      <form class="acc-new" data-new="list"><input maxlength="40" placeholder="${esc(t("acc.menu.newlist"))}" aria-label="${esc(t("acc.menu.newlist"))}"><button>+</button></form>
-      <div class="acc-menu-sec">${esc(t("acc.menu.colls"))}</div>
-      ${state.colls.map(row).join("")}
-      <form class="acc-new" data-new="coll"><input maxlength="80" placeholder="${esc(t("acc.menu.newcoll"))}" aria-label="${esc(t("acc.menu.newcoll"))}"><button>+</button></form>
-      <a class="acc-menu-foot" href="cabinet.html">${esc(t("acc.menu.cabinet"))}</a>`;
-  }
-  function renderMenu(menu) {
-    const focused = document.activeElement && menu.contains(document.activeElement) ? document.activeElement.closest("form")?.dataset.new : null;
-    menu.innerHTML = menuHTML(openId);
-    if (focused) menu.querySelector(`[data-new="${focused}"] input`).focus();
-  }
+  /* ---------- окно коктейля: кнопка «В избранное» и запись в недавние ---------- */
   document.addEventListener("bar:cocktail", e => {
     const { id, modal } = e.detail;
-    openId = id;
     pushRecent(id);
     const head = modal.querySelector(".modal-head");
     if (!head) return;
-    head.insertAdjacentHTML("beforeend", actionsHTML(id));
+    head.insertAdjacentHTML("beforeend", `<div class="acc-actions">
+      <button type="button" class="acc-btn fav-big" data-fav="${esc(id)}">${HEART}<span class="fav-txt"></span></button></div>`);
     refreshHearts();
-    const wrap = head.querySelector(".acc-menu-wrap");
-    const btn = wrap.querySelector("[data-acc-menu]"), menu = wrap.querySelector(".acc-menu");
-    const show = on => {
-      menu.hidden = !on; btn.setAttribute("aria-expanded", on);
-      if (!on) return;
-      renderMenu(menu);
-      // на узком экране кнопка справа — сдвигаем меню влево, чтобы оно не вылезало за край
-      menu.style.left = "0px";
-      const over = menu.getBoundingClientRect().right - (document.documentElement.clientWidth - 10);
-      if (over > 0) menu.style.left = -over + "px";
-    };
-    btn.addEventListener("click", () => show(menu.hidden));
-    modal.addEventListener("click", ev => { if (!menu.hidden && !wrap.contains(ev.target)) show(false); });
-    menu.addEventListener("change", ev => {
-      const cb = ev.target.closest("[data-in]");
-      if (cb) toggle(cb.dataset.in, id, cb.checked);
-    });
-    menu.addEventListener("submit", ev => {
-      ev.preventDefault();
-      const f = ev.target, name = f.querySelector("input").value.trim();
-      if (!name) return;
-      const lid = f.dataset.new === "list" ? createList(name) : createColl(name);
-      if (lid) toggle(lid, id, true);
-      renderMenu(menu);
-    });
-    menu.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.stopPropagation(); show(false); btn.focus(); } });
-  });
-  listeners.add(() => {
-    refreshHearts();
-    const menu = document.querySelector(".modal-back.open .acc-menu:not([hidden])");
-    if (menu && openId) renderMenu(menu);
-    mountHeader();
   });
 
-  /* ---------- ссылка на кабинет в шапке ---------- */
+  /* ---------- ссылка на избранное в шапке ---------- */
   function mountHeader() {
     const bar = document.querySelector(".topbar");
     if (!bar) return;
@@ -459,45 +128,22 @@
     if (!a) {
       a = document.createElement("a");
       a.className = "acc-link";
-      a.href = "cabinet.html";
+      a.href = "favorites.html";
       bar.appendChild(a);
     }
-    if (/cabinet\.html$/.test(location.pathname)) a.classList.add("active");
-    const label = auth ? auth.login : t("acc.signin");
-    a.title = t("nav.cabinet");
-    a.setAttribute("aria-label", `${t("nav.cabinet")}: ${label}`);
-    a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span>${esc(label)}</span>`;
-    a.classList.toggle("in", !!auth);
+    a.classList.toggle("active", /favorites\.html$/.test(location.pathname));
+    a.title = t("nav.favs");
+    a.setAttribute("aria-label", `${t("nav.favs")}: ${favs.length}`);
+    a.innerHTML = `${HEART}<span>${favs.length || t("nav.favs")}</span>`;
+    a.classList.toggle("in", favs.length > 0);
   }
   mountHeader();
+  listeners.add(() => { refreshHearts(); mountHeader(); });
 
   window.ACC = {
-    get state() { return state; }, get auth() { return auth; }, get shares() { return shares; },
-    get pending() { return pending.length; },
-    BUILTIN, LIMITS, has, toggle, mutate, createList, createColl, listName, recent, find: id => find(state, id),
+    get favs() { return favs; }, has, toggleFav, recent, cardHTML, favBtn,
     clearRecent: () => { LS.set(K.recent, []); emit(); },
-    password: () => LS.get(K.pw, null),
-    /** Сменить пароль; сервер завершает остальные сессии и возвращает свежий /api/me. */
-    async changePassword(oldPw, newPw) {
-      const me = await api("password", { method: "POST", body: { old: oldPw, new: newPw } });
-      LS.set(K.pw, newPw);
-      emit();
-      return me;
-    },
-    on: fn => listeners.add(fn), api, sync, pull, logout, authenticate, cardHTML, favBtn,
-    async share(collId) {
-      await sync();
-      if (pending.length) throw new Error("not_synced");
-      const r = await api("share", { method: "POST", body: { coll: collId } });
-      shares = r.shares; save(); emit();
-      return r.slug;
-    },
-    async unshare(collId) {
-      const r = await api("share/" + encodeURIComponent(shares[collId]), { method: "DELETE" });
-      shares = r.shares; save(); emit();
-    },
+    on: fn => listeners.add(fn),
   };
   B.favBtn = favBtn;
-
-  pull();
 })();
