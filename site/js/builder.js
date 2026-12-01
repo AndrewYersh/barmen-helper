@@ -12,11 +12,12 @@
   for (const s of sets) for (const i of s.ing) total.set(i, (total.get(i) || 0) + 1);
 
   let sel = [];   // выбранный набор
+  let excl = [];  // исключённые: коктейли с ними не показываем
   let filter = "";
 
   /* ---------- расчёт ---------- */
   function analyse() {
-    const hits = sets.filter(s => sel.every(i => s.ing.has(i)));
+    const hits = sets.filter(s => sel.every(i => s.ing.has(i)) && !excl.some(i => s.ing.has(i)));
     const partners = new Map();
     for (const s of hits) for (const i of s.ing) if (!sel.includes(i)) partners.set(i, (partners.get(i) || 0) + 1);
     const ranked = [...partners.entries()].sort((a, b) =>
@@ -34,9 +35,10 @@
         .sort((a, b) => (total.get(b) || 0) - (total.get(a) || 0) || cmp(ingName(a), ingName(b)));
       if (!names.length) continue;
       html += `<div class="cat-title"><span class="cat-dot" style="background:${catColor(cat)}"></span>${esc(term(cat))}</div>`;
-      html += names.map(n => `<button class="ing-item ${sel.includes(n) ? "on" : ""}" data-ing="${esc(n)}">
-          <span>${esc(ingName(n))}</span><span class="n">${total.get(n) || 0}</span>
-          <span class="add" data-add title="${t("builder.add")}">+</span></button>`).join("");
+      html += names.map(n => `<button class="ing-item ${sel.includes(n) ? "on" : excl.includes(n) ? "ex" : ""}" data-ing="${esc(n)}">
+          <span class="nm">${esc(ingName(n))}</span><span class="n">${total.get(n) || 0}</span>
+          <span class="add" data-add title="${t("builder.add")}">+</span>
+          <span class="add exc" data-exc title="${t("builder.exclude")}">−</span></button>`).join("");
     }
     $("ingList").innerHTML = html || `<p style="color:var(--muted);padding:12px">${t("builder.nothing")}</p>`;
   }
@@ -83,7 +85,8 @@
   /** Выбранный набор в центре схемы: у каждого ингредиента свой кружок с «×» — клик убирает его. */
   // ext — сколько места от центра до соседей: под него подгоняем размер кружков
   function centerSVG(C, CR, FS, ext) {
-    const k = sel.length;
+    const items = [...sel.map(n => [n, false]), ...excl.map(n => [n, true])];   // [имя, исключён]
+    const k = items.length;
     const gap = k === 1 ? 0 : k === 2 ? 1.08 : 1.06 / Math.sin(Math.PI / k);                // кружки не перекрываются
     const nr = k === 1 ? CR : Math.min(k === 2 ? CR * .8 : CR * .7, ext / (gap + 1));          // радиус кружка
     const ring = nr * gap;
@@ -103,18 +106,20 @@
       }
       return [fit(best[0]), fit(best[1])];
     }
-    const nodes = sel.map((n, i) => {
+    const nodes = items.map(([n, ex], i) => {
       const a = -Math.PI / 2 + (i / k) * Math.PI * 2 + (k === 2 ? Math.PI / 2 : 0);
       const x = C + ring * Math.cos(a), y = C + ring * Math.sin(a);
       const ls = lines(ingName(n));
       const text = ls.map((l, j) => `<text x="${x}" y="${y + fs / 3 + (j - (ls.length - 1) / 2) * fs * 1.2}"
           text-anchor="middle" style="font-size:${fs.toFixed(1)}px">${esc(l)}</text>`).join("");
       const br = Math.max(9, nr * .26), bx = x + nr * .72, by = y - nr * .72;
-      return `<g class="node center" data-remove="${esc(n)}" tabindex="0" role="button"
-          aria-label="${esc(t("builder.center.aria", { name: ingName(n) }))}">
-        <title>${esc(t("builder.center.tip", { name: ingName(n) }))}</title>
-        <circle class="body" cx="${x}" cy="${y}" r="${nr}" fill="#e0a458" stroke="#120f0d" stroke-width="4"/>
+      const d = nr * .62;   // зачёркивание исключённого
+      return `<g class="node center${ex ? " ex" : ""}" data-remove="${esc(n)}" tabindex="0" role="button"
+          aria-label="${esc(t(ex ? "builder.ex.aria" : "builder.center.aria", { name: ingName(n) }))}">
+        <title>${esc(t(ex ? "builder.ex.tip" : "builder.center.tip", { name: ingName(n) }))}</title>
+        <circle class="body" cx="${x}" cy="${y}" r="${nr}" fill="${ex ? "#2b221d" : "#e0a458"}" stroke="#120f0d" stroke-width="4"/>
         ${text}
+        ${ex ? `<path class="strike" d="M${x - d} ${y + d}L${x + d} ${y - d}"/>` : ""}
         <g class="x"><circle cx="${bx}" cy="${by}" r="${br}"/>
           <path d="M${bx - br * .38} ${by - br * .38}L${bx + br * .38} ${by + br * .38}M${bx + br * .38} ${by - br * .38}L${bx - br * .38} ${by + br * .38}"/></g>
       </g>`;
@@ -125,7 +130,7 @@
   /* ---------- правая панель ---------- */
   function renderDetail() {
     const box = $("detail");
-    if (!sel.length) {
+    if (!sel.length && !excl.length) {
       const popular = [...total.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
       box.innerHTML = `<div class="placeholder-start"><div>
         <b>${t("builder.start.title")}</b>
@@ -139,19 +144,24 @@
     const max = ranked.length ? ranked[0][1] : 1;
     const chips = sel.map(n => `<span class="set-chip"><span class="cat-dot" style="background:${catColor(ingCategory(n))}"></span>
         ${esc(ingName(n))}${infoBtn(n)}<button data-remove="${esc(n)}" aria-label="${esc(t("builder.remove", { name: ingName(n) }))}">×</button></span>`)
-      .join(`<span class="set-plus">+</span>`);
+      .join(`<span class="set-plus">+</span>`)
+      + (excl.length ? `<span class="label without">${t("builder.without")}</span>` + excl.map(n => `<span class="set-chip ex">
+        <span class="ex-mark" aria-hidden="true">⊘</span>${esc(ingName(n))}${infoBtn(n)}<button data-remove="${esc(n)}"
+        aria-label="${esc(t("builder.ex.aria", { name: ingName(n) }))}">×</button></span>`).join("") : "");
     const pairs = ranked.slice(0, LIST_N).map(([n, k]) => `<button class="pair" data-add-ing="${esc(n)}"
         title="${t("builder.pair.tip", { k, n: hits.length, p: Math.round(100 * k / hits.length) })}">
         <span class="nm"><span class="cat-dot" style="background:${catColor(ingCategory(n))}"></span><span>${esc(ingName(n))}</span></span>
         <span class="bar"><i style="width:${100 * k / max}%;background:${catColor(ingCategory(n))}"></i></span>
-        <span class="v">${k}</span></button>`).join("");
+        <span class="v">${k}</span>
+        <span class="pair-ex" data-exc-ing="${esc(n)}" role="button" tabindex="0"
+          title="${esc(t("builder.exclude.name", { name: ingName(n) }))}" aria-label="${esc(t("builder.exclude.name", { name: ingName(n) }))}">−</span></button>`).join("");
     const cocktails = hits.map(s => `<button class="mini-card" data-id="${esc(s.c.id)}">
         <span class="ph">${s.c.image ? "" : glassSVG(s.c, { mini: true })}</span>${esc(title(s.c))}</button>`).join("");
     const word = n => plural(n, ["коктейле", "коктейлях", "коктейлях"], ["cocktail", "cocktails"]);
 
     box.innerHTML = `
       <div class="set-bar"><span class="label">${t("builder.set")}</span>${chips}
-        ${sel.length > 1 ? `<button class="clear-btn" data-reset>${t("builder.reset")}</button>` : ""}</div>
+        ${sel.length + excl.length > 1 ? `<button class="clear-btn" data-reset>${t("builder.reset")}</button>` : ""}</div>
       <div class="detail-grid">
         <div>
           <div class="graph-box">${graphSVG(ranked, hits)}</div>
@@ -163,36 +173,41 @@
         </div>
       </div>
       <h4 class="section-title" style="margin-top:26px">${t("builder.in", { n: hits.length, word: word(hits.length) })}</h4>
-      <div class="mini-cards">${cocktails || `<span style="color:var(--muted)">${t("builder.in.none")}</span>`}</div>`;
+      <div class="mini-cards">${cocktails || `<span style="color:var(--muted)">${t(excl.length ? "builder.in.none.ex" : "builder.in.none")}</span>`}</div>`;
   }
 
   const picker = sheet(document.querySelector(".ing-panel"), { title: t("builder.ingredients"), anchor: $("builder") });
   function render() {
     renderList();
     renderDetail();
-    picker.setLabel(`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">${sel.length ? esc(sel.map(ingName).join(" + ")) : t("builder.ingredients")}</span><span class="chev">▾</span>`);
-    writeHash({ ing: sel.join(",") });
+    picker.setLabel(`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">${sel.length || excl.length ? esc([sel.map(ingName).join(" + "), ...excl.map(n => "− " + ingName(n))].filter(Boolean).join("  ")) : t("builder.ingredients")}</span><span class="chev">▾</span>`);
+    writeHash({ ing: sel.join(","), ex: excl.join(",") });
   }
 
   /* ---------- события ---------- */
-  const add = n => { if (!sel.includes(n)) sel.push(n); render(); };
-  const only = n => { sel = [n]; render(); };
+  const add = n => { excl = excl.filter(x => x !== n); if (!sel.includes(n)) sel.push(n); render(); };
+  const exclude = n => { sel = sel.filter(x => x !== n); if (!excl.includes(n)) excl.push(n); render(); };
+  const drop = n => { sel = sel.filter(x => x !== n); excl = excl.filter(x => x !== n); render(); };   // снять выбор или исключение
+  const only = n => { sel = [n]; excl = excl.filter(x => x !== n); render(); };   // исключения сохраняем
 
   $("ingQ").addEventListener("input", e => { filter = e.target.value; renderList(); });
   $("ingList").addEventListener("click", e => {
     const item = e.target.closest("[data-ing]");
     if (!item) return;
     if (e.target.closest("[data-add]")) return add(item.dataset.ing);
+    if (e.target.closest("[data-exc]")) return exclude(item.dataset.ing);
     picker.closeOnMobile();
     only(item.dataset.ing);
   });
   $("detail").addEventListener("click", e => {
     const t = e.target;
+    const x = t.closest("[data-exc-ing]");
+    if (x) return exclude(x.dataset.excIng);
     const a = t.closest("[data-add-ing]");
     if (a) return add(a.dataset.addIng);
     const r = t.closest("[data-remove]");
-    if (r) { sel = sel.filter(n => n !== r.dataset.remove); return render(); }
-    if (t.closest("[data-reset]")) { sel = []; return render(); }
+    if (r) return drop(r.dataset.remove);
+    if (t.closest("[data-reset]")) { sel = []; excl = []; return render(); }
     const p = t.closest("[data-pick]");
     if (p) return only(p.dataset.pick);
     const c = t.closest("[data-id]");
@@ -200,13 +215,14 @@
   });
   $("detail").addEventListener("keydown", e => {
     if (e.key !== "Enter" && e.key !== " ") return;
+    const x = e.target.closest && e.target.closest("[data-exc-ing]");
+    if (x) { e.preventDefault(); e.stopPropagation(); return exclude(x.dataset.excIng); }
     const a = e.target.closest && e.target.closest("[data-add-ing]");
     if (a) { e.preventDefault(); return add(a.dataset.addIng); }
     const r = e.target.closest && e.target.closest("g[data-remove]");   // кружок в центре схемы
     if (r) {
       e.preventDefault();
-      sel = sel.filter(n => n !== r.dataset.remove);
-      render();
+      drop(r.dataset.remove);
       $("detail").querySelector(".graph-box .node")?.focus();          // фокус не теряется
     }
   });
@@ -226,6 +242,7 @@
   function fromHash() {
     const h = readHash();
     sel = (h.ing || "").split(",").filter(n => DATA.ingredients[n]);
+    excl = (h.ex || "").split(",").filter(n => DATA.ingredients[n] && !sel.includes(n));
     closeModal();
     render();
   }

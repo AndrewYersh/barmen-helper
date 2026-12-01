@@ -389,6 +389,9 @@ em, i, cite, address { font-style: normal; }
 }
 .ing-item:hover .add { opacity: 1; }
 .ing-item .add:hover { border-color: var(--amber); color: var(--amber); }
+.ing-item .add.exc:hover { border-color: var(--st-strong); color: var(--st-strong); }
+.ing-item.ex { color: var(--faint); }
+.ing-item.ex .nm { text-decoration: line-through; text-decoration-color: var(--st-strong); }
 
 .detail { padding: 22px 26px 26px; min-height: 520px; }
 .set-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -404,6 +407,9 @@ em, i, cite, address { font-style: normal; }
 }
 .set-chip button:hover { color: var(--text); background: var(--line); }
 .set-plus { color: var(--faint); }
+.set-bar .label.without { margin-left: 10px; color: var(--st-strong); }
+.set-chip.ex { border-color: color-mix(in srgb, var(--st-strong) 45%, var(--line)); background: none; color: var(--muted); }
+.set-chip .ex-mark { color: var(--st-strong); margin-right: -2px; }
 
 .detail-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 26px; margin-top: 18px; }
 .graph-box {
@@ -424,6 +430,10 @@ em, i, cite, address { font-style: normal; }
 .graph-box .node.center:hover .x circle { fill: #d9694a; stroke: #d9694a; }
 .graph-box .node.center:hover .x path { stroke: #1a1310; }
 .graph-box .node.center:focus { outline: none; }
+.graph-box .node.center.ex text { fill: var(--muted); font-weight: 400; }
+.graph-box .node.center.ex .body { stroke: #d9694a; stroke-dasharray: 5 4; stroke-width: 2.5; }
+.graph-box .node.center.ex .strike { stroke: #d9694a; stroke-width: 2.5; stroke-linecap: round; opacity: .8; }
+.graph-box .node.center.ex:hover .body { stroke-dasharray: none; }
 .graph-hint { color: var(--faint); font-size: 12px; margin-top: 8px; text-align: center; }
 
 .section-title {
@@ -432,7 +442,7 @@ em, i, cite, address { font-style: normal; }
 }
 .pairs { display: grid; gap: 4px; }
 .pair {
-  display: grid; grid-template-columns: 1fr 110px 34px; align-items: center; gap: 10px;
+  display: grid; grid-template-columns: 1fr 110px 34px 24px; align-items: center; gap: 10px;
   padding: 5px 8px; border-radius: 8px; border: 0; background: none; cursor: pointer; text-align: left;
 }
 .pair:hover { background: var(--surface-2); }
@@ -441,6 +451,12 @@ em, i, cite, address { font-style: normal; }
 .bar { height: 6px; border-radius: 3px; background: var(--bg-2); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 3px; }
 .pair .v { text-align: right; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pair-ex {
+  width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center;
+  color: var(--muted); font-size: 15px; line-height: 1; opacity: 0; transition: opacity .1s;
+}
+.pair:hover .pair-ex, .pair-ex:focus-visible { opacity: 1; }
+.pair-ex:hover { border-color: var(--st-strong); color: var(--st-strong); }
 
 .mini-cards { display: flex; flex-wrap: wrap; gap: 8px; }
 .mini-card {
@@ -574,7 +590,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 @media (hover: none) {
-  .ing-item .add { opacity: 1; }
+  .ing-item .add, .pair-ex { opacity: 1; }
   .card:hover { transform: none; box-shadow: none; }
 }
 
@@ -692,7 +708,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .placeholder-start { min-height: 280px; }
   .bar-summary { font-size: 21px; }
   .unlock { padding: 10px 12px; margin-bottom: 14px; }
-  .pair { grid-template-columns: 1fr 70px 30px; padding: 8px 6px; }
+  .pair { grid-template-columns: 1fr 70px 30px 26px; padding: 8px 6px; }
+  .pair-ex { opacity: 1; width: 26px; height: 26px; }
   .graph-box .node text { font-size: 24px; }
   .graph-box .node text.cnt { font-size: 18px; }
   .graph-hint { font-size: 11px; }
