@@ -1,0 +1,117 @@
+"""Тесты бэкенда: python -m pytest server -q"""
+import hashlib
+import importlib
+import os
+import sys
+import tempfile
+
+import pytest
+from fastapi.testclient import TestClient
+
+H = {"X-Bar": "1"}
+
+
+@pytest.fixture()
+def client():
+    d = tempfile.mkdtemp()
+    os.environ.update(BAR_DB=os.path.join(d, "t.sqlite3"), BAR_POW_BITS="6", BAR_COOKIE_SECURE="0", BAR_SITE_DIR="")
+    sys.path.insert(0, os.path.dirname(__file__))
+    import app as mod
+    mod = importlib.reload(mod)
+    with TestClient(mod.app) as c:
+        c.mod = mod
+        yield c
+
+
+def solve(c):
+    p = c.get("/api/pow").json()
+    n = 0
+    while int.from_bytes(hashlib.sha256(f"{p['c']}:{n}".encode()).digest(), "big") >> (256 - p["bits"]):
+        n += 1
+    return {"c": p["c"], "n": str(n)}
+
+
+def reg(c, login="andrew", pw="secret123"):
+    return c.post("/api/register", json={"login": login, "password": pw, "pow": solve(c)}, headers=H)
+
+
+def test_register_login_logout(client):
+    assert reg(client).status_code == 200
+    assert client.get("/api/me").json()["login"] == "andrew"
+    assert reg(client, "ANDREW").status_code == 409                     # логин без учёта регистра
+    client.post("/api/logout", headers=H)
+    assert client.get("/api/me").status_code == 401
+    bad = client.post("/api/login", json={"login": "andrew", "password": "nope", "pow": solve(client)}, headers=H)
+    assert bad.status_code == 401
+    ok = client.post("/api/login", json={"login": "andrew", "password": "secret123", "pow": solve(client)}, headers=H)
+    assert ok.status_code == 200 and client.get("/api/me").status_code == 200
+
+
+def test_pow_required_and_single_use(client):
+    p = solve(client)
+    r = client.post("/api/register", json={"login": "a1b", "password": "secret123", "pow": {"c": p["c"], "n": "x"}}, headers=H)
+    assert r.json()["error"] == "bad_pow"
+    assert client.post("/api/register", json={"login": "a1b", "password": "secret123", "pow": p}, headers=H).status_code == 200
+    r = client.post("/api/register", json={"login": "a2b", "password": "secret123", "pow": p}, headers=H)
+    assert r.json()["error"] == "bad_pow"
+
+
+def test_csrf_header_required(client):
+    r = client.post("/api/register", json={"login": "x", "password": "y", "pow": {"c": "", "n": ""}})
+    assert r.status_code == 403
+
+
+def test_state_versioning_and_conflict(client):
+    reg(client)
+    s = client.get("/api/state").json()
+    assert s["version"] == 0
+    data = {"lists": [{"id": "fav", "items": ["negroni", "negroni", "BAD ID"]}],
+            "colls": [{"id": "c_abcd", "title": "Летние", "desc": "", "items": ["mojito"], "created": 1}]}
+    r = client.put("/api/state", json={"base": 0, "data": data}, headers=H)
+    assert r.json()["version"] == 1
+    r = client.put("/api/state", json={"base": 0, "data": data}, headers=H)
+    assert r.status_code == 409 and r.json()["version"] == 1
+    got = client.get("/api/state").json()["data"]
+    assert got["lists"][0]["items"] == ["negroni"]                      # дубли и мусор отброшены
+
+
+def test_state_limits(client):
+    reg(client)
+    data = {"lists": [{"id": f"l_{i:04d}", "name": "x", "items": []} for i in range(31)], "colls": []}
+    assert client.put("/api/state", json={"base": 0, "data": data}, headers=H).status_code == 400
+    data = {"lists": [], "colls": [{"id": "fav", "title": "x"}]}
+    assert client.put("/api/state", json={"base": 0, "data": data}, headers=H).status_code == 400
+
+
+def test_share_flow(client):
+    reg(client)
+    data = {"lists": [], "colls": [{"id": "c_abcd", "title": "Летние", "desc": "<b>hi</b>", "items": ["mojito"]}]}
+    client.put("/api/state", json={"base": 0, "data": data}, headers=H)
+    slug = client.post("/api/share", json={"coll": "c_abcd"}, headers=H).json()["slug"]
+    assert client.post("/api/share", json={"coll": "c_abcd"}, headers=H).json()["slug"] == slug   # одна ссылка
+    other = TestClient(client.app)
+    pub = other.get(f"/api/share/{slug}")
+    assert pub.status_code == 200 and pub.json()["items"] == ["mojito"] and pub.json()["author"] == "andrew"
+    assert "public" in pub.headers["cache-control"]
+    client.delete(f"/api/share/{slug}", headers=H)
+    assert other.get(f"/api/share/{slug}").status_code == 404
+    # удалённая подборка закрывает ссылку
+    slug = client.post("/api/share", json={"coll": "c_abcd"}, headers=H).json()["slug"]
+    client.put("/api/state", json={"base": 1, "data": {"lists": [], "colls": []}}, headers=H)
+    assert other.get(f"/api/share/{slug}").status_code == 404
+
+
+def test_sessions(client):
+    reg(client)
+    other = TestClient(client.app)
+    other.post("/api/login", json={"login": "andrew", "password": "secret123", "pow": solve(other)}, headers=H)
+    me = client.get("/api/me").json()
+    assert len(me["sessions"]) == 2 and sum(s["current"] for s in me["sessions"]) == 1
+    client.post("/api/sessions/end-others", headers=H)
+    assert other.get("/api/me").status_code == 401
+    assert client.get("/api/me").status_code == 200
+
+
+def test_rate_limit(client):
+    codes = [client.get("/api/pow").status_code for _ in range(25)]
+    assert 429 in codes

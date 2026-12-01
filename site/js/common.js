@@ -312,7 +312,8 @@
       ? `<img src="${esc(c.image)}" alt="${esc(title(c))}" loading="lazy">`
       : glassSVG(c);
     const badge = opts.badge ? strengthBadge(c.strength) : "";
-    return `<div class="thumb">${inner}${badge}</div>`;
+    const fav = opts.fav && window.BAR.favBtn ? window.BAR.favBtn(c.id) : "";   // сердечко из account.js
+    return `<div class="thumb">${inner}${badge}${fav}</div>`;
   }
   function strengthBadge(str) {
     const cls = STRENGTH_CLS[str] || "";
@@ -399,6 +400,8 @@
           <p class="prose">${esc(field(v, "difference"))}</p>
           <div class="v-recipe">${esc(field(v, "ingredients"))}</div>
         </div>`).join("")}</div>` : ""}`;
+    // account.js добавляет кнопки «в избранное / в список» и запоминает просмотр
+    document.dispatchEvent(new CustomEvent("bar:cocktail", { detail: { id, modal: b.querySelector(".modal") } }));
     b.classList.add("open");
     document.body.style.overflow = "hidden";
     b.scrollTop = 0;

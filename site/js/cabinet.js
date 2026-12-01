@@ -1,0 +1,430 @@
+/* Кабинет: вкладки «Отметки», «Подборки», «Недавние», «Аккаунт». Данные — из account.js (window.ACC). */
+(function () {
+  const I = window.I18N;
+  const { DATA, byId, esc, norm, title, openCocktail, readHash, writeHash, plural, L } = window.BAR;
+  const A = window.ACC;
+  const $ = id => document.getElementById(id);
+
+  I.add({
+    ru: {
+      "cab.sub.guest": "Вы не вошли — отметки и подборки хранятся только в этом браузере.",
+      "cab.sub.in": "Вы вошли как {login}. Всё сохраняется в аккаунте и доступно на других устройствах.",
+      "cab.tab.marks": "Отметки", "cab.tab.colls": "Подборки", "cab.tab.recent": "Недавние", "cab.tab.account": "Аккаунт",
+      "cab.empty.list": "Здесь пока пусто",
+      "cab.empty.list.text": "Нажмите сердечко на карточке коктейля или «В список…» в его окне.",
+      "cab.rm": "убрать", "cab.rename": "Переименовать", "cab.delete": "Удалить",
+      "cab.del.list": "Удалить категорию «{name}»? Коктейли из неё не пропадут из других списков.",
+      "cab.del.coll": "Удалить подборку «{name}»? Ссылка на неё перестанет работать.",
+      "cab.newlist": "Новая категория", "cab.newcoll": "Новая подборка",
+      "cab.newcoll.ph": "Например: «На летнюю вечеринку»", "cab.create": "Создать",
+      "cab.colls.empty": "Подборок пока нет", "cab.colls.empty.text": "Соберите коктейли к поводу и поделитесь ссылкой с друзьями.",
+      "cab.back": "← Все подборки", "cab.coll.title": "Название", "cab.coll.desc": "Описание",
+      "cab.coll.desc.ph": "Пара слов о подборке — её увидят по ссылке",
+      "cab.coll.add": "Добавить коктейль", "cab.coll.add.ph": "Начните вводить название…",
+      "cab.coll.empty": "В подборке пока нет коктейлей — найдите их поиском выше или через «В список…» в окне коктейля.",
+      "cab.share": "Поделиться ссылкой", "cab.share.off": "Закрыть ссылку", "cab.copy": "Копировать", "cab.copied": "Скопировано",
+      "cab.share.on": "Подборка открыта по ссылке. Кто её получит, увидит коктейли и сможет сохранить копию себе.",
+      "cab.share.guest": "Чтобы поделиться подборкой, войдите в аккаунт.", "cab.share.login": "Войти",
+      "cab.shared": "по ссылке",
+      "cab.recent.text": "Последние {n} открытых коктейлей. История хранится только в этом браузере.",
+      "cab.recent.clear": "Очистить историю", "cab.recent.empty": "Вы ещё не открывали коктейли",
+      "cab.recent.empty.text": "Откройте любой рецепт в поиске — он появится здесь.",
+      "cab.acc.login": "Логин", "cab.acc.password": "Пароль", "cab.acc.created": "Аккаунт создан",
+      "cab.acc.show": "показать", "cab.acc.hide": "скрыть",
+      "cab.acc.pw.none": "не сохранён в этом браузере",
+      "cab.acc.sync": "Синхронизация", "cab.acc.sync.ok": "всё сохранено", "cab.acc.sync.wait": "сохраняем…",
+      "cab.acc.sessions": "Активные сессии", "cab.acc.this": "это устройство", "cab.acc.end": "завершить",
+      "cab.acc.seen": "активность {d}", "cab.acc.endothers": "Выйти на других устройствах", "cab.acc.logout": "Выйти",
+      "cab.acc.offline": "Сервер сейчас недоступен — показываем данные из браузера.",
+      "cab.in.title": "Вход", "cab.reg.title": "Регистрация",
+      "cab.in.login": "Логин", "cab.in.password": "Пароль", "cab.in.password2": "Пароль ещё раз",
+      "cab.in.submit": "Войти", "cab.reg.submit": "Создать аккаунт",
+      "cab.in.hint": "Латинские буквы, цифры, точка, дефис и подчёркивание — от 3 до 32 символов.",
+      "cab.in.pwhint": "Не короче 8 символов. Восстановления пароля пока нет — запишите его.",
+      "cab.in.merge": "Отметки и подборки из этого браузера перенесутся в аккаунт.",
+      "cab.in.working": "Проверяем, что вы не робот…",
+      "err.bad_login": "Логин: от 3 до 32 символов — латиница, цифры, «.», «-», «_».",
+      "err.bad_password": "Пароль должен быть от 8 до 128 символов.",
+      "err.mismatch": "Пароли не совпадают.",
+      "err.login_taken": "Такой логин уже занят.",
+      "err.bad_credentials": "Неверный логин или пароль.",
+      "err.too_many_requests": "Слишком много запросов. Подождите минуту.",
+      "err.too_many_attempts": "Слишком много неудачных попыток. Попробуйте через 15 минут.",
+      "err.offline": "Нет связи с сервером.",
+      "err.generic": "Что-то пошло не так. Попробуйте ещё раз.",
+    },
+    en: {
+      "cab.sub.guest": "You are not signed in — marks and collections are stored in this browser only.",
+      "cab.sub.in": "Signed in as {login}. Everything is saved to your account and available on other devices.",
+      "cab.tab.marks": "Marks", "cab.tab.colls": "Collections", "cab.tab.recent": "Recent", "cab.tab.account": "Account",
+      "cab.empty.list": "Nothing here yet",
+      "cab.empty.list.text": "Tap the heart on a cocktail card or “Add to list…” in its window.",
+      "cab.rm": "remove", "cab.rename": "Rename", "cab.delete": "Delete",
+      "cab.del.list": "Delete the “{name}” category? The cocktails stay in your other lists.",
+      "cab.del.coll": "Delete the “{name}” collection? Its link will stop working.",
+      "cab.newlist": "New category", "cab.newcoll": "New collection",
+      "cab.newcoll.ph": "E.g. “Summer party”", "cab.create": "Create",
+      "cab.colls.empty": "No collections yet", "cab.colls.empty.text": "Gather cocktails for an occasion and share a link with friends.",
+      "cab.back": "← All collections", "cab.coll.title": "Title", "cab.coll.desc": "Description",
+      "cab.coll.desc.ph": "A few words about the collection — shown on the shared page",
+      "cab.coll.add": "Add a cocktail", "cab.coll.add.ph": "Start typing a name…",
+      "cab.coll.empty": "No cocktails yet — find them with the search above or via “Add to list…” in a cocktail window.",
+      "cab.share": "Share a link", "cab.share.off": "Close the link", "cab.copy": "Copy", "cab.copied": "Copied",
+      "cab.share.on": "The collection is open via link. Anyone with it can see the cocktails and save a copy.",
+      "cab.share.guest": "Sign in to share a collection.", "cab.share.login": "Sign in",
+      "cab.shared": "shared",
+      "cab.recent.text": "The last {n} cocktails you opened. History is stored in this browser only.",
+      "cab.recent.clear": "Clear history", "cab.recent.empty": "You haven't opened any cocktails yet",
+      "cab.recent.empty.text": "Open any recipe in search — it will show up here.",
+      "cab.acc.login": "Login", "cab.acc.password": "Password", "cab.acc.created": "Account created",
+      "cab.acc.show": "show", "cab.acc.hide": "hide",
+      "cab.acc.pw.none": "not saved in this browser",
+      "cab.acc.sync": "Sync", "cab.acc.sync.ok": "all saved", "cab.acc.sync.wait": "saving…",
+      "cab.acc.sessions": "Active sessions", "cab.acc.this": "this device", "cab.acc.end": "end",
+      "cab.acc.seen": "active {d}", "cab.acc.endothers": "Sign out other devices", "cab.acc.logout": "Sign out",
+      "cab.acc.offline": "The server is unavailable — showing data from this browser.",
+      "cab.in.title": "Sign in", "cab.reg.title": "Sign up",
+      "cab.in.login": "Login", "cab.in.password": "Password", "cab.in.password2": "Repeat password",
+      "cab.in.submit": "Sign in", "cab.reg.submit": "Create account",
+      "cab.in.hint": "Latin letters, digits, dot, hyphen and underscore — 3 to 32 characters.",
+      "cab.in.pwhint": "At least 8 characters. There is no password recovery yet — write it down.",
+      "cab.in.merge": "Marks and collections from this browser will move to your account.",
+      "cab.in.working": "Checking you are not a robot…",
+      "err.bad_login": "Login: 3–32 characters — Latin letters, digits, “.”, “-”, “_”.",
+      "err.bad_password": "Password must be 8 to 128 characters.",
+      "err.mismatch": "Passwords do not match.",
+      "err.login_taken": "This login is already taken.",
+      "err.bad_credentials": "Wrong login or password.",
+      "err.too_many_requests": "Too many requests. Wait a minute.",
+      "err.too_many_attempts": "Too many failed attempts. Try again in 15 minutes.",
+      "err.offline": "No connection to the server.",
+      "err.generic": "Something went wrong. Please try again.",
+    },
+  });
+  const t = I.t;
+  const TABS = ["marks", "colls", "recent", "account"];
+  const n = k => `<span class="n">${k}</span>`;
+  const word = k => plural(k, ["коктейль", "коктейля", "коктейлей"], ["cocktail", "cocktails"]);
+  const known = ids => ids.filter(id => byId[id]);
+  const fmtDate = (ts, time) => new Date(ts * 1000).toLocaleString(L, time
+    ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }
+    : { day: "numeric", month: "long", year: "numeric" });
+
+  const h = readHash();
+  let tab = TABS.includes(h.tab) ? h.tab : "marks";
+  let listId = h.list || "fav";
+  let collId = h.coll || "";
+  let mode = "in";                // вход / регистрация
+  let me = null, meErr = false, pwShown = false;
+  let query = "";
+
+  /* ---------- шапка и вкладки ---------- */
+  function head() {
+    $("cabSub").textContent = A.auth ? t("cab.sub.in", { login: A.auth.login }) : t("cab.sub.guest");
+    const marks = A.state.lists.reduce((s, l) => s + known(l.items).length, 0);
+    const counts = { marks, colls: A.state.colls.length, recent: A.recent().length, account: "" };
+    $("cabTabs").innerHTML = TABS.map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}"
+      class="${k === tab ? "on" : ""}">${esc(t("cab.tab." + k))}${counts[k] !== "" ? n(counts[k]) : ""}</button>`).join("");
+  }
+
+  const grid = (ids, rm) => `<div class="grid">${ids.map(id => A.cardHTML(byId[id],
+    rm ? `<span class="card-rm" role="button" tabindex="0" data-rm="${esc(id)}">${esc(t("cab.rm"))}</span>` : "")).join("")}</div>`;
+  const empty = (b, text) => `<div class="empty"><b>${esc(b)}</b>${esc(text)}</div>`;
+
+  /* ---------- отметки ---------- */
+  function marks() {
+    if (!A.find(listId) || A.find(listId).title != null) listId = "fav";
+    const L = A.find(listId);
+    const custom = !A.BUILTIN.includes(L.id);
+    const chips = A.state.lists.map(l => `<button class="tag g-occasion ${l.id === listId ? "on" : ""}" data-list="${esc(l.id)}">
+      ${esc(A.listName(l))}<span class="n">${known(l.items).length}</span></button>`).join("");
+    const ids = known(L.items);
+    return `
+      <div class="cab-chips">${chips}
+        <form class="acc-new inline" data-new="list"><input maxlength="40" placeholder="${esc(t("cab.newlist"))}" aria-label="${esc(t("cab.newlist"))}"><button>+</button></form>
+      </div>
+      <div class="cab-list-head">
+        <h2>${esc(A.listName(L))}</h2><span class="count">${ids.length} ${word(ids.length)}</span>
+        ${custom ? `<button class="clear-btn" data-rename="${esc(L.id)}">${esc(t("cab.rename"))}</button>
+                    <button class="clear-btn danger" data-del="${esc(L.id)}">${esc(t("cab.delete"))}</button>` : ""}
+      </div>
+      ${ids.length ? grid(ids, true) : empty(t("cab.empty.list"), t("cab.empty.list.text"))}`;
+  }
+
+  /* ---------- подборки ---------- */
+  function collTile(c) {
+    const ids = known(c.items);
+    const glasses = ids.slice(0, 4).map(id => `<span class="mini">${window.BAR.glassSVG(byId[id], { mini: true })}</span>`).join("");
+    return `<button class="coll-tile" data-open="${esc(c.id)}">
+      <div class="coll-glasses">${glasses || `<span class="mini none"></span>`}</div>
+      <b>${esc(A.listName(c))}</b>
+      <span class="count">${ids.length} ${word(ids.length)}${A.shares[c.id] ? ` · <span class="shared">${esc(t("cab.shared"))}</span>` : ""}</span>
+      ${c.desc ? `<p>${esc(c.desc)}</p>` : ""}
+    </button>`;
+  }
+  function colls() {
+    const c = collId && A.find(collId);
+    if (c && c.title != null) return coll(c);
+    collId = "";
+    return `
+      <form class="coll-new" data-new="coll">
+        <input maxlength="80" placeholder="${esc(t("cab.newcoll.ph"))}" aria-label="${esc(t("cab.newcoll"))}">
+        <button class="btn">${esc(t("cab.newcoll"))}</button>
+      </form>
+      ${A.state.colls.length ? `<div class="coll-grid">${A.state.colls.map(collTile).join("")}</div>`
+        : empty(t("cab.colls.empty"), t("cab.colls.empty.text"))}`;
+  }
+  function shareBlock(c) {
+    if (!A.auth) return `<div class="share-box"><span>${esc(t("cab.share.guest"))}</span>
+      <button class="btn ghost" data-goto="account">${esc(t("cab.share.login"))}</button></div>`;
+    const slug = A.shares[c.id];
+    if (!slug) return `<div class="share-box"><button class="btn" data-share="${esc(c.id)}">${esc(t("cab.share"))}</button></div>`;
+    const url = new URL("share.html?s=" + encodeURIComponent(slug), location.href).href;
+    return `<div class="share-box on">
+      <p>${esc(t("cab.share.on"))}</p>
+      <div class="share-row"><input readonly value="${esc(url)}" aria-label="URL" id="shareUrl">
+        <button class="btn" data-copy>${esc(t("cab.copy"))}</button>
+        <button class="clear-btn danger" data-unshare="${esc(c.id)}">${esc(t("cab.share.off"))}</button></div>
+    </div>`;
+  }
+  function suggestions() {
+    const q = norm(query.trim());
+    if (!q) return "";
+    const c = A.find(collId);
+    const found = DATA.cocktails.filter(x => !c.items.includes(x.id) &&
+      (norm(x.name_ru).includes(q) || norm(x.name_en).includes(q))).slice(0, 8);
+    return found.map(x => `<button class="sug" data-add="${esc(x.id)}">${esc(title(x))}<span>+</span></button>`).join("");
+  }
+  function coll(c) {
+    const ids = known(c.items);
+    return `
+      <button class="clear-btn" data-back>${esc(t("cab.back"))}</button>
+      <div class="coll-edit">
+        <label><span>${esc(t("cab.coll.title"))}</span>
+          <input id="collTitle" maxlength="80" value="${esc(c.title)}"></label>
+        <label><span>${esc(t("cab.coll.desc"))}</span>
+          <textarea id="collDesc" maxlength="500" rows="2" placeholder="${esc(t("cab.coll.desc.ph"))}">${esc(c.desc)}</textarea></label>
+      </div>
+      ${shareBlock(c)}
+      <div class="cab-list-head">
+        <h2>${esc(A.listName(c))}</h2><span class="count">${ids.length} ${word(ids.length)}</span>
+        <button class="clear-btn danger" data-del="${esc(c.id)}">${esc(t("cab.delete"))}</button>
+      </div>
+      <div class="coll-add">
+        <input id="collQ" type="search" autocomplete="off" placeholder="${esc(t("cab.coll.add.ph"))}" aria-label="${esc(t("cab.coll.add"))}" value="${esc(query)}">
+        <div id="collSug" class="coll-sug">${suggestions()}</div>
+      </div>
+      ${ids.length ? grid(ids, true) : `<div class="empty">${esc(t("cab.coll.empty"))}</div>`}`;
+  }
+
+  /* ---------- недавние ---------- */
+  function recent() {
+    const ids = A.recent();
+    if (!ids.length) return empty(t("cab.recent.empty"), t("cab.recent.empty.text"));
+    return `<div class="cab-list-head"><p class="muted">${esc(t("cab.recent.text", { n: ids.length }))}</p>
+      <button class="clear-btn" data-clear-recent>${esc(t("cab.recent.clear"))}</button></div>${grid(ids, false)}`;
+  }
+
+  /* ---------- аккаунт ---------- */
+  function device(ua) {
+    const b = /YaBrowser/.test(ua) ? "Яндекс Браузер" : /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera"
+      : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "";
+    const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android"
+      : /Windows/.test(ua) ? "Windows" : /Mac OS X|Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "";
+    return [b, os].filter(Boolean).join(" · ") || "—";
+  }
+  function account() {
+    if (!A.auth) return authForm();
+    const pw = A.password();
+    const sessions = me ? me.sessions.map(s => `<li>
+        <div><b>${esc(device(s.ua))}</b><span class="muted">${esc(t("cab.acc.seen", { d: fmtDate(s.last_seen, true) }))}</span></div>
+        ${s.current ? `<span class="this">${esc(t("cab.acc.this"))}</span>`
+          : `<button class="clear-btn" data-end="${esc(s.id)}">${esc(t("cab.acc.end"))}</button>`}</li>`).join("") : "";
+    return `<div class="acc-panel">
+      ${meErr ? `<p class="form-err">${esc(t("cab.acc.offline"))}</p>` : ""}
+      <dl class="acc-info">
+        <div><dt>${esc(t("cab.acc.login"))}</dt><dd><b>${esc(A.auth.login)}</b></dd></div>
+        <div><dt>${esc(t("cab.acc.password"))}</dt><dd>${pw
+          ? `<code>${pwShown ? esc(pw) : "•".repeat(Math.min(pw.length, 16))}</code>
+             <button class="clear-btn" data-pw>${esc(t(pwShown ? "cab.acc.hide" : "cab.acc.show"))}</button>`
+          : `<span class="muted">${esc(t("cab.acc.pw.none"))}</span>`}</dd></div>
+        <div><dt>${esc(t("cab.acc.created"))}</dt><dd>${esc(fmtDate(A.auth.created))}</dd></div>
+        <div><dt>${esc(t("cab.acc.sync"))}</dt><dd>${esc(t(A.pending ? "cab.acc.sync.wait" : "cab.acc.sync.ok"))}</dd></div>
+      </dl>
+      ${me ? `<h3>${esc(t("cab.acc.sessions"))}</h3><ul class="sessions">${sessions}</ul>` : ""}
+      <div class="acc-buttons">
+        ${me && me.sessions.length > 1 ? `<button class="btn ghost" data-endothers>${esc(t("cab.acc.endothers"))}</button>` : ""}
+        <button class="btn" data-logout>${esc(t("cab.acc.logout"))}</button>
+      </div>
+    </div>`;
+  }
+  function authForm() {
+    const reg = mode === "reg";
+    return `<div class="acc-panel narrow">
+      <div class="mode-switch" role="group">
+        <button data-mode="in" class="${reg ? "" : "on"}">${esc(t("cab.in.title"))}</button>
+        <button data-mode="reg" class="${reg ? "on" : ""}">${esc(t("cab.reg.title"))}</button>
+      </div>
+      <form id="authForm" class="auth-form" novalidate>
+        <label><span>${esc(t("cab.in.login"))}</span>
+          <input name="login" autocomplete="username" maxlength="32" required autocapitalize="none" spellcheck="false"></label>
+        ${reg ? `<small>${esc(t("cab.in.hint"))}</small>` : ""}
+        <label><span>${esc(t("cab.in.password"))}</span>
+          <input name="password" type="password" autocomplete="${reg ? "new-password" : "current-password"}" maxlength="128" required></label>
+        ${reg ? `<label><span>${esc(t("cab.in.password2"))}</span>
+          <input name="password2" type="password" autocomplete="new-password" maxlength="128" required></label>
+          <small>${esc(t("cab.in.pwhint"))}</small>` : ""}
+        <p class="form-err" id="authErr" hidden></p>
+        <button class="btn" type="submit">${esc(t(reg ? "cab.reg.submit" : "cab.in.submit"))}</button>
+        <small class="muted">${esc(t("cab.in.merge"))}</small>
+      </form>
+    </div>`;
+  }
+
+  /* ---------- отрисовка ---------- */
+  function render() {
+    // сохраняем фокус и курсор поля, в котором печатают
+    const a = document.activeElement, fid = a && a.id && $("cabBody").contains(a) ? a.id : null;
+    const sel = fid && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
+    head();
+    $("cabBody").innerHTML = { marks, colls, recent, account }[tab]();
+    writeHash({ tab: tab === "marks" ? "" : tab, list: tab === "marks" && listId !== "fav" ? listId : "",
+                coll: tab === "colls" ? collId : "" });
+    if (fid && $(fid)) { $(fid).focus(); if (sel) $(fid).setSelectionRange(...sel); }
+  }
+  // пока человек вводит логин и пароль, фоновые события не перерисовывают форму
+  A.on(() => { if (!(tab === "account" && !A.auth && document.getElementById("authForm"))) render(); else head(); });
+
+  async function loadMe() {
+    if (!A.auth) return;
+    try { me = await A.api("me"); meErr = false; } catch (e) { if (e.status !== 401) meErr = true; }
+    if (tab === "account") render();
+  }
+
+  function showErr(code) {
+    const el = $("authErr");
+    if (!el) return;
+    el.hidden = !code;
+    el.textContent = code ? (I.t("err." + code) !== "err." + code ? t("err." + code) : t("err.generic")) : "";
+  }
+
+  /* ---------- события ---------- */
+  $("cabTabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-tab]");
+    if (!b) return;
+    tab = b.dataset.tab; query = "";
+    if (tab === "account") loadMe();
+    render();
+  });
+
+  const body = $("cabBody");
+  body.addEventListener("click", async e => {
+    const g = s => e.target.closest(s);
+    let el;
+    if ((el = g("[data-rm]"))) {
+      e.preventDefault(); e.stopPropagation();
+      A.toggle(tab === "colls" ? collId : listId, el.dataset.rm, false);
+      return;
+    }
+    if ((el = g(".card"))) return openCocktail(el.dataset.id);
+    if ((el = g("[data-list]"))) { listId = el.dataset.list; return render(); }
+    if ((el = g("[data-open]"))) { collId = el.dataset.open; query = ""; render(); return scrollTo(0, 0); }
+    if (g("[data-back]")) { collId = ""; return render(); }
+    if ((el = g("[data-goto]"))) { tab = el.dataset.goto; return render(); }
+    if ((el = g("[data-rename]"))) {
+      const L = A.find(el.dataset.rename);
+      const name = prompt(t("cab.rename"), L.name);
+      if (name && name.trim()) A.mutate({ t: "edit", id: L.id, name: name.trim().slice(0, 40) });
+      return;
+    }
+    if ((el = g("[data-del]"))) {
+      const L = A.find(el.dataset.del);
+      if (confirm(t(L.title != null ? "cab.del.coll" : "cab.del.list", { name: A.listName(L) }))) {
+        A.mutate({ t: "del", id: L.id });
+        if (L.title != null) collId = ""; else listId = "fav";
+        render();
+      }
+      return;
+    }
+    if ((el = g("[data-add]"))) { A.toggle(collId, el.dataset.add, true); return; }
+    if ((el = g("[data-share]"))) {
+      el.disabled = true;
+      try { await A.share(el.dataset.share); } catch (_) { alert(t("err.offline")); el.disabled = false; }
+      return;
+    }
+    if ((el = g("[data-unshare]"))) { try { await A.unshare(el.dataset.unshare); } catch (_) { alert(t("err.offline")); } return; }
+    if ((el = g("[data-copy]"))) {
+      const inp = $("shareUrl");
+      try { await navigator.clipboard.writeText(inp.value); } catch (_) { inp.select(); document.execCommand("copy"); }
+      el.textContent = t("cab.copied");
+      setTimeout(() => { el.textContent = t("cab.copy"); }, 1500);
+      return;
+    }
+    if (g("[data-clear-recent]")) return A.clearRecent();
+    if ((el = g("[data-mode]"))) { mode = el.dataset.mode; return render(); }
+    if (g("[data-pw]")) { pwShown = !pwShown; return render(); }
+    if ((el = g("[data-end]"))) {
+      try { me = await A.api("sessions/" + el.dataset.end, { method: "DELETE" }); } catch (_) { /* ignore */ }
+      return render();
+    }
+    if (g("[data-endothers]")) {
+      try { me = await A.api("sessions/end-others", { method: "POST" }); } catch (_) { /* ignore */ }
+      return render();
+    }
+    if (g("[data-logout]")) { me = null; pwShown = false; await A.logout(); tab = "account"; mode = "in"; return render(); }
+  });
+  body.addEventListener("keydown", e => {
+    const el = (e.key === "Enter" || e.key === " ") && e.target.closest("[data-rm]");
+    if (el) { e.preventDefault(); e.stopPropagation(); A.toggle(tab === "colls" ? collId : listId, el.dataset.rm, false); }
+  }, true);
+  body.addEventListener("input", e => {
+    if (e.target.id === "collQ") { query = e.target.value; $("collSug").innerHTML = suggestions(); }
+  });
+  body.addEventListener("change", e => {
+    if (e.target.id === "collTitle") A.mutate({ t: "edit", id: collId, title: e.target.value.trim().slice(0, 80) || t("acc.untitled") });
+    if (e.target.id === "collDesc") A.mutate({ t: "edit", id: collId, desc: e.target.value.slice(0, 500) });
+  });
+  body.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.dataset.new) {
+      const name = f.querySelector("input").value.trim();
+      if (!name) return;
+      if (f.dataset.new === "list") { const id = A.createList(name); if (id) { listId = id; render(); } }
+      else { const id = A.createColl(name); if (id) { collId = id; render(); } }
+      return;
+    }
+    if (f.id !== "authForm") return;
+    const login = f.login.value.trim(), password = f.password.value;
+    const reg = mode === "reg";
+    if (!/^[A-Za-z0-9_.\-]{3,32}$/.test(login)) return showErr(reg ? "bad_login" : "bad_credentials");
+    if (password.length < (reg ? 8 : 1) || password.length > 128) return showErr(reg ? "bad_password" : "bad_credentials");
+    if (reg && password !== f.password2.value) return showErr("mismatch");
+    const btn = f.querySelector("[type=submit]"), label = btn.textContent;
+    btn.disabled = true; btn.textContent = t("cab.in.working"); showErr("");
+    try {
+      await A.authenticate(reg ? "register" : "login", login, password);
+      pwShown = false;
+      await loadMe();
+      render();
+    } catch (err) {
+      btn.disabled = false; btn.textContent = label;
+      showErr(err.status === 0 ? "offline" : err.message);
+    }
+  });
+
+  // переход по ссылке вида cabinet.html#tab=… с этой же страницы
+  window.addEventListener("hashchange", () => {
+    const h = readHash();
+    const nt = TABS.includes(h.tab) ? h.tab : "marks";
+    if (nt === tab && (h.coll || "") === collId && (h.list || "fav") === listId) return;
+    tab = nt; collId = h.coll || ""; listId = h.list || "fav"; query = "";
+    if (tab === "account") loadMe();
+    render();
+  });
+
+  window.BAR.onModal = null;
+  if (tab === "account") loadMe();
+  A.pull(true);
+  render();
+})();

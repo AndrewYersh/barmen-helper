@@ -103,7 +103,7 @@
     const flavors = c.flavor.slice(0, 4).map(f => `<span class="tag sm static g-flavor">${esc(term(f))}</span>`).join("");
     const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(" · ");
     return `<button class="card" data-id="${esc(c.id)}">
-      ${thumbHTML(c, { badge: true })}
+      ${thumbHTML(c, { badge: true, fav: true })}
       <div class="card-body">
         <h3 class="card-title">${esc(title(c))}</h3>
         <div class="card-sub">${esc(sub)}</div>

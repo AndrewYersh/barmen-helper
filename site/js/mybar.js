@@ -127,7 +127,7 @@
     else if (r.need.length) extra = `<div class="need"><span class="lbl">${t("mybar.need")}</span>${r.need.map(n => chip(n, "")).join("")}</div>`;
     const flavors = c.flavor.slice(0, 3).map(f => `<span class="tag sm static g-flavor">${esc(term(f))}</span>`).join("");
     return `<button class="card ${r.miss.length ? "lacks" : ""}" data-id="${esc(c.id)}">
-      ${thumbHTML(c, { badge: true })}
+      ${thumbHTML(c, { badge: true, fav: true })}
       <div class="card-body">
         <h3 class="card-title">${esc(title(c))}</h3>
         <div class="card-sub">${esc(sub)}</div>

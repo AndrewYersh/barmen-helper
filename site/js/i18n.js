@@ -245,7 +245,13 @@
     document.addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
   }
 
-  window.I18N = { lang, langs: LANGS, t, plural, setLang };
+  /** Добавить строки из другого модуля (кабинет и т. п.) и перевести страницу ещё раз. */
+  function add(dict) {
+    for (const [l, d] of Object.entries(dict)) Object.assign(UI[l] || (UI[l] = {}), d);
+    applyStatic();
+  }
+
+  window.I18N = { lang, langs: LANGS, t, plural, setLang, add };
   applyStatic();
   mountSwitcher();
 })();
