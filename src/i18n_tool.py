@@ -23,6 +23,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+DATASET = ROOT / "data" / "dataset"
+ING = ROOT / "data" / "ingredients"
 WORK = ROOT / "data" / "i18n" / "_work"
 
 COCKTAIL_FIELDS = ["instructions", "description", "garnish", "origin", "creator"]
@@ -57,15 +59,15 @@ def split_tags(s):
 
 def sources():
     """Всё, что нужно перевести, из CSV-датасета и словарей проекта."""
-    cocktails = read_csv(ROOT / "cocktails.csv")
-    descs = {r["id"]: r for r in read_csv(ROOT / "cocktail_descriptions.csv")}
-    ingr = read_csv(ROOT / "cocktail_ingredients.csv")
-    vpath = ROOT / "cocktail_variations.csv"
+    cocktails = read_csv(DATASET / "cocktails.csv")
+    descs = {r["id"]: r for r in read_csv(DATASET / "cocktail_descriptions.csv")}
+    ingr = read_csv(DATASET / "cocktail_ingredients.csv")
+    vpath = DATASET / "cocktail_variations.csv"
     variations = read_csv(vpath) if vpath.exists() else []
-    mapping = read_csv(ROOT / "data" / "ingredient_map.csv")
-    spath = ROOT / "data" / "substitutions.csv"
+    mapping = read_csv(ING / "ingredient_map.csv")
+    spath = ING / "substitutions.csv"
     subs = read_csv(spath) if spath.exists() else []
-    ipath = ROOT / "data" / "ingredient_info.csv"
+    ipath = ING / "ingredient_info.csv"
     info = read_csv(ipath) if ipath.exists() else []
 
     terms = set()

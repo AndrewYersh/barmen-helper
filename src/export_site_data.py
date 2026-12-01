@@ -3,8 +3,8 @@
 Запуск (из корня проекта):
     python src/export_site_data.py
 
-Читает cocktails.csv, cocktail_descriptions.csv, cocktail_ingredients.csv,
-data/ingredient_map.csv, data/substitutions.csv и data/ingredient_info.csv,
+Читает data/dataset/ (cocktails.csv, cocktail_descriptions.csv, cocktail_ingredients.csv),
+data/ingredients/ (ingredient_map.csv, substitutions.csv и ingredient_info.csv),
 пишет site/data/data.js.
 
 Фото: положите файл site/images/<id>.jpg (или .png / .webp) — он подхватится
@@ -20,6 +20,8 @@ from pathlib import Path
 import i18n_tool
 
 ROOT = Path(__file__).resolve().parent.parent
+DATASET = ROOT / "data" / "dataset"      # рецепты: вывод src/build.py
+ING = ROOT / "data" / "ingredients"       # словарь, замены, справки об ингредиентах
 SITE = ROOT / "site"
 OUT = SITE / "data" / "data.js"
 
@@ -48,10 +50,10 @@ def split_tags(s):
 
 
 def main():
-    cocktails = read(ROOT / "cocktails.csv")
-    descs = {r["id"]: r for r in read(ROOT / "cocktail_descriptions.csv")}
-    ingr_rows = read(ROOT / "cocktail_ingredients.csv")
-    mapping = {r["raw"]: r for r in read(ROOT / "data" / "ingredient_map.csv")}
+    cocktails = read(DATASET / "cocktails.csv")
+    descs = {r["id"]: r for r in read(DATASET / "cocktail_descriptions.csv")}
+    ingr_rows = read(DATASET / "cocktail_ingredients.csv")
+    mapping = {r["raw"]: r for r in read(ING / "ingredient_map.csv")}
     tr = {lang: {k: i18n_tool.load(lang, k) for k in i18n_tool.KINDS} for lang in LANGS}
 
     def tr_fields(kind, key, ru_fields, fields):
@@ -99,7 +101,7 @@ def main():
         })
 
     variations = defaultdict(list)
-    var_path = ROOT / "cocktail_variations.csv"
+    var_path = DATASET / "cocktail_variations.csv"
     if var_path.exists():
         for v in read(var_path):
             vru = {f: v.get(f, "") for f in i18n_tool.VARIATION_FIELDS}
@@ -151,10 +153,10 @@ def main():
 
     cats = [c for c in CATEGORY_ORDER if any(v["category"] == c for v in ingredients.values())]
     cats += sorted({v["category"] for v in ingredients.values()} - set(cats))
-    # замены: data/substitutions.csv
+    # замены: data/ingredients/substitutions.csv
     subs = {}
     unknown_subs = set()
-    sub_path = ROOT / "data" / "substitutions.csv"
+    sub_path = ING / "substitutions.csv"
     if sub_path.exists():
         for r in read(sub_path):
             ing, level = r["ingredient"].strip(), r["level"].strip()
@@ -172,8 +174,8 @@ def main():
         for lst in subs.values():
             lst.sort(key=lambda x: x["level"])
 
-    # справки об ингредиентах: data/ingredient_info.csv (крепость, из чего, вкус)
-    info_path = ROOT / "data" / "ingredient_info.csv"
+    # справки об ингредиентах: data/ingredients/ingredient_info.csv (крепость, из чего, вкус)
+    info_path = ING / "ingredient_info.csv"
     info = {r["name"].strip(): r for r in read(info_path)} if info_path.exists() else {}
     for n, v in ingredients.items():
         v["i18n"] = {lang: tr[lang]["ingredients"][n] for lang in LANGS if tr[lang]["ingredients"].get(n)}
@@ -203,14 +205,14 @@ def main():
         print(f"перевод [{lang}]: " + (", ".join(f"{k} {n}" for k, n in left.items()) + " не переведено"
                                      + " — запустите src/i18n_tool.py todo" if left else "всё переведено"))
     if no_info:
-        print("\nНет справки в data/ingredient_info.csv:", ", ".join(no_info), file=sys.stderr)
+        print("\nНет справки в data/ingredients/ingredient_info.csv:", ", ".join(no_info), file=sys.stderr)
     if unknown_info:
         print("\nВ ingredient_info.csv есть лишние имена (проверьте написание):", ", ".join(unknown_info), file=sys.stderr)
     if unknown_subs:
         print("\nВ substitutions.csv есть ингредиенты, которых нет в рецептах (проверьте имена):",
               ", ".join(sorted(unknown_subs)), file=sys.stderr)
     if unmapped:
-        print("\nНет в data/ingredient_map.csv (добавлены как есть, категория «"
+        print("\nНет в data/ingredients/ingredient_map.csv (добавлены как есть, категория «"
               f"{FALLBACK_CATEGORY}»):", file=sys.stderr)
         for u in sorted(unmapped):
             print("  -", u, file=sys.stderr)

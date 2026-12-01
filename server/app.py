@@ -331,6 +331,11 @@ class ShareIn(BaseModel):
     coll: str
 
 
+class PasswordIn(BaseModel):
+    old: str
+    new: str
+
+
 @app.get("/api/pow")
 def get_pow(req: Request):
     limit("pow:" + client_ip(req), 20, 60)
@@ -420,6 +425,25 @@ def end_session(sid: str, req: Request):
 def end_others(req: Request):
     row = current(req)
     q("DELETE FROM sessions WHERE user_id=? AND id<>?", (row["uid"], row["sid"]))
+    return _me(row, req)
+
+
+@app.post("/api/password")
+def change_password(body: PasswordIn, req: Request):
+    """Смена пароля: нужен текущий пароль. Остальные сессии завершаются — если пароль утёк, вор выйдет."""
+    row = current(req)
+    limit("pw:" + str(row["uid"]), 5, 900)               # scrypt дорогой — не больше 5 попыток за 15 минут
+    if not 8 <= len(body.new) <= 128:
+        raise HTTPException(400, "bad_password")
+    user = q("SELECT pw FROM users WHERE id=?", (row["uid"],), one=True)
+    if not pw_ok(body.old, user["pw"]):
+        raise HTTPException(403, "bad_old_password")
+    h = pw_hash(body.new)
+
+    def run(db):
+        db.execute("UPDATE users SET pw=? WHERE id=?", (h, row["uid"]))
+        db.execute("DELETE FROM sessions WHERE user_id=? AND id<>?", (row["uid"], row["sid"]))
+    tx(run)
     return _me(row, req)
 
 

@@ -469,6 +469,13 @@
     BUILTIN, LIMITS, has, toggle, mutate, createList, createColl, listName, recent, find: id => find(state, id),
     clearRecent: () => { LS.set(K.recent, []); emit(); },
     password: () => LS.get(K.pw, null),
+    /** Сменить пароль; сервер завершает остальные сессии и возвращает свежий /api/me. */
+    async changePassword(oldPw, newPw) {
+      const me = await api("password", { method: "POST", body: { old: oldPw, new: newPw } });
+      LS.set(K.pw, newPw);
+      emit();
+      return me;
+    },
     on: fn => listeners.add(fn), api, sync, pull, logout, authenticate, cardHTML, favBtn,
     async share(collId) {
       await sync();

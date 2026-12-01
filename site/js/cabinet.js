@@ -36,6 +36,13 @@
       "cab.acc.sessions": "Активные сессии", "cab.acc.this": "это устройство", "cab.acc.end": "завершить",
       "cab.acc.seen": "активность {d}", "cab.acc.endothers": "Выйти на других устройствах", "cab.acc.logout": "Выйти",
       "cab.acc.offline": "Сервер сейчас недоступен — показываем данные из браузера.",
+      "cab.pw.change": "Сменить пароль", "cab.pw.title": "Смена пароля",
+      "cab.pw.old": "Текущий пароль", "cab.pw.new": "Новый пароль", "cab.pw.new2": "Новый пароль ещё раз",
+      "cab.pw.submit": "Сохранить пароль", "cab.pw.cancel": "Отмена",
+      "cab.pw.hint": "Не короче 8 символов. После смены вы останетесь в аккаунте только на этом устройстве.",
+      "cab.pw.done": "Пароль изменён. На других устройствах нужно войти заново.",
+      "err.bad_old_password": "Текущий пароль указан неверно.",
+      "err.same_password": "Новый пароль совпадает с текущим.",
       "cab.in.title": "Вход", "cab.reg.title": "Регистрация",
       "cab.in.login": "Логин", "cab.in.password": "Пароль", "cab.in.password2": "Пароль ещё раз",
       "cab.in.submit": "Войти", "cab.reg.submit": "Создать аккаунт",
@@ -83,6 +90,13 @@
       "cab.acc.sessions": "Active sessions", "cab.acc.this": "this device", "cab.acc.end": "end",
       "cab.acc.seen": "active {d}", "cab.acc.endothers": "Sign out other devices", "cab.acc.logout": "Sign out",
       "cab.acc.offline": "The server is unavailable — showing data from this browser.",
+      "cab.pw.change": "Change password", "cab.pw.title": "Change password",
+      "cab.pw.old": "Current password", "cab.pw.new": "New password", "cab.pw.new2": "Repeat new password",
+      "cab.pw.submit": "Save password", "cab.pw.cancel": "Cancel",
+      "cab.pw.hint": "At least 8 characters. After the change you stay signed in on this device only.",
+      "cab.pw.done": "Password changed. Other devices will need to sign in again.",
+      "err.bad_old_password": "The current password is wrong.",
+      "err.same_password": "The new password is the same as the current one.",
       "cab.in.title": "Sign in", "cab.reg.title": "Sign up",
       "cab.in.login": "Login", "cab.in.password": "Password", "cab.in.password2": "Repeat password",
       "cab.in.submit": "Sign in", "cab.reg.submit": "Create account",
@@ -115,7 +129,7 @@
   let listId = h.list || "fav";
   let collId = h.coll || "";
   let mode = "in";                // вход / регистрация
-  let me = null, meErr = false, pwShown = false;
+  let me = null, meErr = false, pwShown = false, pwForm = false, pwDone = false;
   let query = "";
 
   /* ---------- шапка и вкладки ---------- */
@@ -251,8 +265,26 @@
         <div><dt>${esc(t("cab.acc.created"))}</dt><dd>${esc(fmtDate(A.auth.created))}</dd></div>
         <div><dt>${esc(t("cab.acc.sync"))}</dt><dd>${esc(t(A.pending ? "cab.acc.sync.wait" : "cab.acc.sync.ok"))}</dd></div>
       </dl>
+      ${pwDone ? `<p class="form-ok">${esc(t("cab.pw.done"))}</p>` : ""}
+      ${pwForm ? `<h3>${esc(t("cab.pw.title"))}</h3>
+        <form id="pwForm" class="auth-form pw-form" novalidate>
+          <input name="username" autocomplete="username" value="${esc(A.auth.login)}" hidden>
+          <label><span>${esc(t("cab.pw.old"))}</span>
+            <input name="old" type="password" autocomplete="current-password" maxlength="128" required></label>
+          <label><span>${esc(t("cab.pw.new"))}</span>
+            <input name="new1" type="password" autocomplete="new-password" maxlength="128" required></label>
+          <label><span>${esc(t("cab.pw.new2"))}</span>
+            <input name="new2" type="password" autocomplete="new-password" maxlength="128" required></label>
+          <small>${esc(t("cab.pw.hint"))}</small>
+          <p class="form-err" id="authErr" hidden></p>
+          <div class="acc-buttons">
+            <button class="btn" type="submit">${esc(t("cab.pw.submit"))}</button>
+            <button class="btn ghost" type="button" data-pwform="0">${esc(t("cab.pw.cancel"))}</button>
+          </div>
+        </form>` : ""}
       ${me ? `<h3>${esc(t("cab.acc.sessions"))}</h3><ul class="sessions">${sessions}</ul>` : ""}
       <div class="acc-buttons">
+        ${pwForm ? "" : `<button class="btn ghost" data-pwform="1">${esc(t("cab.pw.change"))}</button>`}
         ${me && me.sessions.length > 1 ? `<button class="btn ghost" data-endothers>${esc(t("cab.acc.endothers"))}</button>` : ""}
         <button class="btn" data-logout>${esc(t("cab.acc.logout"))}</button>
       </div>
@@ -293,7 +325,10 @@
     if (fid && $(fid)) { $(fid).focus(); if (sel) $(fid).setSelectionRange(...sel); }
   }
   // пока человек вводит логин и пароль, фоновые события не перерисовывают форму
-  A.on(() => { if (!(tab === "account" && !A.auth && document.getElementById("authForm"))) render(); else head(); });
+  A.on(() => {
+    const typing = tab === "account" && (!A.auth && $("authForm") || A.auth && $("pwForm"));
+    if (typing) head(); else render();
+  });
 
   async function loadMe() {
     if (!A.auth) return;
@@ -363,6 +398,12 @@
     if (g("[data-clear-recent]")) return A.clearRecent();
     if ((el = g("[data-mode]"))) { mode = el.dataset.mode; return render(); }
     if (g("[data-pw]")) { pwShown = !pwShown; return render(); }
+    if ((el = g("[data-pwform]"))) {
+      pwForm = el.dataset.pwform === "1"; pwDone = false;
+      render();
+      if (pwForm) $("pwForm").old.focus();
+      return;
+    }
     if ((el = g("[data-end]"))) {
       try { me = await A.api("sessions/" + el.dataset.end, { method: "DELETE" }); } catch (_) { /* ignore */ }
       return render();
@@ -392,6 +433,23 @@
       if (!name) return;
       if (f.dataset.new === "list") { const id = A.createList(name); if (id) { listId = id; render(); } }
       else { const id = A.createColl(name); if (id) { collId = id; render(); } }
+      return;
+    }
+    if (f.id === "pwForm") {
+      const oldPw = f.old.value, newPw = f.new1.value;
+      if (newPw.length < 8 || newPw.length > 128) return showErr("bad_password");
+      if (newPw !== f.new2.value) return showErr("mismatch");
+      if (newPw === oldPw) return showErr("same_password");
+      const btn = f.querySelector("[type=submit]");
+      btn.disabled = true; showErr("");
+      try {
+        me = await A.changePassword(oldPw, newPw);
+        pwForm = false; pwDone = true; pwShown = false;
+        render();
+      } catch (err) {
+        btn.disabled = false;
+        showErr(err.status === 0 ? "offline" : err.message);
+      }
       return;
     }
     if (f.id !== "authForm") return;

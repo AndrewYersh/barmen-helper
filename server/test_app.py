@@ -112,6 +112,23 @@ def test_sessions(client):
     assert client.get("/api/me").status_code == 200
 
 
+def test_change_password(client):
+    reg(client)
+    other = TestClient(client.app)
+    other.post("/api/login", json={"login": "andrew", "password": "secret123", "pow": solve(other)}, headers=H)
+    r = client.post("/api/password", json={"old": "nope-nope", "new": "newsecret1"}, headers=H)
+    assert r.status_code == 403 and r.json()["error"] == "bad_old_password"
+    r = client.post("/api/password", json={"old": "secret123", "new": "short"}, headers=H)
+    assert r.json()["error"] == "bad_password"
+    r = client.post("/api/password", json={"old": "secret123", "new": "newsecret1"}, headers=H)
+    assert r.status_code == 200 and len(r.json()["sessions"]) == 1
+    assert other.get("/api/me").status_code == 401                       # другие сессии завершены
+    client.post("/api/logout", headers=H)
+    bad = client.post("/api/login", json={"login": "andrew", "password": "secret123", "pow": solve(client)}, headers=H)
+    ok = client.post("/api/login", json={"login": "andrew", "password": "newsecret1", "pow": solve(client)}, headers=H)
+    assert bad.status_code == 401 and ok.status_code == 200
+
+
 def test_rate_limit(client):
     codes = [client.get("/api/pow").status_code for _ in range(25)]
     assert 429 in codes

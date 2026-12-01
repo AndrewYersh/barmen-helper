@@ -9,7 +9,7 @@ from variations2 import VARS2
 VARS = VARS1 + VARS2
 HERE = Path(__file__).parent
 
-OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "data" / "dataset"  # куда писать CSV
 OUT.mkdir(parents=True, exist_ok=True)
 MODS = (data1, data2, data3, data4, data5, data6, data7, data8, data9, data10, data11, data12, data13, data14, data15)
 rows = sum((m.DATA for m in MODS), [])

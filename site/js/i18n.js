@@ -60,7 +60,6 @@
 
       "builder.title": "Конструктор",
       "builder.text": "Выберите ингредиент — увидите, с чем он чаще всего встречается в коктейлях. Нажимайте на соседей в схеме, чтобы собирать набор и смотреть, что подходит ко всему сразу.",
-      "builder.badge": "черновик · сборка рецептов скоро",
       "builder.ingredients": "Ингредиенты", "builder.expand": "развернуть", "builder.collapse": "свернуть",
       "builder.find": "Найти ингредиент…", "builder.nothing": "Ничего не нашлось",
       "builder.add": "Добавить к набору", "builder.set": "Набор:", "builder.reset": "очистить",
@@ -143,7 +142,6 @@
 
       "builder.title": "Builder",
       "builder.text": "Pick an ingredient to see what it is most often paired with. Click neighbours in the diagram to build a set and see what goes with all of them at once.",
-      "builder.badge": "draft · recipe builder coming soon",
       "builder.ingredients": "Ingredients", "builder.expand": "expand", "builder.collapse": "collapse",
       "builder.find": "Find an ingredient…", "builder.nothing": "Nothing found",
       "builder.add": "Add to set", "builder.set": "Set:", "builder.reset": "clear",

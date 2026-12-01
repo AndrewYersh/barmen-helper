@@ -12,7 +12,18 @@ python -m http.server 8765 --directory site
 
 ## Обновление данных
 
-1. Обновите CSV в корне (`cocktails.csv`, `cocktail_descriptions.csv`, `cocktail_ingredients.csv`). Например, через `python src/build.py .`.
+Файлы с данными (`data/**/*.csv`, `data/i18n/**/*.json`) хранятся в Git LFS. После клонирования установите LFS, иначе вместо таблиц будут короткие файлы-ссылки:
+
+```powershell
+git lfs install
+```
+
+```powershell
+git lfs pull
+```
+
+
+1. Обновите CSV в `data/dataset/` (`cocktails.csv`, `cocktail_descriptions.csv`, `cocktail_ingredients.csv`). Например, через `python src/build.py` (по умолчанию пишет туда же). Описание колонок — в [data/dataset/README.md](data/dataset/README.md).
 2. Пересоберите данные сайта:
 
    ```powershell
@@ -20,14 +31,14 @@ python -m http.server 8765 --directory site
    ```
 
    Скрипт перечислит ингредиенты, которых ещё нет в словаре.
-3. Добавьте новые ингредиенты в `data/ingredient_map.csv`:
+3. Добавьте новые ингредиенты в `data/ingredients/ingredient_map.csv`:
    - `raw` — имя ингредиента как в рецепте;
    - `canonical` — базовый ингредиент для подсчёта сочетаний (несколько разделяются через `|`, например `Соль|Чили`);
    - `category` — категория в списке конструктора.
 
 ## Замены
 
-`data/substitutions.csv` содержит колонки:
+`data/ingredients/substitutions.csv` содержит колонки:
 
 - `ingredient` — базовый ингредиент, как в колонке `canonical` словаря;
 - `substitute` — чем его заменить (если это известный ингредиент, на него можно будет перейти);
@@ -45,7 +56,7 @@ python -m http.server 8765 --directory site
 
 ## Справки об ингредиентах
 
-`data/ingredient_info.csv` (`name,abv,made_from,taste`) — крепость, из чего сделан и вкус
+`data/ingredients/ingredient_info.csv` (`name,abv,made_from,taste`) — крепость, из чего сделан и вкус
 для каждого базового ингредиента (имя — как в `canonical` из `ingredient_map.csv`).
 По клику на ингредиент в составе коктейля (и на ⓘ в «Заменах», «Конструкторе», «Моём баре»)
 открывается карточка. Экспорт предупредит, если у нового ингредиента нет справки;
@@ -152,8 +163,8 @@ server/app.py         — бэкенд: аккаунты, сессии, синх
 server/test_app.py    — тесты бэкенда
 docker-compose.yml, deploy/Caddyfile, server/Dockerfile — деплой
 site/data/data.js     — генерируется src/export_site_data.py
-data/ingredient_map.csv — словарь синонимов ингредиентов
-data/substitutions.csv  — замены ингредиентов
+data/dataset/          — рецепты (CSV, вывод src/build.py) и описание колонок
+data/ingredients/      — словарь синонимов, замены, справки об ингредиентах
 data/i18n/en/*.json     — английские переводы данных
 src/i18n_tool.py        — поиск непереведённого и слияние переводов
 ```
