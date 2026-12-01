@@ -416,6 +416,14 @@ em, i, cite, address { font-style: normal; }
 .graph-box .node:hover circle { stroke: var(--text); stroke-width: 2; }
 .graph-box .node text { font: 15px var(--sans); fill: var(--text); pointer-events: none; }
 .graph-box .node text.cnt { font-size: 12px; fill: var(--muted); }
+/* выбранные ингредиенты в центре: клик убирает из набора */
+.graph-box .node.center text { fill: #1a1310; font-weight: 600; }
+.graph-box .node.center .x circle { fill: #1a1310; stroke: #e0a458; stroke-width: 2; }
+.graph-box .node.center .x path { stroke: #e0a458; stroke-width: 2.4; stroke-linecap: round; }
+.graph-box .node.center:hover .body, .graph-box .node.center:focus-visible .body { stroke: #d9694a; stroke-width: 4; }
+.graph-box .node.center:hover .x circle { fill: #d9694a; stroke: #d9694a; }
+.graph-box .node.center:hover .x path { stroke: #1a1310; }
+.graph-box .node.center:focus { outline: none; }
 .graph-hint { color: var(--faint); font-size: 12px; margin-top: 8px; text-align: center; }
 
 .section-title {

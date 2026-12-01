@@ -46,9 +46,10 @@
     const small = window.matchMedia("(max-width: 760px), (max-height: 500px)").matches;   // телефон: крупнее подписи — меньше круг
     const W = 740, C = W / 2, R = small ? 150 : 210, CR = small ? 56 : 62, FS = small ? 22 : 14;
     const top = ranked.slice(0, GRAPH_N);
-    if (!top.length) {
-      return `<svg viewBox="0 0 ${W} ${W}"><text x="${C}" y="${C}" text-anchor="middle" fill="#a8988a"
-              font-size="15">${t("builder.graph.none")}</text></svg>`;
+    if (!top.length) {   // соседей нет — набор всё равно в центре, чтобы из него можно было убрать лишнее
+      return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="${t("builder.graph.aria")}">
+        ${centerSVG(C, CR, FS, C - 90)}
+        <text x="${C}" y="${W - 40}" text-anchor="middle" fill="#a8988a" style="font-size:${FS + 2}px">${t("builder.graph.none")}</text></svg>`;
     }
     const max = top[0][1];
     const pos = top.map(([name, n], i) => {
@@ -75,15 +76,50 @@
         <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" class="cnt" style="fill:#1a1310;font-weight:600">${p.n}</text>
         <text x="${lx}" y="${ly}" text-anchor="${anchor}">${esc(ingName(p.name))}</text></g>`;
     }).join("");
-    const names = sel.map(ingName);
-    const lines = names.length > 2 ? [names.slice(0, 2).join(" + "), t("builder.graph.more", { n: names.length - 2 })] : names;
-    const label = lines.map((l, i) => `<text x="${C}" y="${C + FS / 3 + (i - (lines.length - 1) / 2) * FS * 1.25}"
-        text-anchor="middle" fill="#1a1310" font-weight="600" font-size="${FS}">${esc(l)}</text>`).join("");
     return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="${t("builder.graph.aria")}">
-      ${cross}${edges}
-      <circle cx="${C}" cy="${C}" r="${CR}" fill="#e0a458" stroke="#120f0d" stroke-width="4"/>
-      <circle cx="${C}" cy="${C}" r="${CR + 10}" fill="none" stroke="#e0a458" stroke-opacity=".3"/>
-      ${label}${nodes}</svg>`;
+      ${cross}${edges}${centerSVG(C, CR, FS, R - 44)}${nodes}</svg>`;
+  }
+
+  /** Выбранный набор в центре схемы: у каждого ингредиента свой кружок с «×» — клик убирает его. */
+  // ext — сколько места от центра до соседей: под него подгоняем размер кружков
+  function centerSVG(C, CR, FS, ext) {
+    const k = sel.length;
+    const gap = k === 1 ? 0 : k === 2 ? 1.08 : 1.06 / Math.sin(Math.PI / k);                // кружки не перекрываются
+    const nr = k === 1 ? CR : Math.min(k === 2 ? CR * .8 : CR * .7, ext / (gap + 1));          // радиус кружка
+    const ring = nr * gap;
+    const fs = Math.min(FS, nr * .44);
+    const perLine = Math.max(4, Math.floor(nr * 1.75 / (fs * .56)));                      // символов в строке
+    const fit = s => s.length > perLine ? s.slice(0, perLine - 1) + "…" : s;
+    function lines(name) {
+      if (name.length <= perLine) return [name];
+      const words = name.split(" ");
+      if (words.length === 1) return [fit(name)];
+      // делим на две строки как можно ровнее
+      let best = null;
+      for (let i = 1; i < words.length; i++) {
+        const a = words.slice(0, i).join(" "), b = words.slice(i).join(" ");
+        const score = Math.max(a.length, b.length);
+        if (!best || score < best[2]) best = [a, b, score];
+      }
+      return [fit(best[0]), fit(best[1])];
+    }
+    const nodes = sel.map((n, i) => {
+      const a = -Math.PI / 2 + (i / k) * Math.PI * 2 + (k === 2 ? Math.PI / 2 : 0);
+      const x = C + ring * Math.cos(a), y = C + ring * Math.sin(a);
+      const ls = lines(ingName(n));
+      const text = ls.map((l, j) => `<text x="${x}" y="${y + fs / 3 + (j - (ls.length - 1) / 2) * fs * 1.2}"
+          text-anchor="middle" style="font-size:${fs.toFixed(1)}px">${esc(l)}</text>`).join("");
+      const br = Math.max(9, nr * .26), bx = x + nr * .72, by = y - nr * .72;
+      return `<g class="node center" data-remove="${esc(n)}" tabindex="0" role="button"
+          aria-label="${esc(t("builder.center.aria", { name: ingName(n) }))}">
+        <title>${esc(t("builder.center.tip", { name: ingName(n) }))}</title>
+        <circle class="body" cx="${x}" cy="${y}" r="${nr}" fill="#e0a458" stroke="#120f0d" stroke-width="4"/>
+        ${text}
+        <g class="x"><circle cx="${bx}" cy="${by}" r="${br}"/>
+          <path d="M${bx - br * .38} ${by - br * .38}L${bx + br * .38} ${by + br * .38}M${bx + br * .38} ${by - br * .38}L${bx - br * .38} ${by + br * .38}"/></g>
+      </g>`;
+    }).join("");
+    return `<circle cx="${C}" cy="${C}" r="${ring + nr + 10}" fill="none" stroke="#e0a458" stroke-opacity=".3"/>${nodes}`;
   }
 
   /* ---------- правая панель ---------- */
@@ -163,8 +199,16 @@
     if (c) openCocktail(c.dataset.id);
   });
   $("detail").addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
     const a = e.target.closest && e.target.closest("[data-add-ing]");
-    if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); add(a.dataset.addIng); }
+    if (a) { e.preventDefault(); return add(a.dataset.addIng); }
+    const r = e.target.closest && e.target.closest("g[data-remove]");   // кружок в центре схемы
+    if (r) {
+      e.preventDefault();
+      sel = sel.filter(n => n !== r.dataset.remove);
+      render();
+      $("detail").querySelector(".graph-box .node")?.focus();          // фокус не теряется
+    }
   });
 
   /* ---------- компактная / развёрнутая панель ингредиентов ---------- */
