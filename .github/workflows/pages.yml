@@ -1,9 +1,11 @@
-# Публикует папку site/ на GitHub Pages при каждом пуше в main
+# Публикует папку site/ на GitHub Pages из ветки static-pages — статической версии сайта
+# без сервера (без входа и общих ссылок). Пуши в main и development сайт не трогают:
+# полная версия с бэкендом разворачивается на своём сервере (см. README, «Деплой»).
 name: Deploy site to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [static-pages]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +19,8 @@ concurrency:
 
 jobs:
   deploy:
+    # ручной запуск из другой ветки ничего не публикует
+    if: github.ref == 'refs/heads/static-pages'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
