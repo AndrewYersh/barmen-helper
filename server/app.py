@@ -301,8 +301,8 @@ async def guard(req: Request, call_next):
         except HTTPException as e:
             return JSONResponse({"error": e.detail}, e.status_code, headers=e.headers)
     resp = await call_next(req)
-    if req.url.path.startswith("/api/") and "cache-control" not in resp.headers:
-        resp.headers["Cache-Control"] = "no-store"
+    if "cache-control" not in resp.headers:   # API не кэшируем, статику — только со сверкой ETag
+        resp.headers["Cache-Control"] = "no-store" if req.url.path.startswith("/api/") else "no-cache"
     return resp
 
 

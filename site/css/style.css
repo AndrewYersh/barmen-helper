@@ -1005,3 +1005,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .cab-tabs button { padding: 10px 9px; font-size: 14px; }
   .cab-tabs .n { margin-left: 4px; }
 }
+
+/* ---------- телефон: правки после проверки ---------- */
+@media (max-width: 760px), (max-height: 500px) {
+  /* iOS увеличивает страницу при фокусе на поле со шрифтом меньше 16px */
+  input:not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px !important; }
+  /* вкладки кабинета помещаются целиком, без полосы прокрутки */
+  .cab-tabs { scrollbar-width: none; }
+  .cab-tabs::-webkit-scrollbar { display: none; }
+  .cab-tabs button { flex: 1 1 auto; padding: 10px 4px; font-size: 13.5px; }
+  .acc-panel .mode-switch { display: flex; }
+  /* кнопки «+» и «−» в списке ингредиентов — под палец */
+  .ing-item .add { width: 30px; height: 30px; font-size: 17px; }
+  .share-head { margin-bottom: 18px; }
+  .share-head .btn { align-self: stretch; }
+}
+.set-group { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }

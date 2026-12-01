@@ -419,7 +419,15 @@
     refreshHearts();
     const wrap = head.querySelector(".acc-menu-wrap");
     const btn = wrap.querySelector("[data-acc-menu]"), menu = wrap.querySelector(".acc-menu");
-    const show = on => { menu.hidden = !on; btn.setAttribute("aria-expanded", on); if (on) renderMenu(menu); };
+    const show = on => {
+      menu.hidden = !on; btn.setAttribute("aria-expanded", on);
+      if (!on) return;
+      renderMenu(menu);
+      // на узком экране кнопка справа — сдвигаем меню влево, чтобы оно не вылезало за край
+      menu.style.left = "0px";
+      const over = menu.getBoundingClientRect().right - (document.documentElement.clientWidth - 10);
+      if (over > 0) menu.style.left = -over + "px";
+    };
     btn.addEventListener("click", () => show(menu.hidden));
     modal.addEventListener("click", ev => { if (!menu.hidden && !wrap.contains(ev.target)) show(false); });
     menu.addEventListener("change", ev => {

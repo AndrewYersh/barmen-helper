@@ -19,8 +19,9 @@
 
 	handle {
 		root * /srv/site
-		@static path /css/* /js/* /data/* /favicon.svg
-		header @static Cache-Control "public, max-age=3600"
+		# no-cache = браузер каждый раз сверяет ETag: обычно это короткий ответ 304,
+		# зато после деплоя никто не застрянет на старых JS и CSS
+		header Cache-Control "no-cache"
 		file_server
 	}
 }

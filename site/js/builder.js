@@ -145,9 +145,12 @@
     const chips = sel.map(n => `<span class="set-chip"><span class="cat-dot" style="background:${catColor(ingCategory(n))}"></span>
         ${esc(ingName(n))}${infoBtn(n)}<button data-remove="${esc(n)}" aria-label="${esc(t("builder.remove", { name: ingName(n) }))}">×</button></span>`)
       .join(`<span class="set-plus">+</span>`)
-      + (excl.length ? `<span class="label without">${t("builder.without")}</span>` + excl.map(n => `<span class="set-chip ex">
-        <span class="ex-mark" aria-hidden="true">⊘</span>${esc(ingName(n))}${infoBtn(n)}<button data-remove="${esc(n)}"
-        aria-label="${esc(t("builder.ex.aria", { name: ingName(n) }))}">×</button></span>`).join("") : "");
+      + excl.map((n, i) => {
+        // «без:» склеен с первым чипом, чтобы подпись не оставалась одна в конце строки
+        const chip = `<span class="set-chip ex"><span class="ex-mark" aria-hidden="true">⊘</span>${esc(ingName(n))}${infoBtn(n)}<button
+          data-remove="${esc(n)}" aria-label="${esc(t("builder.ex.aria", { name: ingName(n) }))}">×</button></span>`;
+        return i ? chip : `<span class="set-group"><span class="label without">${t("builder.without")}</span>${chip}</span>`;
+      }).join("");
     const pairs = ranked.slice(0, LIST_N).map(([n, k]) => `<button class="pair" data-add-ing="${esc(n)}"
         title="${t("builder.pair.tip", { k, n: hits.length, p: Math.round(100 * k / hits.length) })}">
         <span class="nm"><span class="cat-dot" style="background:${catColor(ingCategory(n))}"></span><span>${esc(ingName(n))}</span></span>
