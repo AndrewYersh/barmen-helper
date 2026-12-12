@@ -549,7 +549,13 @@ em, i, cite, address { font-style: normal; }
   border: solid #1a1310; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 
-.bar-summary { font-family: var(--serif); font-size: 24px; line-height: 1.2; margin-bottom: 14px; }
+.bar-summary {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px;
+  font-size: 17px; line-height: 1.35; color: var(--text); margin-bottom: 14px;
+}
+.bar-summary b { color: var(--amber); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.bar-summary .bar-scope-note { flex-basis: 100%; font-size: 14px; color: var(--muted); }
+.bar-summary .bar-scope-note b { color: var(--text); }
 .unlock {
   display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
   padding: 12px 14px; margin-bottom: 22px;
@@ -706,7 +712,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .builder { gap: 12px; }
   .detail { padding: 16px 14px 20px; min-height: 0; }
   .placeholder-start { min-height: 280px; }
-  .bar-summary { font-size: 21px; }
+  .bar-summary { font-size: 16px; gap: 2px 16px; }
   .unlock { padding: 10px 12px; margin-bottom: 14px; }
   .pair { grid-template-columns: 1fr 70px 30px 26px; padding: 8px 6px; }
   .pair-ex { opacity: 1; width: 26px; height: 26px; }

@@ -172,7 +172,7 @@
     return `<button class="coll-tile" data-open="${esc(c.id)}">
       <div class="coll-glasses">${glasses || `<span class="mini none"></span>`}</div>
       <b>${esc(A.listName(c))}</b>
-      <span class="count">${ids.length} ${word(ids.length)}${A.shares[c.id] ? ` · <span class="shared">${esc(t("cab.shared"))}</span>` : ""}</span>
+      <span class="count">${ids.length} ${word(ids.length)}${A.shares[c.id] ? `, <span class="shared">${esc(t("cab.shared"))}</span>` : ""}</span>
       ${c.desc ? `<p>${esc(c.desc)}</p>` : ""}
     </button>`;
   }
@@ -245,7 +245,7 @@
       : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "";
     const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android"
       : /Windows/.test(ua) ? "Windows" : /Mac OS X|Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "";
-    return [b, os].filter(Boolean).join(" · ") || "—";
+    return [b, os].filter(Boolean).join(", ") || "—";
   }
   function account() {
     if (!A.auth) return authForm();

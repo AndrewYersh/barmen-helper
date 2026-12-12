@@ -531,10 +531,10 @@
         <b>${esc(ingName(n))}</b>
         ${info ? `<span class="ii-abv ${abvClass(info.abv)}">${esc(info.abv)}</span>` : ""}
       </div>
-      <div class="ii-meta">${esc(term(cat))}${k ? ` · ${esc(t("subs.in", { n: k }))}` : ""}</div>
+      <div class="ii-meta">${esc(term(cat))}${k ? `, ${esc(t("subs.in", { n: k }))}` : ""}</div>
       ${rows}${links}`;
   }
-  /** короткая строка для встраивания: «40% · Из чего… · Вкус…» */
+  /** короткая строка для встраивания: «40%, из чего…, вкус…» */
   function infoBtn(n) {
     return `<span class="info-btn" data-ing-info="${esc(n)}" role="button" tabindex="0"
       aria-label="${esc(t("info.aria", { name: ingName(n) }))}" title="${esc(t("info.aria", { name: ingName(n) }))}">i</span>`;

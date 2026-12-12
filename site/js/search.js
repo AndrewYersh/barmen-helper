@@ -101,7 +101,7 @@
   function cardHTML(c) {
     const short = (field(c, "description") || field(c, "instructions")).split(/(?<=[.!?])\s/)[0];
     const flavors = c.flavor.slice(0, 4).map(f => `<span class="tag sm static g-flavor">${esc(term(f))}</span>`).join("");
-    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(" · ");
+    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(", ");
     return `<button class="card" data-id="${esc(c.id)}">
       ${thumbHTML(c, { badge: true, fav: true })}
       <div class="card-body">

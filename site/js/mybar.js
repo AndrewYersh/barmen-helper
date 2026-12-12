@@ -131,7 +131,7 @@
     $("barList").innerHTML = html || `<p style="color:var(--muted);padding:12px">${t("builder.nothing")}</p>`;
     const n = [...sel].filter(x => mode === "all" || isAlc(x)).length;
     $("barCount").innerHTML = n
-      ? `${esc(t("mybar.selected", { n }))} · <button class="clear-btn" data-clear>${t("mybar.clear")}</button>`
+      ? `${esc(t("mybar.selected", { n }))} <button class="clear-btn" data-clear>${t("mybar.clear")}</button>`
       : "";
   }
 
@@ -140,7 +140,7 @@
 
   function cardHTML(r) {
     const c = r.c;
-    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(" · ");
+    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(", ");
     let extra = "";
     if (r.miss.length) extra = `<div class="need"><span class="lbl buy">${t("mybar.buy")}</span>${r.miss.map(n => chip(n, "buy")).join("")}</div>`;
     else if (r.need.length) extra = `<div class="need"><span class="lbl">${t("mybar.need")}</span>${r.need.map(n => chip(n, "")).join("")}</div>`;
@@ -176,10 +176,14 @@
     }
     const { out, unl } = match();
     const ready = out.filter(r => !r.miss.length).length;
-    let summary = mode === "alc"
-      ? t("mybar.summary.alc", { a: out.length })
-      : t("mybar.summary", { a: ready, b: out.length - ready });
-    if (only) summary += " · " + t("mybar.scope.in", { n: inScope });
+    // числа выделяем отдельно: так они не теряются в тексте
+    const num = (key, vars) => esc(t(key, Object.fromEntries(Object.keys(vars).map(k => ["" + k, "\u0000" + k]))))
+      .replace(/\u0000(\w+)/g, (_, k) => `<b>${vars[k]}</b>`);
+    const parts = mode === "alc"
+      ? [num("mybar.summary.alc", { a: out.length })]
+      : [num("mybar.summary.ready", { a: ready }), num("mybar.summary.buy", { b: out.length - ready })];
+    const summary = parts.map(p => `<span>${p}</span>`).join("") +
+      (only ? `<span class="bar-scope-note">${num("mybar.scope.in", { n: inScope })}</span>` : "");
     const unlock = unl.length ? `<div class="unlock"><span class="lbl">${t("mybar.unlock")}</span>
         ${unl.map(([n, k]) => `<button class="tag sm" data-add="${esc(n)}" style="--c:${catColor(ingCategory(n))}"
           title="${esc(t("mybar.unlock.tip", { n: k }))}">+ ${esc(ingName(n))}<span class="n">+${k}</span></button>`).join("")}
@@ -198,7 +202,7 @@
           <div class="grid">${part.map(cardHTML).join("")}</div>`;
       }
     }
-    box.innerHTML = `<div class="bar-summary">${esc(summary)}</div>${unlock}${body}`;
+    box.innerHTML = `<div class="bar-summary">${summary}</div>${unlock}${body}`;
   }
 
   function renderMode() {

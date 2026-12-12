@@ -38,7 +38,7 @@
     box.innerHTML = `
       <div class="builder-head share-head">
         <div>
-          <div class="muted">${esc(t("sh.by", { login: data.author }))} · ${esc(t("sh.updated", { d }))}</div>
+          <div class="muted">${esc(t("sh.by", { login: data.author }))}, ${esc(t("sh.updated", { d }))}</div>
           <h1>${esc(data.title)}</h1>
           ${data.desc ? `<p class="share-desc">${esc(data.desc)}</p>` : ""}
           <span class="count">${ids.length} ${plural(ids.length, ["коктейль", "коктейля", "коктейлей"], ["cocktail", "cocktails"])}</span>
