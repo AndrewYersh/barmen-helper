@@ -4,9 +4,10 @@
    - безалкогольных ингредиентов может не хватать до MAX_MISS — тогда пометка «докупить»;
    - вода, лёд, сахар, соль считаются всегда доступными (BASICS);
    - ингредиенты «по желанию» не обязательны;
-   - режим «только алкоголь»: учитываются только бутылки, остальное просто перечисляется. */
+   - режим «только алкоголь»: учитываются только бутылки, остальное просто перечисляется;
+   - «Искать в»: можно ограничить поиск коктейлями из отметок и подборок кабинета (несколько сразу). */
 (function () {
-  const { DATA, esc, norm, catColor, ingCategory, thumbHTML, openCocktail, closeModal, sheet, infoBtn,
+  const { DATA, byId, esc, norm, catColor, ingCategory, thumbHTML, openCocktail, closeModal, sheet, infoBtn,
           t, term, ingName, title, subtitle, cmp } = window.BAR;
   const $ = id => document.getElementById(id);
 
@@ -21,7 +22,8 @@
     "Ананас": ["Ананасовый сок"], "Яблоко": ["Яблочный сок"],
     "Игристое вино": ["Шампанское"], "Шампанское": ["Игристое вино"],
   };
-  const KEY_SEL = "bar.myBar", KEY_MODE = "bar.myBarMode";
+  const KEY_SEL = "bar.myBar", KEY_MODE = "bar.myBarMode", KEY_SCOPE = "bar.myBarScope";
+  const A = window.ACC;   // отметки и подборки (account.js)
 
   const isAlc = n => ALC_CATS.has(ingCategory(n)) && !NOT_ALC.has(n);
 
@@ -42,28 +44,45 @@
   let sel = new Set();
   let mode = "all";   // "all" | "alc"
   let filter = "";
+  let scope = new Set();  // id отметок и подборок, в которых ищем; пусто — во всех коктейлях
 
   function load() {
     try {
       sel = new Set(JSON.parse(localStorage.getItem(KEY_SEL) || "[]").filter(n => DATA.ingredients[n]));
       mode = localStorage.getItem(KEY_MODE) === "alc" ? "alc" : "all";
+      scope = new Set(JSON.parse(localStorage.getItem(KEY_SCOPE) || "[]"));
     } catch (_) { /* приватный режим */ }
   }
   function save() {
     try {
       localStorage.setItem(KEY_SEL, JSON.stringify([...sel]));
       localStorage.setItem(KEY_MODE, mode);
+      localStorage.setItem(KEY_SCOPE, JSON.stringify([...scope]));
     } catch (_) { /* приватный режим */ }
+  }
+
+  /* ---------- где ищем ---------- */
+  const lists = () => A ? [...A.state.lists, ...A.state.colls] : [];
+  const scopeLists = () => lists().filter(l => scope.has(l.id));
+  // множество id коктейлей из выбранных списков; null — ищем во всех
+  function scopeSet() {
+    const ls = scopeLists();
+    if (!ls.length) return null;
+    const s = new Set();
+    for (const l of ls) for (const id of l.items) s.add(id);
+    return s;
   }
 
   /* ---------- подбор ---------- */
   function match() {
+    const only = scopeSet();
     const avail = new Set(sel);
     for (const n of sel) for (const m of IMPLIES[n] || []) avail.add(m);
     const has = n => avail.has(n);
     const out = [];
     const unlock = new Map();   // ингредиент -> сколько коктейлей станут «можно сейчас»
     for (const r of recs) {
+      if (only && !only.has(r.c.id)) continue;
       const lackAlc = r.alc.filter(n => !has(n));
       if (mode === "alc") {
         if (!r.alc.length) continue;
@@ -149,11 +168,18 @@
         </div></div></div>`;
       return;
     }
+    const only = scopeSet();
+    const inScope = only ? recs.filter(r => only.has(r.c.id)).length : 0;
+    if (only && !inScope) {
+      box.innerHTML = `<div class="empty"><b>${t("mybar.empty.title")}</b>${esc(t("mybar.scope.empty"))}</div>`;
+      return;
+    }
     const { out, unl } = match();
     const ready = out.filter(r => !r.miss.length).length;
-    const summary = mode === "alc"
+    let summary = mode === "alc"
       ? t("mybar.summary.alc", { a: out.length })
       : t("mybar.summary", { a: ready, b: out.length - ready });
+    if (only) summary += " · " + t("mybar.scope.in", { n: inScope });
     const unlock = unl.length ? `<div class="unlock"><span class="lbl">${t("mybar.unlock")}</span>
         ${unl.map(([n, k]) => `<button class="tag sm" data-add="${esc(n)}" style="--c:${catColor(ingCategory(n))}"
           title="${esc(t("mybar.unlock.tip", { n: k }))}">+ ${esc(ingName(n))}<span class="n">+${k}</span></button>`).join("")}
@@ -183,9 +209,50 @@
     $("modeHint").textContent = t("mybar.hint." + mode);
   }
 
+  /* ---------- «Искать в» ---------- */
+  const scopeBtn = $("scopeBtn"), scopeMenu = $("scopeMenu");
+  function renderScope() {
+    const wrap = scopeBtn.parentElement;
+    wrap.hidden = !A;
+    if (!A) return;
+    const ls = scopeLists();
+    const val = !ls.length ? t("mybar.scope.all")
+      : ls.length === 1 ? t("mybar.scope.one", { name: A.listName(ls[0]) }) : t("mybar.scope.n", { n: ls.length });
+    scopeBtn.classList.toggle("on", ls.length > 0);
+    scopeBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.4-9.5C1.4 7.6 3.6 4.3 7 4.3c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z"/></svg>
+      <span class="lbl">${esc(t("mybar.scope.label"))}</span><b>${esc(val)}</b><span class="chev">▾</span>`;
+    if (!scopeMenu.hidden) renderScopeMenu();
+  }
+  function renderScopeMenu() {
+    const known = l => l.items.filter(id => byId[id]).length;
+    const row = l => `<label class="acc-check"><input type="checkbox" data-scope="${esc(l.id)}" ${scope.has(l.id) ? "checked" : ""}>
+      <span>${esc(A.listName(l))}</span><i>${known(l)}</i></label>`;
+    const sec = (key, arr) => `<div class="acc-menu-sec">${esc(t(key))}</div>` +
+      (arr.length ? arr.map(row).join("") : `<div class="scope-none">${esc(t("mybar.scope.none"))}</div>`);
+    const any = scopeLists().length > 0;
+    scopeMenu.innerHTML = `
+      <label class="acc-check"><input type="checkbox" data-scope-all ${any ? "" : "checked"}>
+        <span>${esc(t("mybar.scope.allRow"))}</span><i>${DATA.cocktails.length}</i></label>
+      ${sec("acc.menu.lists", A.state.lists)}
+      ${sec("acc.menu.colls", A.state.colls)}
+      <a class="acc-menu-foot" href="cabinet.html">${esc(t("acc.menu.cabinet"))}</a>`;
+  }
+  function showScope(on) {
+    scopeMenu.hidden = !on;
+    scopeBtn.setAttribute("aria-expanded", on);
+    if (!on) return;
+    renderScopeMenu();
+    // не даём меню вылезти за край экрана
+    scopeMenu.style.left = scopeMenu.style.right = "";
+    const r = scopeMenu.getBoundingClientRect(), W = document.documentElement.clientWidth;
+    if (r.left < 10) { scopeMenu.style.right = "auto"; scopeMenu.style.left = (10 - scopeBtn.getBoundingClientRect().left) + "px"; }
+    else if (r.right > W - 10) scopeMenu.style.left = (W - 10 - r.right) + "px";
+  }
+
   const picker = sheet(document.querySelector(".ing-panel"), { title: t("mybar.have"), anchor: document.querySelector(".builder") });
   function render() {
     renderMode();
+    renderScope();
     const cnt = [...sel].filter(x => mode === "all" || isAlc(x)).length;
     picker.setLabel(`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">${t("mybar.have")}${cnt ? ` <span class="badge">${cnt}</span>` : ""}</span><span class="chev">▾</span>`);
     renderList();
@@ -215,6 +282,30 @@
   document.querySelector(".mode-switch").addEventListener("click", e => {
     const b = e.target.closest("[data-mode]");
     if (b && b.dataset.mode !== mode) { mode = b.dataset.mode; render(); }
+  });
+
+  scopeBtn.addEventListener("click", () => showScope(scopeMenu.hidden));
+  document.addEventListener("click", e => {
+    if (!scopeMenu.hidden && !scopeBtn.parentElement.contains(e.target)) showScope(false);
+  });
+  scopeMenu.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.stopPropagation(); showScope(false); scopeBtn.focus(); }
+  });
+  scopeMenu.addEventListener("change", e => {
+    if (e.target.matches("[data-scope-all]")) scope.clear();
+    else {
+      const cb = e.target.closest("[data-scope]");
+      if (!cb) return;
+      cb.checked ? scope.add(cb.dataset.scope) : scope.delete(cb.dataset.scope);
+    }
+    render();
+  });
+  // отметки и подборки меняются (сердечко, синхронизация с сервером) — пересчитываем
+  if (A) A.on(() => {
+    // удалённые списки убираем из выбора, но только когда данные уже есть
+    const ids = new Set(lists().map(l => l.id));
+    for (const id of [...scope]) if (!ids.has(id)) scope.delete(id);
+    render();
   });
 
   load();

@@ -29,9 +29,15 @@
         <p data-i18n="mybar.text">Отметьте, что у вас есть, — покажем, что из этого можно сделать.</p>
       </div>
       <div class="mode-wrap">
-        <div class="mode-switch" role="group">
-          <button data-mode="all" data-i18n="mybar.mode.all">Всё, что есть</button>
-          <button data-mode="alc" data-i18n="mybar.mode.alc">Только алкоголь</button>
+        <div class="mode-row">
+          <div class="mode-switch" role="group">
+            <button data-mode="all" data-i18n="mybar.mode.all">Всё, что есть</button>
+            <button data-mode="alc" data-i18n="mybar.mode.alc">Только алкоголь</button>
+          </div>
+          <div class="acc-menu-wrap scope-wrap">
+            <button type="button" id="scopeBtn" class="scope-btn" aria-haspopup="true" aria-expanded="false"></button>
+            <div id="scopeMenu" class="acc-menu scope-menu" hidden></div>
+          </div>
         </div>
         <div id="modeHint" class="mode-hint"></div>
       </div>
