@@ -101,6 +101,56 @@ def test_share_flow(client):
     assert other.get(f"/api/share/{slug}").status_code == 404
 
 
+def test_diary_cleaning_and_limits(client):
+    reg(client)
+    data = {"lists": [], "colls": [],
+            "log": [{"id": "d_aaaa", "c": "negroni", "d": "2026-12-20"}, {"id": "d_aaaa", "c": "mojito", "d": "2026-12-20"},
+                    {"id": "d_bbbb", "c": "mojito", "d": "2026-02-30"}, {"id": "x", "c": "mojito", "d": "2026-12-20"}],
+            "rates": {"negroni": 5, "mojito": 6, "daiquiri": True},
+            "notes": {"negroni": "ж" * 600, "mojito": "  ", "BAD ID": "x"}}
+    assert client.put("/api/state", json={"base": 0, "data": data}, headers=H).status_code == 200
+    got = client.get("/api/state").json()["data"]
+    assert got["log"] == [{"id": "d_aaaa", "c": "negroni", "d": "2026-12-20"}]
+    assert got["rates"] == {"negroni": 5}
+    assert got["notes"] == {"negroni": "ж" * 500}
+    data["log"] = [{"id": f"d_{i:05d}", "c": "negroni", "d": "2026-12-20"} for i in range(2001)]
+    assert client.put("/api/state", json={"base": 1, "data": data}, headers=H).status_code == 400
+    data["log"], data["notes"] = [], {f"c{i}": "x" for i in range(301)}
+    assert client.put("/api/state", json={"base": 1, "data": data}, headers=H).status_code == 400
+
+
+def test_old_client_keeps_diary(client):
+    reg(client)
+    data = {"lists": [], "colls": [], "log": [{"id": "d_aaaa", "c": "negroni", "d": "2026-12-20"}],
+            "rates": {"negroni": 4}, "notes": {"negroni": "горький"}}
+    client.put("/api/state", json={"base": 0, "data": data}, headers=H)
+    client.put("/api/state", json={"base": 1, "data": {"lists": [], "colls": []}}, headers=H)
+    got = client.get("/api/state").json()["data"]
+    assert got["log"] == data["log"] and got["rates"] == data["rates"] and got["notes"] == data["notes"]
+    client.put("/api/state", json={"base": 2, "data": {**data, "log": [], "notes": {}}}, headers=H)
+    got = client.get("/api/state").json()["data"]
+    assert got["log"] == [] and got["notes"] == {}                      # явно пустые поля означают удаление
+
+
+def test_share_notes_only_when_allowed(client):
+    reg(client)
+    coll = {"id": "c_abcd", "title": "Летние", "desc": "", "items": ["mojito", "daiquiri"]}
+    data = {"lists": [], "colls": [coll], "log": [{"id": "d_aaaa", "c": "mojito", "d": "2026-12-20"}],
+            "rates": {"mojito": 5}, "notes": {"mojito": "больше мяты", "negroni": "личное"}}
+    client.put("/api/state", json={"base": 0, "data": data}, headers=H)
+    slug = client.post("/api/share", json={"coll": "c_abcd"}, headers=H).json()["slug"]
+    other = TestClient(client.app)
+    assert other.get(f"/api/share/{slug}").json()["notes"] == {}        # по умолчанию заметки скрыты
+    coll["notes"] = True
+    client.put("/api/state", json={"base": 1, "data": data}, headers=H)
+    pub = other.get(f"/api/share/{slug}").json()
+    assert pub["notes"] == {"mojito": "больше мяты"}                    # заметка вне подборки не утекает
+    assert set(pub) == {"title", "desc", "items", "notes", "author", "updated"}
+    coll["notes"] = False
+    client.put("/api/state", json={"base": 2, "data": data}, headers=H)
+    assert other.get(f"/api/share/{slug}").json()["notes"] == {}
+
+
 def test_sessions(client):
     reg(client)
     other = TestClient(client.app)

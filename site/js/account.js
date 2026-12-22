@@ -1,4 +1,4 @@
-/* Отметки, подборки, недавние и аккаунт.
+/* Отметки, подборки, дневник (выпитое, оценки, заметки), недавние и аккаунт.
    Всё хранится в браузере (localStorage) и работает без входа. После входа изменения
    копятся в очереди операций и уходят на сервер одной пачкой через пару секунд:
    сервер хранит один JSON-документ с номером версии; при конфликте клиент берёт свежую
@@ -21,6 +21,13 @@
       "acc.limit": "Достигнут предел: {what}.",
       "acc.limit.lists": "не больше 27 своих категорий", "acc.limit.colls": "не больше 50 подборок",
       "acc.limit.items": "не больше 500 коктейлей в одном списке",
+      "acc.limit.log": "не больше 2000 записей в дневнике", "acc.limit.notes": "не больше 300 заметок",
+      "my.title": "Мои записи", "my.drink": "Выпил(а)", "my.drink.tip": "Записать в дневник с сегодняшней датой",
+      "my.none": "Этого коктейля в дневнике пока нет.", "my.times": "Выпито {n} {word}, последний раз {d}",
+      "my.today": "сегодня", "my.yesterday": "вчера", "my.date": "Дата", "my.rm": "удалить", "my.rm.aria": "Удалить запись: {d}",
+      "my.rate": "Моя оценка", "my.rate.n": "Оценка {n} из 5", "my.rate.clear": "Убрать оценку",
+      "my.note": "Моя заметка", "my.note.ph": "Например: меньше сиропа, подавать очень холодным",
+      "my.note.hint": "Сохраняется автоматически. Видна только вам, пока вы не откроете заметки в подборке.",
       "acc.untitled": "Без названия",
     },
     en: {
@@ -34,6 +41,13 @@
       "acc.limit": "Limit reached: {what}.",
       "acc.limit.lists": "at most 27 custom categories", "acc.limit.colls": "at most 50 collections",
       "acc.limit.items": "at most 500 cocktails per list",
+      "acc.limit.log": "at most 2000 diary entries", "acc.limit.notes": "at most 300 notes",
+      "my.title": "My notes", "my.drink": "Had it", "my.drink.tip": "Add to the diary with today's date",
+      "my.none": "This cocktail is not in your diary yet.", "my.times": "Had it {n} {word}, last time {d}",
+      "my.today": "today", "my.yesterday": "yesterday", "my.date": "Date", "my.rm": "delete", "my.rm.aria": "Delete entry: {d}",
+      "my.rate": "My rating", "my.rate.n": "Rate {n} out of 5", "my.rate.clear": "Clear rating",
+      "my.note": "My note", "my.note.ph": "E.g. less syrup, serve very cold",
+      "my.note.hint": "Saved automatically. Only you can see it until you show notes in a collection.",
       "acc.untitled": "Untitled",
     },
   });
@@ -48,19 +62,23 @@
   const K = { state: "bar.state", pending: "bar.pending", ver: "bar.ver", auth: "bar.auth", pw: "bar.pw",
               recent: "bar.recent", pulled: "bar.pulled", shares: "bar.shares" };
   const BUILTIN = ["fav", "want", "tried"];
-  const LIMITS = { lists: 27, colls: 50, items: 500 };
+  const LIMITS = { lists: 27, colls: 50, items: 500, log: 2000, notes: 300 };
+  const NOTE_LEN = 500;
   const RECENT_MAX = 30;
 
-  const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [] });
+  const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [], log: [], rates: {}, notes: {} });
   function normalize(s) {
     s = s && typeof s === "object" ? s : {};
     const lists = Array.isArray(s.lists) ? s.lists : [];
     const colls = Array.isArray(s.colls) ? s.colls : [];
+    const dict = o => (o && typeof o === "object" && !Array.isArray(o) ? { ...o } : {});
     const fix = l => ({ ...l, items: Array.isArray(l.items) ? l.items.filter(x => typeof x === "string") : [] });
     return {
       lists: [...BUILTIN.map(id => fix(lists.find(l => l.id === id) || { id })),
               ...lists.filter(l => l && !BUILTIN.includes(l.id)).map(fix)],
       colls: colls.filter(Boolean).map(fix),
+      log: (Array.isArray(s.log) ? s.log : []).filter(e => e && e.id && e.c && e.d).map(e => ({ ...e })),   // {id, c: коктейль, d: "2026-12-22"}
+      rates: dict(s.rates), notes: dict(s.notes),                                    // по id коктейля
     };
   }
   const newId = p => p + "_" + (Math.random().toString(36).slice(2) + "00000000").slice(0, 8);
@@ -84,18 +102,30 @@
       case "rm": if (L) L.items = L.items.filter(x => x !== op.c); break;
       case "newList": if (!L) s.lists.push({ id: op.id, name: op.name, items: [] }); break;
       case "newColl": if (!L) s.colls.unshift({ id: op.id, title: op.title, desc: op.desc || "",
-                                                 items: [...(op.items || [])], created: op.created || 0 }); break;
+                                                 items: [...(op.items || [])], created: op.created || 0, notes: !!op.notes }); break;
       case "edit":
         if (!L) break;
         if (op.name != null && L.name != null) L.name = op.name;
         if (op.title != null && L.title != null) L.title = op.title;
         if (op.desc != null && L.title != null) L.desc = op.desc;
+        if (op.notes != null && L.title != null) L.notes = !!op.notes;
         break;
       case "del":
         if (BUILTIN.includes(op.id)) break;
         s.lists = s.lists.filter(x => x.id !== op.id);
         s.colls = s.colls.filter(x => x.id !== op.id);
         break;
+      case "drink": {                                  // выпитое само попадает в «Пробовал(а)»
+        if (s.log.some(e => e.id === op.id) || s.log.length >= LIMITS.log) break;
+        s.log.unshift({ id: op.id, c: op.c, d: op.d });
+        const T = find(s, "tried");
+        if (!T.items.includes(op.c) && T.items.length < LIMITS.items) T.items.unshift(op.c);
+        break;
+      }
+      case "undrink": s.log = s.log.filter(e => e.id !== op.id); break;
+      case "redate": s.log.forEach(e => { if (e.id === op.id) e.d = op.d; }); break;
+      case "rate": if (op.v) s.rates[op.c] = op.v; else delete s.rates[op.c]; break;
+      case "note": if (op.v) s.notes[op.c] = op.v; else delete s.notes[op.c]; break;
     }
   }
 
@@ -183,6 +213,7 @@
   }
   // уходим со страницы — отправляем хвост без ожидания ответа
   window.addEventListener("pagehide", () => {
+    flushNote();
     if (auth && pending.length && !syncing)
       api("state", { method: "PUT", keepalive: true, body: { base: ver, data: state } })
         .then(r => { ver = r.version; pending = []; save(); }).catch(() => {});
@@ -265,7 +296,14 @@
       for (const c of [...l.items].reverse()) ops.push({ t: "add", id, c });
     }
     for (const c of [...g.colls].reverse())
-      if (!find(s, c.id)) ops.push({ t: "newColl", id: c.id, title: c.title, desc: c.desc, items: c.items, created: c.created });
+      if (!find(s, c.id)) ops.push({ t: "newColl", id: c.id, title: c.title, desc: c.desc, items: c.items, created: c.created, notes: c.notes });
+    for (const e of [...g.log].reverse()) ops.push({ t: "drink", id: e.id, c: e.c, d: e.d });
+    for (const [c, v] of Object.entries(g.rates)) if (!s.rates[c]) ops.push({ t: "rate", c, v });
+    for (const [c, v] of Object.entries(g.notes)) {      // разные заметки к одному коктейлю склеиваем
+      const old = s.notes[c];
+      if (!old && Object.keys(s.notes).length >= LIMITS.notes) continue;
+      if (!old || !old.includes(v)) ops.push({ t: "note", c, v: (old ? old + "\n" + v : v).slice(0, NOTE_LEN) });
+    }
     return ops;
   }
   async function authenticate(kind, login, password) {
@@ -330,6 +368,121 @@
     return id;
   }
 
+  /* ---------- дневник: выпитое, оценка, заметка ---------- */
+  const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const today = () => isoDay(new Date());
+  const parseDay = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  function dayName(s) {
+    const now = new Date(), y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (s === isoDay(now)) return t("my.today");
+    if (s === isoDay(y)) return t("my.yesterday");
+    const d = parseDay(s);
+    return d.toLocaleDateString(B.L, { day: "numeric", month: "long", ...(d.getFullYear() !== now.getFullYear() && { year: "numeric" }) });
+  }
+  /** Записи дневника, свежие первыми. Если задан cid, то только по этому коктейлю. */
+  const drinks = cid => state.log.filter(e => byId[e.c] && (!cid || e.c === cid)).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+  const timesWord = n => B.plural(n, ["раз", "раза", "раз"], ["time", "times"]);
+  const rate = cid => state.rates[cid] || 0;
+  const note = cid => state.notes[cid] || "";
+  function drink(cid, d = today()) {
+    if (state.log.length >= LIMITS.log) return limitAlert("log");
+    mutate({ t: "drink", id: newId("d"), c: cid, d });
+  }
+  function setNote(cid, text) {
+    const v = String(text).trim().slice(0, NOTE_LEN);
+    if (v === note(cid)) return;
+    if (v && !note(cid) && Object.keys(state.notes).length >= LIMITS.notes) return limitAlert("notes");
+    mutate({ t: "note", c: cid, v });
+  }
+  // заметку сохраняем после паузы в наборе, а при уходе со страницы сразу
+  let noteTimer = null, noteDraft = null;
+  function flushNote() {
+    clearTimeout(noteTimer);
+    const d = noteDraft;
+    noteDraft = null;
+    if (d) setNote(d.c, d.v);
+  }
+  function draftNote(c, v) {
+    noteDraft = { c, v };
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(flushNote, 800);
+  }
+
+  const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.4 2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8L6.7 20l1-6-4.4-4.2 6-.9z"/></svg>`;
+  /** Кнопки оценки. Обновляем их на месте, чтобы не терять фокус. */
+  function starsHTML(cid) {
+    return `<span class="stars" role="group" aria-label="${esc(t("my.rate"))}" data-stars="${esc(cid)}">${[1, 2, 3, 4, 5].map(k =>
+      `<button type="button" data-rate="${k}">${STAR}</button>`).join("")}</span>`;
+  }
+  /** Оценка для карточек (только чтение). */
+  const starsText = cid => rate(cid) ? `<span class="stars ro" role="img" aria-label="${esc(t("my.rate.n", { n: rate(cid) }))}">${[1, 2, 3, 4, 5].map(k =>
+    `<i class="${k <= rate(cid) ? "on" : ""}">${STAR}</i>`).join("")}</span>` : "";
+  function refreshStars() {
+    document.querySelectorAll("[data-stars]").forEach(el => {
+      const v = rate(el.dataset.stars);
+      el.querySelectorAll("[data-rate]").forEach(b => {
+        const k = +b.dataset.rate, label = t(k === v ? "my.rate.clear" : "my.rate.n", { n: k });
+        b.classList.toggle("on", k <= v);
+        b.setAttribute("aria-pressed", k === v);
+        b.setAttribute("aria-label", label); b.title = label;
+      });
+    });
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-rate]");
+    if (!b) return;
+    const c = b.parentElement.dataset.stars, k = +b.dataset.rate;
+    mutate({ t: "rate", c, v: k === rate(c) ? 0 : k });
+  });
+  /** Начало заметки для карточки. */
+  const noteHTML = cid => note(cid) ? `<p class="card-note">${esc(note(cid))}</p>` : "";
+
+  /* блок «Мои записи» в окне коктейля */
+  function mineHTML(id) {
+    return `<section class="mine" data-mine>
+      <h3>${esc(t("my.title"))}</h3>
+      <div class="mine-grid">
+        <div>
+          <p class="mine-sum" aria-live="polite"></p>
+          <ul class="mine-log"></ul>
+          <div class="mine-rate"><span>${esc(t("my.rate"))}</span>${starsHTML(id)}</div>
+        </div>
+        <label class="mine-note"><span>${esc(t("my.note"))}</span>
+          <textarea maxlength="${NOTE_LEN}" rows="4" placeholder="${esc(t("my.note.ph"))}">${esc(note(id))}</textarea>
+          <small>${esc(t("my.note.hint"))}</small></label>
+      </div>
+    </section>`;
+  }
+  function refreshMine() {
+    const box = document.querySelector("[data-mine]");
+    if (!box || !openId) return;
+    const list = drinks(openId), n = list.length;
+    box.querySelector(".mine-sum").textContent = n ? t("my.times", { n, word: timesWord(n), d: dayName(list[0].d) }) : t("my.none");
+    const ul = box.querySelector(".mine-log");
+    // пока человек набирает дату, список не трогаем, перерисуем его после ухода с поля
+    if (!(ul.contains(document.activeElement) && document.activeElement.type === "date"))
+      ul.innerHTML = list.map(e => `<li><input type="date" value="${esc(e.d)}" min="2000-01-01" max="${today()}" data-redate="${esc(e.id)}" aria-label="${esc(t("my.date"))}">
+        <button type="button" class="clear-btn danger" data-undrink="${esc(e.id)}" aria-label="${esc(t("my.rm.aria", { d: dayName(e.d) }))}">${esc(t("my.rm"))}</button></li>`).join("");
+    const ta = box.querySelector("textarea");
+    if (document.activeElement !== ta && !noteDraft) ta.value = note(openId);
+    const cnt = document.querySelector(".modal .drink-n");
+    if (cnt) { cnt.textContent = n; cnt.hidden = !n; }
+    refreshStars();
+  }
+  function bindMine(box, id) {
+    box.addEventListener("input", e => { if (e.target.tagName === "TEXTAREA") draftNote(id, e.target.value); });
+    box.addEventListener("change", e => {
+      const el = e.target;
+      if (el.tagName === "TEXTAREA") return flushNote();
+      if (el.dataset.redate && el.value && el.validity.valid) mutate({ t: "redate", id: el.dataset.redate, d: el.value });
+    });
+    box.addEventListener("focusout", e => { if (e.target.type === "date") setTimeout(refreshMine, 0); });
+    box.addEventListener("click", e => {
+      const b = e.target.closest("[data-undrink]");
+      if (b) mutate({ t: "undrink", id: b.dataset.undrink });
+    });
+  }
+
   /* ---------- сердечко на карточке ---------- */
   const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.4-9.5C1.4 7.6 3.6 4.3 7 4.3c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z"/></svg>`;
   function favBtn(id) {
@@ -367,7 +520,7 @@
   function cardHTML(c, extra = "") {
     const short = (field(c, "description") || field(c, "instructions") || "").split(/(?<=[.!?])\s/)[0];
     const flavors = c.flavor.slice(0, 3).map(f => `<span class="tag sm static g-flavor">${esc(term(f))}</span>`).join("");
-    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(" · ");
+    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(", ");
     return `<button class="card" data-id="${esc(c.id)}">
       ${thumbHTML(c, { badge: true, fav: true })}
       <div class="card-body">
@@ -385,6 +538,8 @@
   function actionsHTML(id) {
     return `<div class="acc-actions">
       <button type="button" class="acc-btn fav-big" data-fav="${esc(id)}">${HEART}<span class="fav-txt"></span></button>
+      <button type="button" class="acc-btn" data-drink title="${esc(t("my.drink.tip"))}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5h15L12 13.5zM12 13.5V20M8 20h8"/></svg>${esc(t("my.drink"))}<b class="drink-n" hidden></b></button>
       <div class="acc-menu-wrap">
         <button type="button" class="acc-btn" data-acc-menu aria-haspopup="true" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${esc(t("acc.tolist"))}</button>
@@ -411,12 +566,17 @@
   }
   document.addEventListener("bar:cocktail", e => {
     const { id, modal } = e.detail;
+    flushNote();                                       // сохраняем недописанную заметку предыдущего коктейля
     openId = id;
     pushRecent(id);
     const head = modal.querySelector(".modal-head");
     if (!head) return;
     head.insertAdjacentHTML("beforeend", actionsHTML(id));
     refreshHearts();
+    head.querySelector("[data-drink]").addEventListener("click", () => drink(id));
+    modal.querySelector(".modal-row").insertAdjacentHTML("afterend", mineHTML(id));
+    bindMine(modal.querySelector("[data-mine]"), id);
+    refreshMine();
     const wrap = head.querySelector(".acc-menu-wrap");
     const btn = wrap.querySelector("[data-acc-menu]"), menu = wrap.querySelector(".acc-menu");
     const show = on => {
@@ -446,6 +606,7 @@
   });
   listeners.add(() => {
     refreshHearts();
+    refreshMine();
     const menu = document.querySelector(".modal-back.open .acc-menu:not([hidden])");
     if (menu && openId) renderMenu(menu);
     mountHeader();
@@ -475,6 +636,7 @@
     get state() { return state; }, get auth() { return auth; }, get shares() { return shares; },
     get pending() { return pending.length; },
     BUILTIN, LIMITS, has, toggle, mutate, createList, createColl, listName, recent, find: id => find(state, id),
+    drinks, drink, rate, note, starsHTML, starsText, noteHTML, refreshStars, timesWord, today, isoDay, parseDay, dayName,
     clearRecent: () => { LS.set(K.recent, []); emit(); },
     password: () => LS.get(K.pw, null),
     /** Сменить пароль; сервер завершает остальные сессии и возвращает свежий /api/me. */

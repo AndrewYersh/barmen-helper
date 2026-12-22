@@ -33,7 +33,7 @@
     $("subList").innerHTML = html || `<p style="color:var(--muted);padding:12px">${t("builder.nothing")}</p>`;
   }
 
-  // справка о выбранном ингредиенте: крепость · из чего · вкус
+  // справка о выбранном ингредиенте: крепость, из чего, вкус
   function infoLine(n) {
     const info = (DATA.ingredients[n] || {}).info;
     if (!info) return "";
@@ -77,7 +77,7 @@
       <div class="sub-head">
         <h2>${esc(ingName(current))}</h2>
         <span class="meta"><span class="cat-dot" style="display:inline-block;background:${catColor(ingCategory(current))}"></span>
-          ${esc(term(ingCategory(current)))} · ${t("subs.in", { n: used.length })} ·
+          ${esc(term(ingCategory(current)))}, ${t("subs.in", { n: used.length })}.
           <a href="builder.html#ing=${encodeURIComponent(current)}">${t("subs.pairs")}</a></span>
       </div>
       ${infoLine(current)}

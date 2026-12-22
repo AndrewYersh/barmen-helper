@@ -433,6 +433,7 @@
   const NAV_ICONS = {
     "index.html": `<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>`,
     "mybar.html": `<path d="M10 2.5h4M10.5 2.5v4.2L8.5 10v10.2c0 .7.6 1.3 1.3 1.3h4.4c.7 0 1.3-.6 1.3-1.3V10l-2-3.3V2.5"/><path d="M8.5 13.5h7v4.5h-7z"/>`,
+    "diary.html": `<rect x="4" y="5" width="16" height="15.5" rx="2.5"/><path d="M4 10h16M8.5 2.8V7M15.5 2.8V7M8.5 15l2.4 2.4 4.6-4.6"/>`,
     "builder.html": `<circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="5.5" r="2"/><circle cx="19.5" cy="5.5" r="2"/><circle cx="5.5" cy="19" r="2"/><circle cx="18.5" cy="18.5" r="2"/><path d="m6 7 3.8 3M18 7l-3.8 3M7 17.6l2.8-3.3M17 17l-2.9-2.9"/>`,
     "substitutes.html": `<path d="M4 8h15m-3.5-3.5L19 8l-3.5 3.5M20 16H5m3.5-3.5L5 16l3.5 3.5"/>`,
   };
@@ -441,7 +442,8 @@
     if (!icon || a.querySelector("svg")) return;
     const label = a.textContent;
     a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span>${esc(label)}</span>`;
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span data-i18n="${esc(a.dataset.i18n)}">${esc(label)}</span>`;
+    a.removeAttribute("data-i18n");              // иначе повторный перевод страницы (I18N.add) сотрёт иконку
   });
 
   /* ---------- телефон: шторка снизу ----------
@@ -531,10 +533,10 @@
         <b>${esc(ingName(n))}</b>
         ${info ? `<span class="ii-abv ${abvClass(info.abv)}">${esc(info.abv)}</span>` : ""}
       </div>
-      <div class="ii-meta">${esc(term(cat))}${k ? ` · ${esc(t("subs.in", { n: k }))}` : ""}</div>
+      <div class="ii-meta">${esc(term(cat))}${k ? `, ${esc(t("subs.in", { n: k }))}` : ""}</div>
       ${rows}${links}`;
   }
-  /** короткая строка для встраивания: «40% · Из чего… · Вкус…» */
+  /** короткая строка для встраивания: «40%, из чего…, вкус…» */
   function infoBtn(n) {
     return `<span class="info-btn" data-ing-info="${esc(n)}" role="button" tabindex="0"
       aria-label="${esc(t("info.aria", { name: ingName(n) }))}" title="${esc(t("info.aria", { name: ingName(n) }))}">i</span>`;

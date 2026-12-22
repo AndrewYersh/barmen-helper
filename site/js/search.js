@@ -101,7 +101,7 @@
   function cardHTML(c) {
     const short = (field(c, "description") || field(c, "instructions")).split(/(?<=[.!?])\s/)[0];
     const flavors = c.flavor.slice(0, 4).map(f => `<span class="tag sm static g-flavor">${esc(term(f))}</span>`).join("");
-    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(" · ");
+    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(", ");
     return `<button class="card" data-id="${esc(c.id)}">
       ${thumbHTML(c, { badge: true, fav: true })}
       <div class="card-body">
@@ -161,13 +161,15 @@
     timer = setTimeout(render, 120);
   });
   $("q").addEventListener("keydown", e => {
-    const btns = [...$("suggest").querySelectorAll("button")];
+    const btns = $("suggest").classList.contains("open") ? [...$("suggest").querySelectorAll("button")] : [];
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (!btns.length) return;
       e.preventDefault();
-      hl = (hl + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length;
+      hl = e.key === "ArrowDown" ? (hl + 1) % btns.length : (hl > 0 ? hl : btns.length) - 1;
       btns.forEach((b, i) => b.classList.toggle("hl", i === hl));
+      btns[hl].scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter") {
+      e.preventDefault();      // окно коктейля забирает фокус на крестик, и этот же Enter его бы закрыл
       if (hl >= 0 && btns[hl]) pickSuggestion(btns[hl]);
       else { $("suggest").classList.remove("open"); render(); }
     } else if (e.key === "Escape") {

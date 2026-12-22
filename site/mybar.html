@@ -17,6 +17,7 @@
     <nav class="nav">
       <a href="index.html" data-i18n="nav.search">Поиск</a>
       <a href="mybar.html" class="active" data-i18n="nav.mybar">Мой бар</a>
+      <a href="diary.html" data-i18n="nav.diary">Дневник</a>
       <a href="builder.html" data-i18n="nav.builder">Конструктор</a>
       <a href="substitutes.html" data-i18n="nav.subs">Замены</a>
     </nav>
@@ -29,9 +30,15 @@
         <p data-i18n="mybar.text">Отметьте, что у вас есть, — покажем, что из этого можно сделать.</p>
       </div>
       <div class="mode-wrap">
-        <div class="mode-switch" role="group">
-          <button data-mode="all" data-i18n="mybar.mode.all">Всё, что есть</button>
-          <button data-mode="alc" data-i18n="mybar.mode.alc">Только алкоголь</button>
+        <div class="mode-row">
+          <div class="mode-switch" role="group">
+            <button data-mode="all" data-i18n="mybar.mode.all">Всё, что есть</button>
+            <button data-mode="alc" data-i18n="mybar.mode.alc">Только алкоголь</button>
+          </div>
+          <div class="acc-menu-wrap scope-wrap">
+            <button type="button" id="scopeBtn" class="scope-btn" aria-haspopup="true" aria-expanded="false"></button>
+            <div id="scopeMenu" class="acc-menu scope-menu" hidden></div>
+          </div>
         </div>
         <div id="modeHint" class="mode-hint"></div>
       </div>

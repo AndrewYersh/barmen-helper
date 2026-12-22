@@ -22,6 +22,7 @@ import secrets
 import sqlite3
 import threading
 import time
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -38,9 +39,13 @@ TRUST_PROXY = os.environ.get("BAR_TRUST_PROXY", "0") == "1"  # брать IP и�
 SESSION_DAYS = 30
 SESSION_TOUCH = 3600            # продлевать сессию не чаще раза в час — меньше записей в БД
 MAX_SESSIONS = 20
-MAX_STATE_BYTES = 64 * 1024
+MAX_STATE_BYTES = 512 * 1024   # основной объём дают заметки: до 1 КБ каждая
+MAX_LOG = 2000                 # записей в дневнике
+MAX_NOTES = 300
+NOTE_LEN = 500
 LOGIN_RE = re.compile(r"^[A-Za-z0-9_.\-]{3,32}$")
 ITEM_RE = re.compile(r"^[a-z0-9_\-]{1,64}$")
+LOG_ID_RE = re.compile(r"^d_[a-z0-9]{4,16}$")
 LIST_ID_RE = re.compile(r"^(fav|want|tried|[lc]_[a-z0-9]{4,16})$")
 BUILTIN = ("fav", "want", "tried")
 
@@ -279,8 +284,45 @@ def clean_state(data) -> dict:
                 o["desc"] = str(it.get("desc", ""))[:500]
                 ts = it.get("created", 0)
                 o["created"] = ts if isinstance(ts, int) and 0 <= ts < 10 ** 13 else 0
+                if it.get("notes") is True:                 # показывать заметки автора по ссылке
+                    o["notes"] = True
             out[kind].append(o)
+    out.update(clean_diary(data, bad))
     return out
+
+
+DIARY = ("log", "rates", "notes")
+
+
+def is_day(v) -> bool:
+    try:
+        return isinstance(v, str) and len(v) == 10 and date.fromisoformat(v).isoformat() == v
+    except ValueError:
+        return False
+
+
+def clean_diary(data: dict, bad) -> dict:
+    """Дневник: записи о выпитом, оценки и заметки. Битое отбрасываем, на превышение лимита отвечаем ошибкой."""
+    log, rates, notes = data.get("log", []), data.get("rates", {}), data.get("notes", {})
+    if not isinstance(log, list) or not isinstance(rates, dict) or not isinstance(notes, dict):
+        bad()
+    if len(log) > MAX_LOG:
+        bad("too_many_log")
+    if len(rates) > MAX_LOG or len(notes) > MAX_NOTES:
+        bad("too_many_notes")
+    entries = {}
+    for e in log:
+        if not isinstance(e, dict):
+            bad()
+        eid, c, d = e.get("id"), e.get("c"), e.get("d")
+        if (isinstance(eid, str) and LOG_ID_RE.match(eid) and eid not in entries
+                and isinstance(c, str) and ITEM_RE.match(c) and is_day(d)):
+            entries[eid] = {"id": eid, "c": c, "d": d}
+    return {
+        "log": list(entries.values()),
+        "rates": {c: v for c, v in rates.items() if ITEM_RE.match(c) and type(v) is int and 1 <= v <= 5},
+        "notes": {c: v[:NOTE_LEN] for c, v in notes.items() if ITEM_RE.match(c) and isinstance(v, str) and v.strip()},
+    }
 
 
 # ---------------------------------------------------------------- приложение
@@ -466,9 +508,6 @@ def put_state(body: StateIn, req: Request):
     row = current(req)
     limit("put:" + str(row["uid"]), 30, 60)
     data = clean_state(body.data)
-    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    if len(raw.encode()) > MAX_STATE_BYTES:
-        raise HTTPException(413, "too_large")
     uid = row["uid"]
 
     def run(db):
@@ -476,6 +515,12 @@ def put_state(body: StateIn, req: Request):
         ver = st["version"] if st else 0
         if body.base != ver:                                # кто-то успел раньше — отдаём свежую версию
             return None, ver, json.loads(st["data"]) if st else {"lists": [], "colls": []}
+        if st:                                              # вкладка со старым кодом о дневнике не знает, поэтому не стираем его
+            old = json.loads(st["data"])
+            data.update({k: old[k] for k in DIARY if k not in body.data and k in old})
+        raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        if len(raw.encode()) > MAX_STATE_BYTES:
+            raise HTTPException(413, "too_large")
         db.execute("INSERT INTO state(user_id, version, data, updated) VALUES(?,?,?,?) "
                    "ON CONFLICT(user_id) DO UPDATE SET version=excluded.version, data=excluded.data, updated=excluded.updated",
                    (uid, ver + 1, raw, now()))
@@ -520,13 +565,17 @@ def get_share(slug: str, resp: Response):
     row = q("""SELECT s.coll_id, u.login, st.data, st.updated FROM shares s
                JOIN users u ON u.id = s.user_id LEFT JOIN state st ON st.user_id = s.user_id
                WHERE s.slug=?""", (slug,), one=True)
-    coll = None
+    coll, notes = None, {}
     if row and row["data"]:
-        coll = next((c for c in json.loads(row["data"])["colls"] if c["id"] == row["coll_id"]), None)
+        data = json.loads(row["data"])
+        notes = data.get("notes", {})
+        coll = next((c for c in data["colls"] if c["id"] == row["coll_id"]), None)
     if not coll:
         raise HTTPException(404, "not_found")
     resp.headers["Cache-Control"] = "public, max-age=30"   # повторные открытия — из кэша
-    return {"title": coll["title"], "desc": coll["desc"], "items": coll["items"],
+    # журнал и оценки не отдаём никогда, заметки отдаём с разрешения автора и только к коктейлям подборки
+    shown = {c: notes[c] for c in coll["items"] if c in notes} if coll.get("notes") else {}
+    return {"title": coll["title"], "desc": coll["desc"], "items": coll["items"], "notes": shown,
             "author": row["login"], "updated": row["updated"]}
 
 

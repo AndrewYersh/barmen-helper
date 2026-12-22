@@ -12,7 +12,7 @@
 
 	handle /api/* {
 		request_body {
-			max_size 80KB
+			max_size 600KB
 		}
 		reverse_proxy api:8000
 	}
