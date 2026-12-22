@@ -1185,3 +1185,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .acc-link span { display: none; }
   .topbar .lang + .acc-link { margin-left: -6px; }
 }
+
+/* длинные слова в названиях и заметках переносим, чтобы они не распирали страницу */
+.card-title, .modal h2, .di-txt b, .di-sum dd { overflow-wrap: anywhere; hyphens: auto; }
+.cab-list-head h2, .coll-tile, .share-head h1, .share-desc, .cab-chips .tag { overflow-wrap: anywhere; min-width: 0; }
+.cab-chips .tag { max-width: 100%; white-space: normal; text-align: left; }
+.builder-head > div:first-child { min-width: 0; }
+@media (max-width: 760px), (max-height: 500px) {
+  .share-head { align-items: stretch; }
+}
+/* вкладки кабинета: без лишней вертикальной прокрутки из-за нижней рамки */
+.cab-tabs { overflow-y: hidden; }
+.cab-tabs button { margin-bottom: 0; }
