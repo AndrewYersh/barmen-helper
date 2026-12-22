@@ -129,7 +129,7 @@ def test_old_client_keeps_diary(client):
     assert got["log"] == data["log"] and got["rates"] == data["rates"] and got["notes"] == data["notes"]
     client.put("/api/state", json={"base": 2, "data": {**data, "log": [], "notes": {}}}, headers=H)
     got = client.get("/api/state").json()["data"]
-    assert got["log"] == [] and got["notes"] == {}                      # явно пустые — это удаление
+    assert got["log"] == [] and got["notes"] == {}                      # явно пустые поля означают удаление
 
 
 def test_share_notes_only_when_allowed(client):

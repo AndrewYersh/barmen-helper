@@ -22,12 +22,12 @@
       "acc.limit.lists": "не больше 27 своих категорий", "acc.limit.colls": "не больше 50 подборок",
       "acc.limit.items": "не больше 500 коктейлей в одном списке",
       "acc.limit.log": "не больше 2000 записей в дневнике", "acc.limit.notes": "не больше 300 заметок",
-      "my.title": "Мои записи", "my.drink": "Выпил(а)", "my.drink.tip": "Записать в дневник сегодняшним днём",
-      "my.none": "В дневнике этого коктейля пока нет.", "my.times": "Выпито {n} {word}, последний раз {d}",
+      "my.title": "Мои записи", "my.drink": "Выпил(а)", "my.drink.tip": "Записать в дневник с сегодняшней датой",
+      "my.none": "Этого коктейля в дневнике пока нет.", "my.times": "Выпито {n} {word}, последний раз {d}",
       "my.today": "сегодня", "my.yesterday": "вчера", "my.date": "Дата", "my.rm": "удалить", "my.rm.aria": "Удалить запись: {d}",
       "my.rate": "Моя оценка", "my.rate.n": "Оценка {n} из 5", "my.rate.clear": "Убрать оценку",
       "my.note": "Моя заметка", "my.note.ph": "Например: меньше сиропа, подавать очень холодным",
-      "my.note.hint": "Сохраняется автоматически. Другие увидят заметку, только если вы разрешите это в подборке.",
+      "my.note.hint": "Сохраняется автоматически. Видна только вам, пока вы не откроете заметки в подборке.",
       "acc.untitled": "Без названия",
     },
     en: {
@@ -47,7 +47,7 @@
       "my.today": "today", "my.yesterday": "yesterday", "my.date": "Date", "my.rm": "delete", "my.rm.aria": "Delete entry: {d}",
       "my.rate": "My rating", "my.rate.n": "Rate {n} out of 5", "my.rate.clear": "Clear rating",
       "my.note": "My note", "my.note.ph": "E.g. less syrup, serve very cold",
-      "my.note.hint": "Saved automatically. Others see the note only if you allow it in a collection.",
+      "my.note.hint": "Saved automatically. Only you can see it until you show notes in a collection.",
       "acc.untitled": "Untitled",
     },
   });
@@ -379,7 +379,7 @@
     const d = parseDay(s);
     return d.toLocaleDateString(B.L, { day: "numeric", month: "long", ...(d.getFullYear() !== now.getFullYear() && { year: "numeric" }) });
   }
-  /** Записи дневника, свежие первыми; cid — только по одному коктейлю. */
+  /** Записи дневника, свежие первыми. Если задан cid, то только по этому коктейлю. */
   const drinks = cid => state.log.filter(e => byId[e.c] && (!cid || e.c === cid)).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
   const timesWord = n => B.plural(n, ["раз", "раза", "раз"], ["time", "times"]);
   const rate = cid => state.rates[cid] || 0;
@@ -394,7 +394,7 @@
     if (v && !note(cid) && Object.keys(state.notes).length >= LIMITS.notes) return limitAlert("notes");
     mutate({ t: "note", c: cid, v });
   }
-  // заметка сохраняется через паузу в наборе; при уходе со страницы — сразу
+  // заметку сохраняем после паузы в наборе, а при уходе со страницы сразу
   let noteTimer = null, noteDraft = null;
   function flushNote() {
     clearTimeout(noteTimer);
@@ -409,12 +409,12 @@
   }
 
   const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.4 2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8L6.7 20l1-6-4.4-4.2 6-.9z"/></svg>`;
-  /** Кнопки оценки; обновляются на месте, чтобы не терять фокус. */
+  /** Кнопки оценки. Обновляем их на месте, чтобы не терять фокус. */
   function starsHTML(cid) {
     return `<span class="stars" role="group" aria-label="${esc(t("my.rate"))}" data-stars="${esc(cid)}">${[1, 2, 3, 4, 5].map(k =>
       `<button type="button" data-rate="${k}">${STAR}</button>`).join("")}</span>`;
   }
-  /** Оценка только для чтения — для карточек. */
+  /** Оценка для карточек (только чтение). */
   const starsText = cid => rate(cid) ? `<span class="stars ro" role="img" aria-label="${esc(t("my.rate.n", { n: rate(cid) }))}">${[1, 2, 3, 4, 5].map(k =>
     `<i class="${k <= rate(cid) ? "on" : ""}">${STAR}</i>`).join("")}</span>` : "";
   function refreshStars() {
@@ -459,7 +459,7 @@
     const list = drinks(openId), n = list.length;
     box.querySelector(".mine-sum").textContent = n ? t("my.times", { n, word: timesWord(n), d: dayName(list[0].d) }) : t("my.none");
     const ul = box.querySelector(".mine-log");
-    // пока человек набирает дату, список не трогаем — перерисуем, когда он уйдёт с поля
+    // пока человек набирает дату, список не трогаем, перерисуем его после ухода с поля
     if (!(ul.contains(document.activeElement) && document.activeElement.type === "date"))
       ul.innerHTML = list.map(e => `<li><input type="date" value="${esc(e.d)}" min="2000-01-01" max="${today()}" data-redate="${esc(e.id)}" aria-label="${esc(t("my.date"))}">
         <button type="button" class="clear-btn danger" data-undrink="${esc(e.id)}" aria-label="${esc(t("my.rm.aria", { d: dayName(e.d) }))}">${esc(t("my.rm"))}</button></li>`).join("");
@@ -566,7 +566,7 @@
   }
   document.addEventListener("bar:cocktail", e => {
     const { id, modal } = e.detail;
-    flushNote();                                       // недописанная заметка предыдущего коктейля
+    flushNote();                                       // сохраняем недописанную заметку предыдущего коктейля
     openId = id;
     pushRecent(id);
     const head = modal.querySelector(".modal-head");

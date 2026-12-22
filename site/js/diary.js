@@ -1,5 +1,5 @@
 /* Дневник: календарь выпитого, сводка, записи по дням и коктейли с оценками и заметками.
-   Данные — из account.js (window.ACC), сами записи правятся в окне коктейля. */
+   Данные берём из account.js (window.ACC), сами записи правятся в окне коктейля. */
 (function () {
   const I = window.I18N;
   const { DATA, byId, esc, norm, title, openCocktail, readHash, writeHash, glassSVG, plural, cmp, L } = window.BAR;
@@ -19,7 +19,7 @@
       "di.empty": "В дневнике пока пусто",
       "di.empty.text": "Найдите коктейль в поле «Записать» или нажмите «Выпил(а)» в его окне.",
       "di.empty.month": "В этом месяце записей нет.", "di.empty.day": "В этот день записей нет.",
-      "di.empty.drinks": "Здесь появятся коктейли, которые вы записали, оценили или снабдили заметкой.",
+      "di.empty.drinks": "Здесь появятся коктейли, которые вы записали, оценили или к которым оставили заметку.",
       "di.sort": "Сначала", "di.sort.rate": "с высокой оценкой", "di.sort.count": "самые частые", "di.sort.recent": "недавние",
     },
     en: {
@@ -75,7 +75,7 @@
     const [y, m] = month.split("-").map(Number);
     const by = countBy(all.filter(e => e.d.startsWith(month)), "d");
     const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7, days = new Date(y, m, 0).getDate(), now = A.today();
-    // 1 января 2024 года — понедельник
+    // 1 января 2024 года было понедельником
     const week = [0, 1, 2, 3, 4, 5, 6].map(i => `<span>${esc(new Date(2024, 0, 1 + i).toLocaleDateString(L, { weekday: "short" }))}</span>`).join("");
     let cells = "<i></i>".repeat(lead);
     for (let k = 1; k <= days; k++) {
@@ -130,7 +130,7 @@
   /* ---------- коктейли с оценками и заметками ---------- */
   function cocktails(all) {
     const by = countBy(all, "c"), last = {};
-    all.forEach(e => { last[e.c] = last[e.c] || e.d; });      // записи отсортированы, свежая — первая
+    all.forEach(e => { last[e.c] = last[e.c] || e.d; });      // записи отсортированы, первой идёт свежая
     const ids = [...new Set([...by.keys(), ...Object.keys(A.state.rates), ...Object.keys(A.state.notes)])].filter(id => byId[id]);
     if (!ids.length) return empty(t("di.empty"), t("di.empty.drinks"));
     const n = id => by.get(id) || 0, r = A.rate, fresh = (a, b) => cmp(last[b] || "", last[a] || "");
@@ -146,7 +146,7 @@
   }
 
   /* ---------- отрисовка ---------- */
-  // после перерисовки возвращаем фокус на ту же кнопку: ищем её по data-атрибутам
+  // после перерисовки возвращаем фокус на кнопку с тем же номером внутри блока
   function focusKey() {
     const a = document.activeElement;
     if (!a || !$("diary").contains(a) || a.tagName !== "BUTTON") return null;
@@ -185,7 +185,7 @@
     if ((el = g("[data-rm]"))) return A.mutate({ t: "undrink", id: el.dataset.rm });
     if ((el = g("[data-log]"))) {
       query = $("diQ").value = "";
-      if (!day) month = A.today().slice(0, 7);    // записываем сегодняшним днём — показываем текущий месяц
+      if (!day) month = A.today().slice(0, 7);    // запись получит сегодняшнюю дату, поэтому показываем текущий месяц
       A.drink(el.dataset.log, day || A.today());
       render();
       $("diQ").focus({ preventScroll: true });

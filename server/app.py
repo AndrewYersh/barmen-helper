@@ -302,7 +302,7 @@ def is_day(v) -> bool:
 
 
 def clean_diary(data: dict, bad) -> dict:
-    """Дневник: записи о выпитом, оценки и заметки. Битое отбрасываем, превышение лимита — ошибка."""
+    """Дневник: записи о выпитом, оценки и заметки. Битое отбрасываем, на превышение лимита отвечаем ошибкой."""
     log, rates, notes = data.get("log", []), data.get("rates", {}), data.get("notes", {})
     if not isinstance(log, list) or not isinstance(rates, dict) or not isinstance(notes, dict):
         bad()
@@ -515,7 +515,7 @@ def put_state(body: StateIn, req: Request):
         ver = st["version"] if st else 0
         if body.base != ver:                                # кто-то успел раньше — отдаём свежую версию
             return None, ver, json.loads(st["data"]) if st else {"lists": [], "colls": []}
-        if st:                                              # вкладка со старым кодом не знает о дневнике — не стираем его
+        if st:                                              # вкладка со старым кодом о дневнике не знает, поэтому не стираем его
             old = json.loads(st["data"])
             data.update({k: old[k] for k in DIARY if k not in body.data and k in old})
         raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -573,7 +573,7 @@ def get_share(slug: str, resp: Response):
     if not coll:
         raise HTTPException(404, "not_found")
     resp.headers["Cache-Control"] = "public, max-age=30"   # повторные открытия — из кэша
-    # оценки и журнал не отдаём никогда, заметки — только с разрешения и только к коктейлям подборки
+    # журнал и оценки не отдаём никогда, заметки отдаём с разрешения автора и только к коктейлям подборки
     shown = {c: notes[c] for c in coll["items"] if c in notes} if coll.get("notes") else {}
     return {"title": coll["title"], "desc": coll["desc"], "items": coll["items"], "notes": shown,
             "author": row["login"], "updated": row["updated"]}
