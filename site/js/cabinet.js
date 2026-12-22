@@ -26,6 +26,9 @@
       "cab.share.on": "Подборка открыта по ссылке. Кто её получит, увидит коктейли и сможет сохранить копию себе.",
       "cab.share.guest": "Чтобы поделиться подборкой, войдите в аккаунт.", "cab.share.login": "Войти",
       "cab.shared": "по ссылке",
+      "cab.notes": "Показывать мои заметки", "cab.notes.n": "заметок в подборке: {n}",
+      "cab.notes.on": "Все, у кого есть ссылка, увидят ваши заметки к коктейлям этой подборки. Дневник и оценки остаются личными.",
+      "cab.notes.off": "По этой ссылке ваши заметки не видны.",
       "cab.recent.text": "Последние {n} открытых коктейлей. История хранится только в этом браузере.",
       "cab.recent.clear": "Очистить историю", "cab.recent.empty": "Вы ещё не открывали коктейли",
       "cab.recent.empty.text": "Откройте любой рецепт в поиске — он появится здесь.",
@@ -80,6 +83,9 @@
       "cab.share.on": "The collection is open via link. Anyone with it can see the cocktails and save a copy.",
       "cab.share.guest": "Sign in to share a collection.", "cab.share.login": "Sign in",
       "cab.shared": "shared",
+      "cab.notes": "Show my notes", "cab.notes.n": "notes in this collection: {n}",
+      "cab.notes.on": "Anyone with the link can see your notes on the cocktails in this collection. Your diary and ratings stay private.",
+      "cab.notes.off": "This link does not show your notes.",
       "cab.recent.text": "The last {n} cocktails you opened. History is stored in this browser only.",
       "cab.recent.clear": "Clear history", "cab.recent.empty": "You haven't opened any cocktails yet",
       "cab.recent.empty.text": "Open any recipe in search — it will show up here.",
@@ -142,7 +148,7 @@
   }
 
   const grid = (ids, rm) => `<div class="grid">${ids.map(id => A.cardHTML(byId[id],
-    rm ? `<span class="card-rm" role="button" tabindex="0" data-rm="${esc(id)}">${esc(t("cab.rm"))}</span>` : "")).join("")}</div>`;
+    A.noteHTML(id) + (rm ? `<span class="card-rm" role="button" tabindex="0" data-rm="${esc(id)}">${esc(t("cab.rm"))}</span>` : ""))).join("")}</div>`;
   const empty = (b, text) => `<div class="empty"><b>${esc(b)}</b>${esc(text)}</div>`;
 
   /* ---------- отметки ---------- */
@@ -192,13 +198,18 @@
     if (!A.auth) return `<div class="share-box"><span>${esc(t("cab.share.guest"))}</span>
       <button class="btn ghost" data-goto="account">${esc(t("cab.share.login"))}</button></div>`;
     const slug = A.shares[c.id];
-    if (!slug) return `<div class="share-box"><button class="btn" data-share="${esc(c.id)}">${esc(t("cab.share"))}</button></div>`;
+    const cnt = known(c.items).filter(id => A.note(id)).length;
+    const notes = `<label class="share-notes"><input type="checkbox" id="collNotes" ${c.notes ? "checked" : ""}>
+        <span>${esc(t("cab.notes"))} <i>(${esc(t("cab.notes.n", { n: cnt }))})</i>
+        <small>${esc(t(c.notes ? "cab.notes.on" : "cab.notes.off"))}</small></span></label>`;
+    if (!slug) return `<div class="share-box">${notes}<button class="btn" data-share="${esc(c.id)}">${esc(t("cab.share"))}</button></div>`;
     const url = new URL("share.html?s=" + encodeURIComponent(slug), location.href).href;
     return `<div class="share-box on">
       <p>${esc(t("cab.share.on"))}</p>
       <div class="share-row"><input readonly value="${esc(url)}" aria-label="URL" id="shareUrl">
         <button class="btn" data-copy>${esc(t("cab.copy"))}</button>
         <button class="clear-btn danger" data-unshare="${esc(c.id)}">${esc(t("cab.share.off"))}</button></div>
+      ${notes}
     </div>`;
   }
   function suggestions() {
@@ -423,6 +434,7 @@
   });
   body.addEventListener("change", e => {
     if (e.target.id === "collTitle") A.mutate({ t: "edit", id: collId, title: e.target.value.trim().slice(0, 80) || t("acc.untitled") });
+    if (e.target.id === "collNotes") { A.mutate({ t: "edit", id: collId, notes: e.target.checked }); A.sync(); }   // доступ меняем сразу
     if (e.target.id === "collDesc") A.mutate({ t: "edit", id: collId, desc: e.target.value.slice(0, 500) });
   });
   body.addEventListener("submit", async e => {

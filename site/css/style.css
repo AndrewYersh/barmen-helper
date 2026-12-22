@@ -609,7 +609,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .logo { font-size: 24px; white-space: nowrap; }
   .nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
     padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
     background: rgba(22, 18, 15, .98); border-top: 1px solid var(--line);
   }
@@ -1053,4 +1053,135 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .mode-row .mode-switch { display: flex; }
   .scope-btn { width: 100%; max-width: none; justify-content: center; padding: 9px 14px; }
   .scope-menu { width: 100%; }
+}
+
+/* ================= дневник, оценки, заметки ================= */
+[hidden] { display: none !important; }
+.stars { display: inline-flex; flex: none; }
+.stars button, .stars i { display: grid; place-items: center; padding: 3px; border: 0; background: none; color: var(--faint); }
+.stars button { cursor: pointer; border-radius: 6px; }
+.stars svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.stars .on { color: var(--amber); }
+.stars .on svg { fill: currentColor; }
+.stars button:hover { color: var(--amber); }
+.stars.ro i { padding: 0 1px; }
+.stars.ro svg { width: 14px; height: 14px; }
+
+.card-note, .card-mine { margin: 4px 0 0; font-size: 13px; }
+.card-note {
+  padding-left: 10px; border-left: 2px solid var(--g-occasion); color: var(--text); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-note.by { -webkit-line-clamp: 5; }
+.card-note.by b { display: block; font-size: 12px; font-weight: 600; color: var(--g-occasion); }
+.modal-head .card-note { display: block; margin-top: 16px; font-size: 15px; white-space: pre-line; }
+.card-mine { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; color: var(--muted); }
+.card-mine:empty { display: none; }
+
+/* «Мои записи» в окне коктейля */
+.drink-n {
+  min-width: 20px; padding: 0 6px; border-radius: 999px; text-align: center;
+  background: var(--amber); color: #1a1310; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.mine-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; padding: 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.mine-sum { margin: 0; }
+.mine-log { list-style: none; margin: 8px 0 0; padding: 0; max-height: 132px; overflow: auto; }
+.mine-log li { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+.mine-log input, .mine-note textarea {
+  border: 1px solid var(--line); border-radius: 9px; background: var(--bg-2); color: var(--text);
+  font: inherit; font-size: 14px; padding: 6px 10px; color-scheme: dark;
+}
+.mine-note textarea { width: 100%; resize: vertical; }
+.mine-log input:focus, .mine-note textarea:focus { outline: none; border-color: var(--amber); }
+.mine-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 12px; }
+.mine-rate > span:first-child, .mine-note > span { color: var(--muted); font-size: 13px; }
+.mine-note { display: grid; gap: 5px; align-content: start; }
+.mine-note small { color: var(--muted); font-size: 12px; }
+
+/* галочка «Показывать мои заметки» */
+.share-notes { display: flex; gap: 10px; align-items: flex-start; width: 100%; color: var(--text); font-size: 14px; cursor: pointer; }
+.share-notes input { accent-color: var(--amber); width: 17px; height: 17px; margin: 2px 0 0; flex: none; }
+.share-notes i { color: var(--muted); }
+.share-notes small { display: block; color: var(--muted); font-size: 12.5px; }
+
+/* страница дневника */
+.di-sum { display: grid; grid-template-columns: repeat(3, 1fr) 2fr; gap: 10px; margin: 18px 0 22px; }
+.di-sum div { padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.di-sum dt { color: var(--muted); font-size: 13px; }
+.di-sum dd { margin: 0; font-family: var(--serif); font-size: 28px; line-height: 1.2; }
+.di-sum button { border: 0; background: none; padding: 0; font: inherit; color: var(--amber); cursor: pointer; text-align: left; }
+.diary { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; align-items: start; }
+.diary.solo { grid-template-columns: minmax(0, 1fr); }
+.di-add label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; }
+.di-add input {
+  width: 100%; padding: 9px 14px; border-radius: 999px; font: inherit; font-size: 14px;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--text);
+}
+.cal { padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-head b { font-family: var(--serif); font-size: 21px; font-weight: 500; }
+.cal-head button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--amber); font-size: 22px; line-height: 1; cursor: pointer; }
+.cal-head button:hover { background: var(--surface-2); }
+.cal button:disabled { opacity: .3; cursor: default; }
+.cal-week, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.cal-week { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+.cal-days button {
+  aspect-ratio: 1; padding: 0; border: 1px solid transparent; border-radius: 9px; cursor: pointer;
+  background: none; font-size: 13.5px; font-variant-numeric: tabular-nums;
+}
+.cal-days button:hover:not(:disabled) { border-color: var(--muted); }
+.cal-days .n1 { background: rgba(224, 164, 88, .22); }
+.cal-days .n2 { background: rgba(224, 164, 88, .45); }
+.cal-days .n3 { background: var(--amber); color: #1a1310; font-weight: 600; }
+.cal-days .now { border-color: var(--line); }
+.cal-days .on { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+.di-day { margin: 18px 0 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.di-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.di-row {
+  display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.di-open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.di-open .mini {
+  width: 44px; height: 50px; flex: none; border-radius: 9px; display: grid; place-items: center;
+  background: radial-gradient(120% 90% at 50% 0%, #3a2b20, #1b1512 70%);
+}
+.di-open .mini svg { width: 70%; height: 86%; }
+.di-txt { min-width: 0; }
+.di-txt b { display: block; font-family: var(--serif); font-size: 21px; font-weight: 500; line-height: 1.15; }
+.di-open:hover b { color: var(--amber); }
+.di-note { display: block; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 980px) {
+  .diary { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .di-side { display: grid; grid-template-columns: 1fr 310px; gap: 20px; align-items: start; }
+}
+@media (max-width: 760px), (max-height: 500px) {
+  .mine-grid { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .stars button { padding: 6px; }
+  .di-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
+  .di-sum div { padding: 9px 11px; }
+  .di-sum dt { font-size: 12px; }
+  .di-sum dd { font-size: 23px; }
+  .di-sum .wide { grid-column: 1 / -1; }
+  .di-side { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .di-row { flex-wrap: wrap; gap: 4px 12px; padding: 8px 10px; }
+  .di-open { flex-basis: 100%; }
+  .di-row .stars { margin-left: 50px; }
+  .di-row .clear-btn { margin-left: auto; }
+}
+.di-day::first-letter, .cab-list-head h2::first-letter { text-transform: uppercase; }
+
+/* планшет: пять пунктов меню в одну строку */
+.logo, .nav a { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 1000px) and (min-height: 501px) {
+  .topbar { gap: 14px; padding: 14px 20px; }
+  .nav { gap: 2px; }
+  .nav a { padding: 7px 10px; font-size: 14px; }
+  .acc-link { padding: 5px; border-radius: 50%; margin-left: 0; }
+  .acc-link span { display: none; }
+  .topbar .lang + .acc-link { margin-left: -6px; }
 }

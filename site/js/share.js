@@ -12,6 +12,7 @@
       "sh.missing": "Подборка не найдена",
       "sh.missing.text": "Ссылку закрыли или в ней опечатка. Попросите автора прислать её ещё раз.",
       "sh.offline": "Не удалось загрузить подборку — нет связи с сервером.",
+      "sh.note": "Заметка от {login}",
       "sh.empty": "В подборке пока нет коктейлей.",
       "sh.loading": "Загружаем подборку…",
     },
@@ -21,6 +22,7 @@
       "sh.missing": "Collection not found",
       "sh.missing.text": "The link was closed or has a typo. Ask the author to send it again.",
       "sh.offline": "Could not load the collection — no connection to the server.",
+      "sh.note": "Note by {login}",
       "sh.empty": "This collection has no cocktails yet.",
       "sh.loading": "Loading the collection…",
     },
@@ -29,6 +31,16 @@
 
   const slug = new URLSearchParams(location.search).get("s") || "";
   let data = null, savedId = null;
+
+  const authorNote = id => {
+    const text = (data.notes || {})[id];
+    return text ? `<p class="card-note by"><b>${esc(t("sh.note", { login: data.author }))}</b>${esc(text)}</p>` : "";
+  };
+  // на карточке заметка обрезана, в окне коктейля показываем целиком
+  document.addEventListener("bar:cocktail", e => {
+    const { id, modal } = e.detail;
+    if (data && authorNote(id)) modal.querySelector(".modal-head").insertAdjacentHTML("beforeend", authorNote(id));
+  });
 
   function render() {
     if (!data) return;
@@ -46,7 +58,7 @@
         ${savedId ? `<a class="btn ghost" href="cabinet.html#tab=colls&coll=${esc(savedId)}">${esc(t("sh.saved"))}</a>`
           : ids.length ? `<button class="btn" data-save>${esc(t("sh.save"))}</button>` : ""}
       </div>
-      ${ids.length ? `<div class="grid">${ids.map(id => A.cardHTML(byId[id])).join("")}</div>`
+      ${ids.length ? `<div class="grid">${ids.map(id => A.cardHTML(byId[id], authorNote(id))).join("")}</div>`
         : `<div class="empty">${esc(t("sh.empty"))}</div>`}`;
   }
 
