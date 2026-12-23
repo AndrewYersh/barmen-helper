@@ -441,7 +441,8 @@
     if (!icon || a.querySelector("svg")) return;
     const label = a.textContent;
     a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span>${esc(label)}</span>`;
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span data-i18n="${esc(a.dataset.i18n)}">${esc(label)}</span>`;
+    a.removeAttribute("data-i18n");              // иначе повторный перевод страницы (I18N.add) сотрёт иконку
   });
 
   /* ---------- телефон: шторка снизу ----------
