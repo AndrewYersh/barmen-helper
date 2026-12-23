@@ -378,6 +378,13 @@ class PasswordIn(BaseModel):
     new: str
 
 
+@app.get("/api/ping")
+def ping(resp: Response):
+    """Жив ли сервер. Приложение может быть открыто с другого адреса, поэтому разрешаем читать ответ всем."""
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    return {"ok": True}
+
+
 @app.get("/api/pow")
 def get_pow(req: Request):
     limit("pow:" + client_ip(req), 20, 60)

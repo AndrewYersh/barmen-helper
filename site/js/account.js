@@ -7,11 +7,12 @@
 (function () {
   const I = window.I18N;
   const B = window.BAR;
+  const NET = window.APP;                // режим связи: в офлайн-режиме на сервер ничего не отправляем
   const { DATA, byId, esc, title, subtitle, term, field, thumbHTML } = B;
 
   I.add({
     ru: {
-      "nav.cabinet": "Кабинет", "acc.signin": "Войти", "title.cabinet": "Кабинет — Барная карта",
+      "acc.signin": "Войти", "title.cabinet": "Кабинет — Барная карта",
       "title.share": "Подборка — Барная карта",
       "acc.list.fav": "Избранное", "acc.list.want": "Хочу попробовать", "acc.list.tried": "Пробовал(а)",
       "acc.fav.add": "В избранное", "acc.fav.on": "В избранном", "acc.fav.remove": "Убрать из избранного",
@@ -31,7 +32,7 @@
       "acc.untitled": "Без названия",
     },
     en: {
-      "nav.cabinet": "Profile", "acc.signin": "Sign in", "title.cabinet": "Profile — Bar Map",
+      "acc.signin": "Sign in", "title.cabinet": "Profile — Bar Map",
       "title.share": "Collection — Bar Map",
       "acc.list.fav": "Favorites", "acc.list.want": "Want to try", "acc.list.tried": "Tried",
       "acc.fav.add": "Add to favorites", "acc.fav.on": "In favorites", "acc.fav.remove": "Remove from favorites",
@@ -150,6 +151,7 @@
 
   /* ---------- сервер ---------- */
   async function api(path, opts = {}) {
+    if (!NET.online && !opts.always) { const e = new Error("offline"); e.status = 0; throw e; }
     const method = opts.method || "GET";
     const headers = {};
     if (opts.body) headers["Content-Type"] = "application/json";
@@ -182,7 +184,7 @@
   }
   /** Отправить накопленные изменения. Возвращает промис — им пользуется «Поделиться». */
   function sync() {
-    if (!auth || !pending.length) return Promise.resolve();
+    if (!auth || !pending.length || !NET.online) return Promise.resolve();   // очередь дождётся онлайн-режима
     if (syncing) return syncing;
     clearTimeout(timer);
     syncing = (async () => {
@@ -221,7 +223,7 @@
 
   /** Забрать свежую версию с сервера (не чаще раза в 30 секунд, если не force). */
   async function pull(force) {
-    if (!auth) return;
+    if (!auth || !NET.online) return;
     if (!force && Date.now() - LS.get(K.pulled, 0) < 30000) return;
     LS.set(K.pulled, Date.now());
     try {
@@ -340,6 +342,31 @@
   function pushRecent(id) {
     const r = [id, ...LS.get(K.recent, []).filter(x => x !== id)].slice(0, RECENT_MAX);
     LS.set(K.recent, r);
+  }
+
+  /* ---------- резервная копия ---------- */
+  /** Добавить данные из копии к тому, что уже есть. Файл мог быть испорчен, поэтому берём только то, что похоже на правду. */
+  function restore(raw, recentIds) {
+    const g = normalize(raw);
+    const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+    const ids = L => [...new Set(L.items.filter(c => byId[c]))].slice(0, LIMITS.items);
+    const okId = x => typeof x === "string" && /^[\w-]{1,40}$/.test(x);
+    g.lists = g.lists.filter(l => okId(l.id)).map(l => ({ id: l.id, name: str(l.name, 40), items: ids(l) }));
+    g.colls = g.colls.filter(c => okId(c.id)).map(c => ({ id: c.id, title: str(c.title, 80) || t("acc.untitled"), desc: str(c.desc, 500),
+      items: ids(c), created: Number(c.created) || 0, notes: c.notes === true }));
+    g.log = g.log.filter(e => okId(e.id) && byId[e.c] && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(e.d));
+    g.rates = Object.fromEntries(Object.entries(g.rates).filter(([c, v]) => byId[c] && [1, 2, 3, 4, 5].includes(v)));
+    g.notes = Object.fromEntries(Object.entries(g.notes).filter(([c, v]) => byId[c] && str(v, 1)));
+    let lists = state.lists.length - BUILTIN.length, colls = state.colls.length;
+    for (const op of guestOps(g, state)) {
+      if (op.t === "newList" && !find(state, op.id) && ++lists > LIMITS.lists) continue;
+      if (op.t === "newColl" && ++colls > LIMITS.colls) continue;
+      apply(state, op);
+      if (auth) pending.push(op);
+    }
+    LS.set(K.recent, [...new Set([...recent(), ...recentIds])].filter(id => byId[id]).slice(0, RECENT_MAX));
+    save(); emit();
+    if (auth) scheduleSync();
   }
 
   /* ---------- удобные функции ---------- */
@@ -646,7 +673,7 @@
       emit();
       return me;
     },
-    on: fn => listeners.add(fn), api, sync, pull, logout, authenticate, cardHTML, favBtn,
+    on: fn => listeners.add(fn), api, sync, pull, logout, authenticate, cardHTML, favBtn, restore,
     async share(collId) {
       await sync();
       if (pending.length) throw new Error("not_synced");
@@ -661,5 +688,7 @@
   };
   B.favBtn = favBtn;
 
+  let wasOnline = NET.online;
+  NET.on(() => { if (NET.online !== wasOnline) { wasOnline = NET.online; if (wasOnline) pull(true); } });
   pull();
 })();

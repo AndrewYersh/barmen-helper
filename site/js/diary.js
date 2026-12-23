@@ -10,7 +10,7 @@
     ru: {
       "title.diary": "Дневник — Барная карта",
       "di.text": "Записывайте выпитое, ставьте оценки и оставляйте заметки. Дневник и оценки видите только вы.",
-      "di.guest": "Вы не вошли, поэтому дневник хранится только в этом браузере.", "di.signin": "Войти",
+      "di.guest": "Вы не вошли, поэтому дневник хранится только на этом устройстве.", "di.signin": "Войти",
       "di.view": "Вид", "di.view.days": "По дням", "di.view.drinks": "Коктейли",
       "di.sum.month": "За месяц", "di.sum.all": "Всего", "di.sum.uniq": "Разных", "di.sum.top": "Чаще всего",
       "di.prev": "Предыдущий месяц", "di.next": "Следующий месяц", "di.cal": "Календарь",
@@ -25,7 +25,7 @@
     en: {
       "title.diary": "Diary — Bar Map",
       "di.text": "Log what you drink, rate it and leave notes. Only you can see your diary and ratings.",
-      "di.guest": "You are not signed in, so the diary is stored in this browser only.", "di.signin": "Sign in",
+      "di.guest": "You are not signed in, so the diary is stored on this device only.", "di.signin": "Sign in",
       "di.view": "View", "di.view.days": "By day", "di.view.drinks": "Cocktails",
       "di.sum.month": "This month", "di.sum.all": "Total", "di.sum.uniq": "Different", "di.sum.top": "Most often",
       "di.prev": "Previous month", "di.next": "Next month", "di.cal": "Calendar",

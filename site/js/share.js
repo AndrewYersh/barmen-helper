@@ -2,12 +2,14 @@
 (function () {
   const I = window.I18N;
   const { byId, esc, openCocktail, plural, L } = window.BAR;
-  const A = window.ACC;
+  const A = window.ACC, F = window.COLLFILE;
   const box = document.getElementById("shareBody");
 
   I.add({
     ru: {
       "sh.by": "Подборка от {login}", "sh.updated": "обновлена {d}",
+      "sh.file": "Подборка из файла", "sh.skip": "Нет в вашей версии приложения: {n}",
+      "sh.nofile": "Файл подборки не открыт", "sh.nofile.text": "Выберите файл, который вам прислали.",
       "sh.save": "Сохранить себе", "sh.saved": "Сохранено в кабинете →",
       "sh.missing": "Подборка не найдена",
       "sh.missing.text": "Ссылку закрыли или в ней опечатка. Попросите автора прислать её ещё раз.",
@@ -18,6 +20,8 @@
     },
     en: {
       "sh.by": "A collection by {login}", "sh.updated": "updated {d}",
+      "sh.file": "A collection from a file", "sh.skip": "Missing in your version of the app: {n}",
+      "sh.nofile": "No collection file is open", "sh.nofile.text": "Choose the file you were sent.",
       "sh.save": "Save a copy", "sh.saved": "Saved to your profile →",
       "sh.missing": "Collection not found",
       "sh.missing.text": "The link was closed or has a typo. Ask the author to send it again.",
@@ -29,12 +33,13 @@
   });
   const t = I.t;
 
-  const slug = new URLSearchParams(location.search).get("s") || "";
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("s") || "", file = params.get("file");   // код ссылки или подборка из файла
   let data = null, savedId = null;
 
   const authorNote = id => {
     const text = (data.notes || {})[id];
-    return text ? `<p class="card-note by"><b>${esc(t("sh.note", { login: data.author }))}</b>${esc(text)}</p>` : "";
+    return text ? `<p class="card-note by"><b>${esc(data.author ? t("sh.note", { login: data.author }) : t("cf.note"))}</b>${esc(text)}</p>` : "";
   };
   // на карточке заметка обрезана, в окне коктейля показываем целиком
   document.addEventListener("bar:cocktail", e => {
@@ -50,10 +55,11 @@
     box.innerHTML = `
       <div class="builder-head share-head">
         <div>
-          <div class="muted">${esc(t("sh.by", { login: data.author }))}, ${esc(t("sh.updated", { d }))}</div>
+          <div class="muted">${esc(data.author ? t("sh.by", { login: data.author }) : t("sh.file"))}${data.updated ? `, ${esc(t("sh.updated", { d }))}` : ""}</div>
           <h1>${esc(data.title)}</h1>
           ${data.desc ? `<p class="share-desc">${esc(data.desc)}</p>` : ""}
           <span class="count">${ids.length} ${plural(ids.length, ["коктейль", "коктейля", "коктейлей"], ["cocktail", "cocktails"])}</span>
+          ${file && ids.length < data.items.length ? `<p class="muted">${esc(t("sh.skip", { n: data.items.length - ids.length }))}</p>` : ""}
         </div>
         ${savedId ? `<a class="btn ghost" href="cabinet.html#tab=colls&coll=${esc(savedId)}">${esc(t("sh.saved"))}</a>`
           : ids.length ? `<button class="btn" data-save>${esc(t("sh.save"))}</button>` : ""}
@@ -63,6 +69,7 @@
   }
 
   box.addEventListener("click", e => {
+    if (e.target.closest("[data-openfile]")) return F.pick();
     const card = e.target.closest(".card");
     if (card) return openCocktail(card.dataset.id);
     if (e.target.closest("[data-save]")) {
@@ -74,10 +81,16 @@
 
   async function load() {
     box.innerHTML = `<div class="empty">${esc(t("sh.loading"))}</div>`;
+    if (file) {
+      data = await F.incoming(file).catch(() => null);
+      if (data) return render();
+      return void (box.innerHTML = `<div class="empty"><b>${esc(t("sh.nofile"))}</b>${esc(file === "shared" ? t("cf.bad") : t("sh.nofile.text"))}
+        <p><button type="button" class="btn" data-openfile>${esc(t("cf.open"))}</button></p></div>`);
+    }
     if (!/^[A-Za-z0-9_\-]{8,20}$/.test(slug))
       return void (box.innerHTML = `<div class="empty"><b>${esc(t("sh.missing"))}</b>${esc(t("sh.missing.text"))}</div>`);
     try {
-      data = await A.api("share/" + encodeURIComponent(slug));
+      data = await A.api("share/" + encodeURIComponent(slug), { always: true });   // ссылку открыли сами, режим не важен
       render();
     } catch (e) {
       box.innerHTML = e.status === 404

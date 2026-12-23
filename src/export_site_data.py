@@ -17,6 +17,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import build_app
 import i18n_tool
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -199,6 +200,7 @@ def main():
     )
     print(f"{len(out)} коктейлей, {len(ingredients)} ингредиентов -> {OUT.relative_to(ROOT)}")
     print(f"замены для {len(subs)} ингредиентов")
+    build_app.main()                      # данные изменились, значит, нужна и новая версия приложения
     for lang in LANGS:
         m = i18n_tool.missing(lang)
         left = {k: len(v) for k, v in m.items() if v}

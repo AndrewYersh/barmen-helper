@@ -182,3 +182,10 @@ def test_change_password(client):
 def test_rate_limit(client):
     codes = [client.get("/api/pow").status_code for _ in range(25)]
     assert 429 in codes
+
+
+def test_ping_from_other_origin(client):
+    r = client.get("/api/ping", headers={"Origin": "https://example.github.io"})
+    assert r.json() == {"ok": True}
+    assert r.headers["access-control-allow-origin"] == "*" and r.headers["cache-control"] == "no-store"
+    assert "access-control-allow-origin" not in client.get("/api/pow").headers     # остальное API другим сайтам закрыто
