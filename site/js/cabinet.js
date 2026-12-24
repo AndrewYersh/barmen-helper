@@ -20,7 +20,9 @@
       "cab.colls.empty": "Подборок пока нет", "cab.colls.empty.text": "Соберите коктейли к поводу и поделитесь с друзьями или откройте файл подборки, который прислали вам.",
       "cab.back": "← Все подборки", "cab.coll.title": "Название", "cab.coll.desc": "Описание",
       "cab.coll.desc.ph": "Пара слов о подборке — их увидит получатель",
-      "cab.coll.add": "Добавить коктейль", "cab.coll.add.ph": "Начните вводить название…",
+      "cab.coll.q": "Поиск в подборке и добавление коктейлей", "cab.coll.q.ph": "Найти в подборке или добавить…",
+      "cab.coll.add": "Добавить в подборку", "cab.coll.found": "найдено {n} из {all}",
+      "cab.coll.nohit": "В подборке такого коктейля нет.", "cab.coll.nohit.add": "В подборке такого коктейля нет, но его можно добавить.",
       "cab.coll.empty": "В подборке пока нет коктейлей — найдите их поиском выше или через «В список…» в окне коктейля.",
       "cab.share": "Поделиться ссылкой", "cab.share.off": "Закрыть ссылку", "cab.copy": "Копировать", "cab.copied": "Скопировано",
       "cab.share.on": "Подборка открыта по ссылке. Кто её получит, увидит коктейли и сможет сохранить копию себе.",
@@ -82,7 +84,9 @@
       "cab.colls.empty": "No collections yet", "cab.colls.empty.text": "Gather cocktails for an occasion and share them with friends, or open a collection file someone sent you.",
       "cab.back": "← All collections", "cab.coll.title": "Title", "cab.coll.desc": "Description",
       "cab.coll.desc.ph": "A few words about the collection — the recipient will see them",
-      "cab.coll.add": "Add a cocktail", "cab.coll.add.ph": "Start typing a name…",
+      "cab.coll.q": "Search the collection and add cocktails", "cab.coll.q.ph": "Find in the collection or add…",
+      "cab.coll.add": "Add to the collection", "cab.coll.found": "{n} of {all} found",
+      "cab.coll.nohit": "This cocktail is not in the collection.", "cab.coll.nohit.add": "This cocktail is not in the collection, but you can add it.",
       "cab.coll.empty": "No cocktails yet — find them with the search above or via “Add to list…” in a cocktail window.",
       "cab.share": "Share a link", "cab.share.off": "Close the link", "cab.copy": "Copy", "cab.copied": "Copied",
       "cab.share.on": "The collection is open via link. Anyone with it can see the cocktails and save a copy.",
@@ -229,13 +233,22 @@
       ${file}${notes}
     </div>`;
   }
-  function suggestions() {
-    const q = norm(query.trim());
-    if (!q) return "";
-    const c = A.find(collId);
-    const found = DATA.cocktails.filter(x => !c.items.includes(x.id) &&
-      (norm(x.name_ru).includes(q) || norm(x.name_en).includes(q))).slice(0, 8);
-    return found.map(x => `<button class="sug" data-add="${esc(x.id)}">${esc(title(x))}<span>+</span></button>`).join("");
+  /* одно поле и ищет внутри подборки, и предлагает добавить то, чего в ней нет */
+  const hits = x => { const n = norm(x.name_ru + " " + x.name_en); return norm(query).split(/\s+/).every(w => n.includes(w)); };
+  const candidates = c => query.trim() ? DATA.cocktails.filter(x => !c.items.includes(x.id) && hits(x)).slice(0, 8) : [];
+  const collCount = (n, all) => query.trim() ? t("cab.coll.found", { n, all }) : `${all} ${word(all)}`;
+  function collList(c) {
+    const ids = known(c.items), found = ids.filter(id => hits(byId[id])), add = candidates(c);
+    const sug = add.length ? `<div class="coll-sug"><span class="muted">${esc(t("cab.coll.add"))}:</span>${add.map(x =>
+      `<button class="sug" data-add="${esc(x.id)}">${esc(title(x))}<span>+</span></button>`).join("")}</div>` : "";
+    const none = !ids.length ? "cab.coll.empty" : add.length ? "cab.coll.nohit.add" : "cab.coll.nohit";
+    return sug + (found.length ? grid(found, true) : `<div class="empty">${esc(t(none))}</div>`);
+  }
+  // при наборе меняем только список и счётчик, чтобы не трогать само поле
+  function refreshColl() {
+    const c = A.find(collId), ids = known(c.items);
+    $("collList").innerHTML = collList(c);
+    $("collCount").textContent = collCount(ids.filter(id => hits(byId[id])).length, ids.length);
   }
   function coll(c) {
     const ids = known(c.items);
@@ -249,14 +262,13 @@
       </div>
       ${shareBlock(c)}
       <div class="cab-list-head">
-        <h2>${esc(A.listName(c))}</h2><span class="count">${ids.length} ${word(ids.length)}</span>
+        <h2>${esc(A.listName(c))}</h2><span class="count" id="collCount" aria-live="polite">${esc(collCount(ids.filter(id => hits(byId[id])).length, ids.length))}</span>
         <button class="clear-btn danger" data-del="${esc(c.id)}">${esc(t("cab.delete"))}</button>
       </div>
       <div class="coll-add">
-        <input id="collQ" type="search" autocomplete="off" placeholder="${esc(t("cab.coll.add.ph"))}" aria-label="${esc(t("cab.coll.add"))}" value="${esc(query)}">
-        <div id="collSug" class="coll-sug">${suggestions()}</div>
+        <input id="collQ" type="search" autocomplete="off" placeholder="${esc(t("cab.coll.q.ph"))}" aria-label="${esc(t("cab.coll.q"))}" value="${esc(query)}">
       </div>
-      ${ids.length ? grid(ids, true) : `<div class="empty">${esc(t("cab.coll.empty"))}</div>`}`;
+      <div id="collList">${collList(c)}</div>`;
   }
 
   /* ---------- недавние ---------- */
@@ -461,7 +473,7 @@
     if (el) { e.preventDefault(); e.stopPropagation(); A.toggle(tab === "colls" ? collId : listId, el.dataset.rm, false); }
   }, true);
   body.addEventListener("input", e => {
-    if (e.target.id === "collQ") { query = e.target.value; $("collSug").innerHTML = suggestions(); }
+    if (e.target.id === "collQ") { query = e.target.value; refreshColl(); }
   });
   body.addEventListener("change", e => {
     if (e.target.id === "collTitle") A.mutate({ t: "edit", id: collId, title: e.target.value.trim().slice(0, 80) || t("acc.untitled") });
