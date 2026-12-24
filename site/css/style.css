@@ -959,6 +959,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .coll-add { position: relative; max-width: 420px; margin-bottom: 18px; }
 .coll-add input { width: 100%; padding: 9px 14px; border-radius: 999px; }
 .coll-sug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#collList .coll-sug { align-items: center; margin: 0 0 18px; }
 .coll-sug .sug {
   display: inline-flex; gap: 8px; align-items: center; padding: 5px 12px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13.5px;
