@@ -17,6 +17,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import build_app
 import i18n_tool
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -199,6 +200,7 @@ def main():
     )
     print(f"{len(out)} коктейлей, {len(ingredients)} ингредиентов -> {OUT.relative_to(ROOT)}")
     print(f"замены для {len(subs)} ингредиентов")
+    build_app.main()                      # данные изменились, значит, нужна и новая версия приложения
     for lang in LANGS:
         m = i18n_tool.missing(lang)
         left = {k: len(v) for k, v in m.items() if v}
@@ -211,6 +213,9 @@ def main():
     if unknown_subs:
         print("\nВ substitutions.csv есть ингредиенты, которых нет в рецептах (проверьте имена):",
               ", ".join(sorted(unknown_subs)), file=sys.stderr)
+    no_tag = [c["name_ru"] for c in out if c["family"] == "Шот" and "шот" not in c["extra"]]
+    if no_tag:
+        print("\nУ шотов нет тега «шот» в extra_tags, фильтр их не найдёт:", ", ".join(no_tag), file=sys.stderr)
     if unmapped:
         print("\nНет в data/ingredients/ingredient_map.csv (добавлены как есть, категория «"
               f"{FALLBACK_CATEGORY}»):", file=sys.stderr)

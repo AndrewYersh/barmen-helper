@@ -28,7 +28,7 @@
   const isAlc = n => ALC_CATS.has(ingCategory(n)) && !NOT_ALC.has(n);
 
   // по каждому коктейлю: обязательный алкоголь, прочее обязательное, всё (с опциональными)
-  const recs = DATA.cocktails.map(c => {
+  const rec = c => {
     const req = new Set(), all = new Set();
     for (const i of c.ingredients) for (const n of i.canon) {
       all.add(n);
@@ -37,7 +37,10 @@
     const alc = [...req].filter(isAlc);
     const other = [...req].filter(n => !isAlc(n) && !BASICS.has(n));
     return { c, alc, other, all: [...all].filter(n => !BASICS.has(n)) };
-  });
+  };
+  const recs = DATA.cocktails.map(rec);
+  // свои версии рецептов учитываем, только когда ищем в отметках и подборках, куда их положили
+  const inLists = only => only ? [...recs, ...window.RECIPES.mine().map(rec)].filter(r => only.has(r.c.id)) : recs;
   const total = new Map();
   for (const r of recs) for (const n of r.all) total.set(n, (total.get(n) || 0) + 1);
 
@@ -81,8 +84,7 @@
     const has = n => avail.has(n);
     const out = [];
     const unlock = new Map();   // ингредиент -> сколько коктейлей станут «можно сейчас»
-    for (const r of recs) {
-      if (only && !only.has(r.c.id)) continue;
+    for (const r of inLists(only)) {
       const lackAlc = r.alc.filter(n => !has(n));
       if (mode === "alc") {
         if (!r.alc.length) continue;
@@ -105,7 +107,7 @@
       b.have.length - a.have.length ||
       (mode === "alc" ? a.need.length - b.need.length : 0) ||
       cmp(title(a.c), title(b.c)));
-    const unl = [...unlock.entries()].filter(([n]) => !has(n))
+    const unl = [...unlock.entries()].filter(([n]) => !has(n) && DATA.ingredients[n])
       .sort((a, b) => b[1] - a[1] || cmp(ingName(a[0]), ingName(b[0]))).slice(0, UNLOCK_N);
     return { out, unl };
   }
@@ -140,7 +142,7 @@
 
   function cardHTML(r) {
     const c = r.c;
-    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(", ");
+    const sub = [c.version ? c.tag : subtitle(c), term(c.base_spirit)].filter(Boolean).join(", ");
     let extra = "";
     if (r.miss.length) extra = `<div class="need"><span class="lbl buy">${t("mybar.buy")}</span>${r.miss.map(n => chip(n, "buy")).join("")}</div>`;
     else if (r.need.length) extra = `<div class="need"><span class="lbl">${t("mybar.need")}</span>${r.need.map(n => chip(n, "")).join("")}</div>`;
@@ -169,7 +171,7 @@
       return;
     }
     const only = scopeSet();
-    const inScope = only ? recs.filter(r => only.has(r.c.id)).length : 0;
+    const inScope = only ? inLists(only).length : 0;
     if (only && !inScope) {
       box.innerHTML = `<div class="empty"><b>${t("mybar.empty.title")}</b>${esc(t("mybar.scope.empty"))}</div>`;
       return;

@@ -1,17 +1,19 @@
-/* Отметки, подборки, дневник (выпитое, оценки, заметки), недавние и аккаунт.
+/* Отметки, подборки, дневник (выпитое, оценки, заметки), свои версии рецептов, недавние и аккаунт.
    Всё хранится в браузере (localStorage) и работает без входа. После входа изменения
    копятся в очереди операций и уходят на сервер одной пачкой через пару секунд:
    сервер хранит один JSON-документ с номером версии; при конфликте клиент берёт свежую
    версию и заново применяет к ней свои операции. «Недавние» на сервер не уходят.
-   Подключается после common.js и до скрипта страницы. */
+   Подключается после common.js, drinks.js, recipes.js и до скрипта страницы. */
 (function () {
   const I = window.I18N;
   const B = window.BAR;
+  const R = window.RECIPES, DR = window.DRINKS;
+  const NET = window.APP;                // режим связи: в офлайн-режиме на сервер ничего не отправляем
   const { DATA, byId, esc, title, subtitle, term, field, thumbHTML } = B;
 
   I.add({
     ru: {
-      "nav.cabinet": "Кабинет", "acc.signin": "Войти", "title.cabinet": "Кабинет — Барная карта",
+      "acc.signin": "Войти", "title.cabinet": "Кабинет — Барная карта",
       "title.share": "Подборка — Барная карта",
       "acc.list.fav": "Избранное", "acc.list.want": "Хочу попробовать", "acc.list.tried": "Пробовал(а)",
       "acc.fav.add": "В избранное", "acc.fav.on": "В избранном", "acc.fav.remove": "Убрать из избранного",
@@ -22,16 +24,21 @@
       "acc.limit.lists": "не больше 27 своих категорий", "acc.limit.colls": "не больше 50 подборок",
       "acc.limit.items": "не больше 500 коктейлей в одном списке",
       "acc.limit.log": "не больше 2000 записей в дневнике", "acc.limit.notes": "не больше 300 заметок",
+      "acc.limit.recipes": "не больше 100 своих версий рецептов",
       "my.title": "Мои записи", "my.drink": "Выпил(а)", "my.drink.tip": "Записать в дневник с сегодняшней датой",
-      "my.none": "Этого коктейля в дневнике пока нет.", "my.times": "Выпито {n} {word}, последний раз {d}",
+      "my.none": "В дневнике пока нет.", "my.times": "Выпито {n} {word}, последний раз {d}",
       "my.today": "сегодня", "my.yesterday": "вчера", "my.date": "Дата", "my.rm": "удалить", "my.rm.aria": "Удалить запись: {d}",
       "my.rate": "Моя оценка", "my.rate.n": "Оценка {n} из 5", "my.rate.clear": "Убрать оценку",
       "my.note": "Моя заметка", "my.note.ph": "Например: меньше сиропа, подавать очень холодным",
+      "my.note.ph.drink": "Например: марка, где пробовали, стоит ли брать ещё",
+      "my.note.hint.drink": "Сохраняется автоматически. Видна только вам.",
       "my.note.hint": "Сохраняется автоматически. Видна только вам, пока вы не откроете заметки в подборке.",
       "acc.untitled": "Без названия",
+      "acc.held": "Сеанс закончился. На этом устройстве остались изменения, которых ещё нет в аккаунте. Войдите как {login}, и они сохранятся.",
+      "acc.held.other": "На этом устройстве есть изменения аккаунта {login}, которых ещё нет на сервере. Если войти под другим логином, они пропадут. Продолжить?",
     },
     en: {
-      "nav.cabinet": "Profile", "acc.signin": "Sign in", "title.cabinet": "Profile — Bar Map",
+      "acc.signin": "Sign in", "title.cabinet": "Profile — Bar Map",
       "title.share": "Collection — Bar Map",
       "acc.list.fav": "Favorites", "acc.list.want": "Want to try", "acc.list.tried": "Tried",
       "acc.fav.add": "Add to favorites", "acc.fav.on": "In favorites", "acc.fav.remove": "Remove from favorites",
@@ -42,13 +49,18 @@
       "acc.limit.lists": "at most 27 custom categories", "acc.limit.colls": "at most 50 collections",
       "acc.limit.items": "at most 500 cocktails per list",
       "acc.limit.log": "at most 2000 diary entries", "acc.limit.notes": "at most 300 notes",
+      "acc.limit.recipes": "at most 100 recipe versions of your own",
       "my.title": "My notes", "my.drink": "Had it", "my.drink.tip": "Add to the diary with today's date",
-      "my.none": "This cocktail is not in your diary yet.", "my.times": "Had it {n} {word}, last time {d}",
+      "my.none": "Not in your diary yet.", "my.times": "Had it {n} {word}, last time {d}",
       "my.today": "today", "my.yesterday": "yesterday", "my.date": "Date", "my.rm": "delete", "my.rm.aria": "Delete entry: {d}",
       "my.rate": "My rating", "my.rate.n": "Rate {n} out of 5", "my.rate.clear": "Clear rating",
       "my.note": "My note", "my.note.ph": "E.g. less syrup, serve very cold",
+      "my.note.ph.drink": "E.g. the brand, where you had it, whether to get it again",
+      "my.note.hint.drink": "Saved automatically. Only you can see it.",
       "my.note.hint": "Saved automatically. Only you can see it until you show notes in a collection.",
       "acc.untitled": "Untitled",
+      "acc.held": "Your session has ended. This device still has changes that are not in your account yet. Sign in as {login} to save them.",
+      "acc.held.other": "This device has changes from the {login} account that are not on the server yet. If you sign in with another login, they will be lost. Continue?",
     },
   });
   const t = I.t;
@@ -59,35 +71,40 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* приватный режим */ } },
     del(k) { try { localStorage.removeItem(k); } catch (_) { /* ignore */ } },
   };
-  const K = { state: "bar.state", pending: "bar.pending", ver: "bar.ver", auth: "bar.auth", pw: "bar.pw",
-              recent: "bar.recent", pulled: "bar.pulled", shares: "bar.shares" };
+  const K = { state: "bar.state", pending: "bar.pending", ver: "bar.ver", auth: "bar.auth",
+              recent: "bar.recent", pulled: "bar.pulled", shares: "bar.shares", held: "bar.held" };
   const BUILTIN = ["fav", "want", "tried"];
-  const LIMITS = { lists: 27, colls: 50, items: 500, log: 2000, notes: 300 };
+  const LIMITS = { lists: 27, colls: 50, items: 500, log: 2000, notes: 300, recipes: 100 };
   const NOTE_LEN = 500;
   const RECENT_MAX = 30;
 
-  const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [], log: [], rates: {}, notes: {} });
+  const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [], log: [], rates: {}, notes: {}, recipes: [] });
   function normalize(s) {
     s = s && typeof s === "object" ? s : {};
-    const lists = Array.isArray(s.lists) ? s.lists : [];
+    const lists = (Array.isArray(s.lists) ? s.lists : []).filter(Boolean);
     const colls = Array.isArray(s.colls) ? s.colls : [];
     const dict = o => (o && typeof o === "object" && !Array.isArray(o) ? { ...o } : {});
     const fix = l => ({ ...l, items: Array.isArray(l.items) ? l.items.filter(x => typeof x === "string") : [] });
     return {
       lists: [...BUILTIN.map(id => fix(lists.find(l => l.id === id) || { id })),
-              ...lists.filter(l => l && !BUILTIN.includes(l.id)).map(fix)],
+              ...lists.filter(l => !BUILTIN.includes(l.id)).map(fix)],
       colls: colls.filter(Boolean).map(fix),
       log: (Array.isArray(s.log) ? s.log : []).filter(e => e && e.id && e.c && e.d).map(e => ({ ...e })),   // {id, c: коктейль, d: "2026-12-22"}
       rates: dict(s.rates), notes: dict(s.notes),                                    // по id коктейля
+      recipes: (Array.isArray(s.recipes) ? s.recipes : []).filter(r => r && r.id && r.c && Array.isArray(r.ing)),       // см. recipes.js
     };
   }
   const newId = p => p + "_" + (Math.random().toString(36).slice(2) + "00000000").slice(0, 8);
 
+  LS.del("bar.pw");                       // раньше здесь лежал пароль, стираем его и у тех, кто входил на прежней версии
   let state = normalize(LS.get(K.state));
   let auth = LS.get(K.auth, null);
   let pending = LS.get(K.pending, []);
   let ver = LS.get(K.ver, 0);
   let shares = LS.get(K.shares, {});
+  let syncErr = "";                       // почему сервер не принял данные, пока только too_large или rejected
+  /** Логин, чей сеанс закончился раньше, чем изменения попали на сервер. Очередь ждёт входа под ним. */
+  const held = () => LS.get(K.held, null);
 
   function save() {
     LS.set(K.state, state); LS.set(K.pending, pending); LS.set(K.ver, ver); LS.set(K.shares, shares);
@@ -115,11 +132,26 @@
         s.lists = s.lists.filter(x => x.id !== op.id);
         s.colls = s.colls.filter(x => x.id !== op.id);
         break;
-      case "drink": {                                  // выпитое само попадает в «Пробовал(а)»
+      case "drink": {                                  // выпитый коктейль сам попадает в «Пробовал(а)», а пиво и вино нет
         if (s.log.some(e => e.id === op.id) || s.log.length >= LIMITS.log) break;
         s.log.unshift({ id: op.id, c: op.c, d: op.d });
-        const T = find(s, "tried");
-        if (!T.items.includes(op.c) && T.items.length < LIMITS.items) T.items.unshift(op.c);
+        if (DR.is(op.c)) break;
+        const T = find(s, "tried"), own = s.recipes.find(r => r.id === op.c), c = own ? own.c : op.c;   // у версии отмечаем исходный коктейль
+        if (!T.items.includes(c) && T.items.length < LIMITS.items) T.items.unshift(c);
+        break;
+      }
+      case "recipe": {
+        const k = s.recipes.findIndex(r => r.id === op.r.id);
+        if (k >= 0) s.recipes[k] = op.r; else if (s.recipes.length < LIMITS.recipes) s.recipes.unshift(op.r);
+        break;
+      }
+      case "unrecipe": {                               // записи дневника не теряем, они переходят к исходному коктейлю
+        const r = s.recipes.find(x => x.id === op.id);
+        if (!r) break;
+        s.recipes = s.recipes.filter(x => x !== r);
+        [...s.lists, ...s.colls].forEach(l => { l.items = l.items.filter(x => x !== op.id); });
+        s.log.forEach(e => { if (e.c === op.id) e.c = r.c; });
+        delete s.rates[op.id]; delete s.notes[op.id];
         break;
       }
       case "undrink": s.log = s.log.filter(e => e.id !== op.id); break;
@@ -129,27 +161,40 @@
     }
   }
 
+  /** Держим в byId объекты своих версий, чтобы остальной код открывал их как коктейли. */
+  let shown = [];
+  function syncRecipes() {
+    shown.forEach(id => { delete byId[id]; });
+    shown = [];
+    for (const r of state.recipes) {
+      const c = R.build(r);
+      if (c) { byId[r.id] = c; shown.push(r.id); }
+    }
+  }
+  syncRecipes();
+
   const listeners = new Set();
-  const emit = () => listeners.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+  const emit = () => { syncRecipes(); listeners.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
 
   function mutate(op) {
     apply(state, op);
-    if (auth) { pending.push(op); scheduleSync(); }
+    if (auth || held()) pending.push(op);
+    if (auth) scheduleSync();
     save();
     emit();
   }
 
   // другая вкладка что-то поменяла — подхватываем
-  window.addEventListener("storage", e => {
-    if (e.key === K.state || e.key === K.auth) {
-      state = normalize(LS.get(K.state)); auth = LS.get(K.auth, null);
-      pending = LS.get(K.pending, []); ver = LS.get(K.ver, 0); shares = LS.get(K.shares, {});
-      emit();
-    }
-  });
+  function reread() {
+    state = normalize(LS.get(K.state)); auth = LS.get(K.auth, null);
+    pending = LS.get(K.pending, []); ver = LS.get(K.ver, 0); shares = LS.get(K.shares, {});
+    emit();
+  }
+  window.addEventListener("storage", e => { if (e.key === K.state || e.key === K.auth) reread(); });
 
   /* ---------- сервер ---------- */
   async function api(path, opts = {}) {
+    if (!NET.online && !opts.always) { const e = new Error("offline"); e.status = 0; throw e; }
     const method = opts.method || "GET";
     const headers = {};
     if (opts.body) headers["Content-Type"] = "application/json";
@@ -164,7 +209,7 @@
     let j = {};
     try { j = await r.json(); } catch (_) { /* пусто */ }
     if (!r.ok) {
-      if (r.status === 401 && auth && !opts.noLogout) dropAuth();
+      if (r.status === 401 && auth && !opts.noLogout) endSession();
       const e = new Error(j.error || "http_" + r.status); e.status = r.status; e.data = j; throw e;
     }
     return j;
@@ -182,7 +227,7 @@
   }
   /** Отправить накопленные изменения. Возвращает промис — им пользуется «Поделиться». */
   function sync() {
-    if (!auth || !pending.length) return Promise.resolve();
+    if (!auth || !pending.length || !NET.online) return Promise.resolve();   // очередь дождётся онлайн-режима
     if (syncing) return syncing;
     clearTimeout(timer);
     syncing = (async () => {
@@ -194,6 +239,7 @@
             const r = await api("state", { method: "PUT", body: { base: ver, data: state } });
             ver = r.version; shares = r.shares || shares;
             pending = pending.slice(n);
+            syncErr = "";
             break;
           } catch (e) {
             if (e.status !== 409) throw e;
@@ -201,12 +247,13 @@
           }
         }
       } catch (e) {
-        if (e.status === 400 || e.status === 413) pending = [];    // сервер не примет — не долбим его
+        // сервер не принял сам документ: изменения оставляем и пробуем снова после следующей правки, а не по таймеру
+        if (e.status === 400 || e.status === 413) syncErr = e.status === 413 ? "too_large" : "rejected";
         else if (e.status !== 401) retry = e.status === 429 ? 30000 : 15000;
       } finally {
         syncing = null;
         save(); emit();
-        if (pending.length && auth) scheduleSync(retry || 2500);
+        if (pending.length && auth && (retry || !syncErr)) scheduleSync(retry || 2500);
       }
     })();
     return syncing;
@@ -221,7 +268,7 @@
 
   /** Забрать свежую версию с сервера (не чаще раза в 30 секунд, если не force). */
   async function pull(force) {
-    if (!auth) return;
+    if (!auth || !NET.online) return;
     if (!force && Date.now() - LS.get(K.pulled, 0) < 30000) return;
     LS.set(K.pulled, Date.now());
     try {
@@ -286,6 +333,7 @@
   /* ---------- вход, регистрация, выход ---------- */
   function guestOps(g, s) {
     const ops = [];
+    for (const r of [...g.recipes].reverse()) if (!s.recipes.some(x => x.id === r.id)) ops.push({ t: "recipe", r });
     for (const l of g.lists) {
       let id = l.id;
       if (!BUILTIN.includes(id)) {
@@ -307,16 +355,18 @@
     return ops;
   }
   async function authenticate(kind, login, password) {
+    const was = held(), mine = was && kind === "login" && was.toLowerCase() === login.toLowerCase();
+    if (was && !mine && !confirm(t("acc.held.other", { login: was }))) throw new Error("cancelled");
     const p = await api("pow");
     const n = await solvePow(p.c, p.bits);
     const r = await api(kind, { method: "POST", noLogout: true, body: { login, password, pow: { c: p.c, n } } });
+    // входом считаем только ответ с данными: если связь оборвётся между запросами, записи гостя останутся на месте
+    const srv = await api("state");
     auth = { login: r.login, created: r.created };
     LS.set(K.auth, auth);
-    LS.set(K.pw, password);
-    // данные, собранные без входа, переносим в аккаунт
-    const guest = state;
-    const srv = await api("state");
-    pending = guestOps(guest, normalize(srv.data));
+    // данные, собранные без входа, переносим в аккаунт, а прерванный сеанс продолжаем с его очередью
+    if (!mine) pending = guestOps(was ? blank() : state, normalize(srv.data));
+    LS.del(K.held);
     rebase(srv);
     LS.set(K.pulled, Date.now());
     save(); emit();
@@ -324,10 +374,28 @@
     return auth;
   }
   function dropAuth() {
-    auth = null; state = blank(); pending = []; ver = 0; shares = {};
+    auth = null; state = blank(); pending = []; ver = 0; shares = {}; syncErr = "";
     clearTimeout(timer);
-    [K.auth, K.pw, K.pulled].forEach(LS.del);
+    [K.auth, K.pulled, K.held].forEach(LS.del);
     save(); emit();
+  }
+  /** Сеанс закончился сам (срок, смена пароля, выход с другого устройства). Если всё уже на сервере, данные
+      с устройства убираем, а если нет, оставляем их вместе с очередью до следующего входа. */
+  function endSession() {
+    if (held() || !LS.get(K.auth, null)) return reread();    // другая вкладка уже всё сделала
+    if (!pending.length) return dropAuth();
+    LS.set(K.held, auth.login);
+    auth = null; shares = {}; syncErr = "";
+    clearTimeout(timer);
+    [K.auth, K.pulled].forEach(LS.del);
+    save(); emit();
+    if (document.getElementById("cabBody")) return;    // в кабинете об этом сказано под заголовком
+    const el = document.createElement("div");
+    el.className = "app-toast"; el.setAttribute("role", "status");
+    el.innerHTML = `<span>${esc(t("acc.held", { login: held() }))}</span><a class="btn" href="cabinet.html#tab=account">${esc(t("acc.signin"))}</a>
+      <button type="button" class="clear-btn">${esc(t("app.update.later"))}</button>`;
+    el.querySelector("button").onclick = () => el.remove();
+    document.body.appendChild(el);
   }
   async function logout() {
     await sync().catch(() => {});
@@ -338,8 +406,36 @@
   /* ---------- недавние ---------- */
   const recent = () => LS.get(K.recent, []).filter(id => byId[id]);
   function pushRecent(id) {
+    if (byId[id].drink || byId[id].foreign) return;
     const r = [id, ...LS.get(K.recent, []).filter(x => x !== id)].slice(0, RECENT_MAX);
     LS.set(K.recent, r);
+  }
+
+  /* ---------- резервная копия ---------- */
+  /** Добавить данные из копии к тому, что уже есть. Файл мог быть испорчен, поэтому берём только то, что похоже на правду. */
+  function restore(raw, recentIds) {
+    const g = normalize(raw);
+    const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+    g.recipes = g.recipes.map(R.clean).filter(r => r && R.build(r));
+    const own = new Set(g.recipes.map(r => r.id)), known = c => byId[c] || own.has(c);
+    const ids = L => [...new Set(L.items.filter(known))].slice(0, LIMITS.items);
+    const okId = x => typeof x === "string" && /^[\w-]{1,40}$/.test(x);
+    g.lists = g.lists.filter(l => okId(l.id)).map(l => ({ id: l.id, name: str(l.name, 40), items: ids(l) }));
+    g.colls = g.colls.filter(c => okId(c.id)).map(c => ({ id: c.id, title: str(c.title, 80) || t("acc.untitled"), desc: str(c.desc, 500),
+      items: ids(c), created: Number(c.created) || 0, notes: c.notes === true }));
+    g.log = g.log.filter(e => okId(e.id) && known(e.c) && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(e.d));
+    g.rates = Object.fromEntries(Object.entries(g.rates).filter(([c, v]) => known(c) && [1, 2, 3, 4, 5].includes(v)));
+    g.notes = Object.fromEntries(Object.entries(g.notes).filter(([c, v]) => known(c) && str(v, 1)));
+    let lists = state.lists.length - BUILTIN.length, colls = state.colls.length;
+    for (const op of guestOps(g, state)) {
+      if (op.t === "newList" && !find(state, op.id) && ++lists > LIMITS.lists) continue;
+      if (op.t === "newColl" && ++colls > LIMITS.colls) continue;
+      apply(state, op);
+      if (auth || held()) pending.push(op);
+    }
+    LS.set(K.recent, [...new Set([...recent(), ...recentIds])].filter(id => byId[id]).slice(0, RECENT_MAX));
+    save(); emit();
+    if (auth) scheduleSync();
   }
 
   /* ---------- удобные функции ---------- */
@@ -386,7 +482,35 @@
   const note = cid => state.notes[cid] || "";
   function drink(cid, d = today()) {
     if (state.log.length >= LIMITS.log) return limitAlert("log");
-    mutate({ t: "drink", id: newId("d"), c: cid, d });
+    const id = newId("d"), tried = find(state, "tried").items.length;
+    mutate({ t: "drink", id, c: cid, d });
+    const now = find(state, "tried").items;
+    if (now.length > tried) marked[id] = now[0];
+    return id;
+  }
+  const marked = {};                                   // записи этой страницы, которые сами поставили «Пробовал(а)»
+  /** Отменить только что сделанную запись целиком, вместе с отметкой, если её поставила она. */
+  function undoDrink(id) {
+    const c = marked[id];
+    mutate({ t: "undrink", id });
+    if (c && !state.log.some(e => e.c === c)) mutate({ t: "rm", id: "tried", c });
+  }
+
+  /* ---------- свои версии рецептов ---------- */
+  /** Сохранить версию (новую без id). Возвращает её id или null, если достигнут предел. */
+  function saveRecipe(r) {
+    const isNew = !state.recipes.some(x => x.id === r.id);
+    if (isNew && state.recipes.length >= LIMITS.recipes) return limitAlert("recipes"), null;
+    const doc = R.clean({ ...r, id: isNew ? newId("r") : r.id });
+    if (!doc) return null;
+    mutate({ t: "recipe", r: doc });
+    return doc.id;
+  }
+  /** Взять себе версию из чужой подборки. Если такая уже есть, второй раз не заводим. */
+  function copyRecipe(r) {
+    const body = x => JSON.stringify([x.c, x.name, x.s, x.ing, x.how, x.note]);
+    const same = state.recipes.find(x => body(x) === body(r));
+    return same ? same.id : saveRecipe({ ...r, id: null, created: Date.now() });
   }
   function setNote(cid, text) {
     const v = String(text).trim().slice(0, NOTE_LEN);
@@ -439,6 +563,7 @@
 
   /* блок «Мои записи» в окне коктейля */
   function mineHTML(id) {
+    const kind = byId[id].drink ? ".drink" : "";
     return `<section class="mine" data-mine>
       <h3>${esc(t("my.title"))}</h3>
       <div class="mine-grid">
@@ -448,8 +573,8 @@
           <div class="mine-rate"><span>${esc(t("my.rate"))}</span>${starsHTML(id)}</div>
         </div>
         <label class="mine-note"><span>${esc(t("my.note"))}</span>
-          <textarea maxlength="${NOTE_LEN}" rows="4" placeholder="${esc(t("my.note.ph"))}">${esc(note(id))}</textarea>
-          <small>${esc(t("my.note.hint"))}</small></label>
+          <textarea maxlength="${NOTE_LEN}" rows="4" placeholder="${esc(t("my.note.ph" + kind))}">${esc(note(id))}</textarea>
+          <small>${esc(t("my.note.hint" + kind))}</small></label>
       </div>
     </section>`;
   }
@@ -519,14 +644,16 @@
   /** Карточка коктейля — как в поиске, с сердечком. extra — HTML внизу карточки. */
   function cardHTML(c, extra = "") {
     const short = (field(c, "description") || field(c, "instructions") || "").split(/(?<=[.!?])\s/)[0];
-    const flavors = c.flavor.slice(0, 3).map(f => `<span class="tag sm static g-flavor">${esc(term(f))}</span>`).join("");
-    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(", ");
+    const chip = (cls, text) => `<span class="tag sm static ${cls}">${esc(text)}</span>`;
+    const flavors = c.drink ? chip("g-base", c.kind) : c.version ? chip("g-extra", c.tag)
+      : c.flavor.slice(0, 3).map(f => chip("g-flavor", term(f))).join("");
+    const sub = c.version ? c.version.name : [subtitle(c), c.drink ? c.abv : term(c.base_spirit)].filter(Boolean).join(", ");
     return `<button class="card" data-id="${esc(c.id)}">
       ${thumbHTML(c, { badge: true, fav: true })}
       <div class="card-body">
-        <h3 class="card-title">${esc(title(c))}</h3>
+        <h3 class="card-title">${esc(c.version ? c.baseTitle : title(c))}</h3>
         <div class="card-sub">${esc(sub)}</div>
-        <p class="card-desc">${esc(short)}</p>
+        <p class="card-desc${c.version ? " diff" : ""}">${esc(c.version ? c.diff : short)}</p>
         <div class="card-tags">${flavors}</div>
         ${extra}
       </div>
@@ -536,15 +663,17 @@
   /* ---------- кнопки в окне коктейля ---------- */
   let openId = null;
   function actionsHTML(id) {
+    const c = byId[id];
+    if (c.foreign) return `<div class="acc-actions">${R.buttonsHTML(c)}</div>`;      // версия из чужой подборки: сначала её нужно сохранить
     return `<div class="acc-actions">
-      <button type="button" class="acc-btn fav-big" data-fav="${esc(id)}">${HEART}<span class="fav-txt"></span></button>
+      ${c.drink ? "" : `<button type="button" class="acc-btn fav-big" data-fav="${esc(id)}">${HEART}<span class="fav-txt"></span></button>`}
       <button type="button" class="acc-btn" data-drink title="${esc(t("my.drink.tip"))}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5h15L12 13.5zM12 13.5V20M8 20h8"/></svg>${esc(t("my.drink"))}<b class="drink-n" hidden></b></button>
-      <div class="acc-menu-wrap">
+      ${c.drink ? "" : `<div class="acc-menu-wrap">
         <button type="button" class="acc-btn" data-acc-menu aria-haspopup="true" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${esc(t("acc.tolist"))}</button>
         <div class="acc-menu" hidden></div>
-      </div>
+      </div>${R.buttonsHTML(c)}`}
     </div>`;
   }
   function menuHTML(id) {
@@ -560,9 +689,22 @@
       <a class="acc-menu-foot" href="cabinet.html">${esc(t("acc.menu.cabinet"))}</a>`;
   }
   function renderMenu(menu) {
-    const focused = document.activeElement && menu.contains(document.activeElement) ? document.activeElement.closest("form")?.dataset.new : null;
+    const back = keepDrafts(menu);
     menu.innerHTML = menuHTML(openId);
-    if (focused) menu.querySelector(`[data-new="${focused}"] input`).focus();
+    back();
+  }
+  /** Запоминает начатое в формах «новая категория» и «новая подборка» и возвращает функцию, которая восстановит это после перерисовки. */
+  function keepDrafts(box) {
+    const kept = [...box.querySelectorAll("form[data-new]")].map(f => {
+      const i = f.querySelector("input"), on = document.activeElement === i;
+      return { k: f.dataset.new, v: i.value, sel: on && [i.selectionStart, i.selectionEnd] };
+    });
+    return () => kept.forEach(({ k, v, sel }) => {
+      const i = box.querySelector(`form[data-new="${k}"] input`);
+      if (!i) return;
+      i.value = v;
+      if (sel) { i.focus(); i.setSelectionRange(...sel); }
+    });
   }
   document.addEventListener("bar:cocktail", e => {
     const { id, modal } = e.detail;
@@ -573,11 +715,13 @@
     if (!head) return;
     head.insertAdjacentHTML("beforeend", actionsHTML(id));
     refreshHearts();
+    if (byId[id].foreign) return;
     head.querySelector("[data-drink]").addEventListener("click", () => drink(id));
     modal.querySelector(".modal-row").insertAdjacentHTML("afterend", mineHTML(id));
     bindMine(modal.querySelector("[data-mine]"), id);
     refreshMine();
     const wrap = head.querySelector(".acc-menu-wrap");
+    if (!wrap) return;                                 // напиток в списки не кладём
     const btn = wrap.querySelector("[data-acc-menu]"), menu = wrap.querySelector(".acc-menu");
     const show = on => {
       menu.hidden = !on; btn.setAttribute("aria-expanded", on);
@@ -596,8 +740,9 @@
     });
     menu.addEventListener("submit", ev => {
       ev.preventDefault();
-      const f = ev.target, name = f.querySelector("input").value.trim();
+      const f = ev.target, inp = f.querySelector("input"), name = inp.value.trim();
       if (!name) return;
+      inp.value = "";
       const lid = f.dataset.new === "list" ? createList(name) : createColl(name);
       if (lid) toggle(lid, id, true);
       renderMenu(menu);
@@ -634,22 +779,20 @@
 
   window.ACC = {
     get state() { return state; }, get auth() { return auth; }, get shares() { return shares; },
-    get pending() { return pending.length; },
+    get pending() { return pending.length; }, get syncError() { return syncErr; }, get held() { return held(); }, forget: dropAuth, keepDrafts,
     BUILTIN, LIMITS, has, toggle, mutate, createList, createColl, listName, recent, find: id => find(state, id),
-    drinks, drink, rate, note, starsHTML, starsText, noteHTML, refreshStars, timesWord, today, isoDay, parseDay, dayName,
+    saveRecipe, copyRecipe, drinks, drink, undoDrink, rate, note, starsHTML, starsText, noteHTML, refreshStars, timesWord, today, isoDay, parseDay, dayName,
     clearRecent: () => { LS.set(K.recent, []); emit(); },
-    password: () => LS.get(K.pw, null),
     /** Сменить пароль; сервер завершает остальные сессии и возвращает свежий /api/me. */
     async changePassword(oldPw, newPw) {
       const me = await api("password", { method: "POST", body: { old: oldPw, new: newPw } });
-      LS.set(K.pw, newPw);
       emit();
       return me;
     },
-    on: fn => listeners.add(fn), api, sync, pull, logout, authenticate, cardHTML, favBtn,
+    on: fn => listeners.add(fn), api, sync, pull, logout, authenticate, cardHTML, favBtn, restore,
     async share(collId) {
       await sync();
-      if (pending.length) throw new Error("not_synced");
+      if (pending.length) throw new Error(syncErr || "not_synced");
       const r = await api("share", { method: "POST", body: { coll: collId } });
       shares = r.shares; save(); emit();
       return r.slug;
@@ -661,5 +804,7 @@
   };
   B.favBtn = favBtn;
 
+  let wasOnline = NET.online;
+  NET.on(() => { if (NET.online !== wasOnline) { wasOnline = NET.online; if (wasOnline) pull(true); } });
   pull();
 })();

@@ -11,6 +11,7 @@
   const total = new Map();
   for (const s of sets) for (const i of s.ing) total.set(i, (total.get(i) || 0) + 1);
 
+  const inWord = n => plural(n, ["коктейле", "коктейлях", "коктейлях"], ["cocktail", "cocktails"]);
   let sel = [];   // выбранный набор
   let excl = [];  // исключённые: коктейли с ними не показываем
   let filter = "";
@@ -73,7 +74,7 @@
       const anchor = cos > .3 ? "start" : cos < -.3 ? "end" : "middle";
       const lx = p.x + cos * (p.r + 8), ly = p.y + sin * (p.r + 8) + (Math.abs(cos) <= .3 ? (sin > 0 ? 12 : -4) : 4);
       return `<g class="node" data-add-ing="${esc(p.name)}" tabindex="0" role="button" aria-label="${esc(t("builder.node.aria", { name: ingName(p.name) }))}">
-        <title>${esc(t("builder.node.tip", { name: ingName(p.name), n: p.n }))}</title>
+        <title>${esc(t("builder.node.tip", { name: ingName(p.name), n: p.n, word: inWord(p.n) }))}</title>
         <circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${catColor(ingCategory(p.name))}" fill-opacity=".9" stroke="#120f0d" stroke-width="3"/>
         <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" class="cnt" style="fill:#1a1310;font-weight:600">${p.n}</text>
         <text x="${lx}" y="${ly}" text-anchor="${anchor}">${esc(ingName(p.name))}</text></g>`;
@@ -152,7 +153,7 @@
         return i ? chip : `<span class="set-group"><span class="label without">${t("builder.without")}</span>${chip}</span>`;
       }).join("");
     const pairs = ranked.slice(0, LIST_N).map(([n, k]) => `<button class="pair" data-add-ing="${esc(n)}"
-        title="${t("builder.pair.tip", { k, n: hits.length, p: Math.round(100 * k / hits.length) })}">
+        title="${t("builder.pair.tip", { k, n: hits.length, word: plural(hits.length, ["коктейля", "коктейлей", "коктейлей"], ["cocktail", "cocktails"]), p: Math.round(100 * k / hits.length) })}">
         <span class="nm"><span class="cat-dot" style="background:${catColor(ingCategory(n))}"></span><span>${esc(ingName(n))}</span></span>
         <span class="bar"><i style="width:${100 * k / max}%;background:${catColor(ingCategory(n))}"></i></span>
         <span class="v">${k}</span>
@@ -160,7 +161,6 @@
           title="${esc(t("builder.exclude.name", { name: ingName(n) }))}" aria-label="${esc(t("builder.exclude.name", { name: ingName(n) }))}">−</span></button>`).join("");
     const cocktails = hits.map(s => `<button class="mini-card" data-id="${esc(s.c.id)}">
         <span class="ph">${s.c.image ? "" : glassSVG(s.c, { mini: true })}</span>${esc(title(s.c))}</button>`).join("");
-    const word = n => plural(n, ["коктейле", "коктейлях", "коктейлях"], ["cocktail", "cocktails"]);
 
     box.innerHTML = `
       <div class="set-bar"><span class="label">${t("builder.set")}</span>${chips}
@@ -175,7 +175,7 @@
           <div class="pairs">${pairs || `<p style="color:var(--muted)">${t("builder.pairs.none")}</p>`}</div>
         </div>
       </div>
-      <h4 class="section-title" style="margin-top:26px">${t("builder.in", { n: hits.length, word: word(hits.length) })}</h4>
+      <h4 class="section-title" style="margin-top:26px">${t("builder.in", { n: hits.length, word: inWord(hits.length) })}</h4>
       <div class="mini-cards">${cocktails || `<span style="color:var(--muted)">${t(excl.length ? "builder.in.none.ex" : "builder.in.none")}</span>`}</div>`;
   }
 
