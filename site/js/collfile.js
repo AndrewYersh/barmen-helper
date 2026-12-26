@@ -23,7 +23,7 @@
   const t = I.t;
   const FORMAT = "bar-map-collection", KEY = "bar.import";
 
-  const CSS = `*{box-sizing:border-box}body{margin:0;background:#120f0d;color:#f2e8da;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  const CSS = `*{box-sizing:border-box}body{margin:0;background:#120f0d;color:#f2e8da;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:lining-nums}
 main{max-width:760px;margin:0 auto;padding:28px 18px 48px}h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;line-height:1.15;margin:0;overflow-wrap:anywhere}
 h1{font-size:34px}h2{font-size:26px}.muted{color:#a8988a;font-size:14px}.desc{white-space:pre-line}
 article{margin-top:20px;padding:18px;background:#211a16;border:1px solid #3a2e27;border-radius:14px}
@@ -52,7 +52,7 @@ ${note ? `<p class="note"><b>${esc(t("cf.note"))}</b>${esc(note)}</p>` : ""}</ar
     // «<» внутри JSON экранируем, иначе название с «</script>» оборвало бы блок
     const json = JSON.stringify(data).replace(/</g, "\\u003c");
     return `<!doctype html>
-<html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${L}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)}</title><style>${CSS}</style></head><body><main>
 <div class="muted">${esc(t("cf.brand"))}${author ? ", " + esc(author) : ""}</div><h1>${esc(name)}</h1>
 ${c.desc ? `<p class="desc">${esc(c.desc)}</p>` : ""}

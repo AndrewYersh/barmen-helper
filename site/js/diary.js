@@ -213,6 +213,7 @@
     if (kind && !ids.some(id => kindOf(id) === kind)) kind = "";     // последнюю запись этого вида удалили
     const some = kind ? all.filter(e => kindOf(e.c) === kind) : all;
     $("diGuest").hidden = !!A.auth;
+    $("diGuest").firstElementChild.textContent = A.held ? t("acc.held", { login: A.held }) : t("di.guest");
     document.querySelectorAll("#diView [data-view]").forEach(b => {
       b.classList.toggle("on", b.dataset.view === view);
       b.setAttribute("aria-pressed", b.dataset.view === view);
@@ -244,7 +245,7 @@
     if ((el = g("[data-group]"))) { openGroup(el.dataset.group); return render(); }
     if (g("[data-more]")) { more = !more; return render(); }
     if ((el = g("[data-kind]"))) { kind = el.dataset.kind; return render(); }
-    if (g("[data-undo]")) { const id = done.id; done = null; return A.mutate({ t: "undrink", id }); }
+    if (g("[data-undo]")) { const id = done.id; done = null; return A.undoDrink(id); }
     if ((el = g("[data-rm]"))) return A.mutate({ t: "undrink", id: el.dataset.rm });
     if ((el = g("[data-log]"))) {
       const c = el.dataset.log, d = day || A.today(), typed = !!el.closest("#diSug");

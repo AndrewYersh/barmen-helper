@@ -12,7 +12,11 @@
 
   /* ---------- перевод данных (русский — исходный язык, при отсутствии перевода показываем его) ---------- */
   const RU = L === "ru";
-  const terms = (DATA.terms || {})[L] || {};
+  // имена и id приходят и из чужих подборок: без прототипа слово «constructor» не найдётся там, где его нет
+  const plainMap = o => Object.assign(Object.create(null), o);
+  DATA.ingredients = plainMap(DATA.ingredients);
+  DATA.substitutions = plainMap(DATA.substitutions);
+  const terms = plainMap((DATA.terms || {})[L]);
   const term = v => (!RU && terms[v]) || v;                                   // теги, бокал, метод, единицы…
   const ingName = n => (!RU && ((DATA.ingredients[n] || {}).i18n || {})[L]) || n;  // базовый ингредиент
   const rawName = i => (!RU && (i.i18n || {})[L]) || i.name;                 // ингредиент в рецепте
@@ -20,7 +24,7 @@
   const title = c => RU ? c.name_ru : (c.name_en || c.name_ru);
   const subtitle = c => RU ? c.name_en : "";
   const cmp = (a, b) => String(a).localeCompare(String(b), L);
-  const byId = Object.fromEntries(DATA.cocktails.map(c => [c.id, c]));
+  const byId = plainMap(Object.fromEntries(DATA.cocktails.map(c => [c.id, c])));
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, ch =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -375,7 +379,10 @@
     back.className = "modal-back";
     back.innerHTML = `<div class="modal" role="dialog" aria-modal="true"></div>`;
     document.body.appendChild(back);
-    back.addEventListener("click", e => { if (e.target === back) closeModal(); });
+    // текст выделяют мышью и отпускают кнопку уже за краем окна: браузер шлёт click на фон, но закрывать окно нельзя
+    let downOnBack = false;
+    back.addEventListener("mousedown", e => { downOnBack = e.target === back; });
+    back.addEventListener("click", e => { if (e.target === back && downOnBack) closeModal(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && back.classList.contains("open")) closeModal(); });
     back.addEventListener("click", e => {
       const t = e.target.closest("[data-tag]");
@@ -412,13 +419,9 @@
         </div>
       </div>`;
   }
-  function cocktailHTML(c) {
-    const own = c.version;                      // своя версия рецепта (recipes.js)
-    const facts = [
-      ["glass", term(c.glass)], ["method", term(c.method)], ["ice", term(c.ice)], ["garnish", field(c, "garnish")],
-      ...(own ? [] : [["family", term(c.family)], ["era", term(c.era)], ["year", c.year], ["origin", field(c, "origin")],
-      ["creator", field(c, "creator")], ["iba", c.iba && c.iba !== "—" ? term(c.iba).replace(/^IBA:\s*/, "") : ""]]),
-    ].filter(([, v]) => v).map(([k, v]) => [t("fact." + k), v]);
+  /** Состав и приготовление. Отдельно от окна, т.к при листании версий (recipes.js) меняется только эта часть. */
+  function recipeHTML(c) {
+    const own = c.version;
     const recipe = c.ingredients.map(i => {
       const name = esc(rawName(i).replace(/\s*\((опц\.|optional)\)/i, ""));
       return `<li>
@@ -427,6 +430,21 @@
         ${i.optional ? `<span class="opt">${t("modal.optional")}</span>` : ""}${i.mark ? `<span class="mark">${esc(i.mark)}</span>` : ""}
         <span class="amt">${esc(fmtAmount(i))}</span></li>`;
     }).join("");
+    return `
+      <h3>${t("modal.recipe")}</h3>
+      <ul class="recipe">${recipe}</ul>
+      ${c.removedText ? `<p class="mark">${esc(c.removedText)}</p>` : ""}
+      <h3>${t("modal.method")}</h3>
+      <p class="prose">${esc(field(c, "instructions"))}</p>
+      ${own && own.note ? `<h3>${t("rc.note")}</h3><p class="prose">${esc(own.note)}</p>` : ""}`;
+  }
+  function cocktailHTML(c) {
+    const own = c.version;                      // своя версия рецепта (recipes.js)
+    const facts = [
+      ["glass", term(c.glass)], ["method", term(c.method)], ["ice", term(c.ice)], ["garnish", field(c, "garnish")],
+      ...(own ? [] : [["family", term(c.family)], ["era", term(c.era)], ["year", c.year], ["origin", field(c, "origin")],
+      ["creator", field(c, "creator")], ["iba", c.iba && c.iba !== "—" ? term(c.iba).replace(/^IBA:\s*/, "") : ""]]),
+    ].filter(([, v]) => v).map(([k, v]) => [t("fact." + k), v]);
     const tags = own ? `<span class="tag sm static g-extra">${esc(c.tag)}</span>${tagChip("strength", c.strength)}` : [
       ...c.flavor.map(t => tagChip("flavor", t)),
       tagChip("strength", c.strength),
@@ -443,14 +461,7 @@
       </div>
       <div class="modal-row">
         ${thumbHTML(c, { badge: true })}
-        <div class="modal-recipe">
-          <h3>${t("modal.recipe")}</h3>
-          <ul class="recipe">${recipe}</ul>
-          ${c.removedText ? `<p class="mark">${esc(c.removedText)}</p>` : ""}
-          <h3>${t("modal.method")}</h3>
-          <p class="prose">${esc(field(c, "instructions"))}</p>
-          ${own && own.note ? `<h3>${t("rc.note")}</h3><p class="prose">${esc(own.note)}</p>` : ""}
-        </div>
+        <div class="modal-recipe">${recipeHTML(c)}</div>
       </div>
       <h3>${t("modal.facts")}</h3>
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
@@ -609,9 +620,11 @@
         <b>${esc(ingName(n))}</b>
         ${info ? `<span class="ii-abv ${abvClass(info.abv)}">${esc(info.abv)}</span>` : ""}
       </div>
-      <div class="ii-meta">${esc(term(cat))}${k ? `, ${esc(t("subs.in", { n: k }))}` : ""}</div>
+      <div class="ii-meta">${esc(term(cat))}${k ? `, ${esc(inCocktails(k))}` : ""}</div>
       ${rows}${links}`;
   }
+  /** «в 5 коктейлях» */
+  const inCocktails = n => t("subs.in", { n, word: I.plural(n, ["коктейле", "коктейлях", "коктейлях"], ["cocktail", "cocktails"]) });
   /** короткая строка для встраивания: «40%, из чего…, вкус…» */
   function infoBtn(n) {
     return `<span class="info-btn" data-ing-info="${esc(n)}" role="button" tabindex="0"
@@ -679,9 +692,9 @@
   window.BAR = {
     DATA, byId, esc, norm, GROUPS, STRENGTH_ORDER, tagClass, tagText,
     t, L, term, ingName, rawName, field, title, subtitle, cmp, plural: I.plural,
-    catColor, ingCategory, thumbHTML, glassSVG, strengthBadge,
+    catColor, ingCategory, thumbHTML, recipeHTML, glassSVG, strengthBadge,
     fmtAmount, navIcon, onBack, openCocktail, closeModal, tagChip, readHash, writeHash, sheet,
-    usage: n => usageCount.get(n) || 0, ingInfoHTML, infoBtn, openIngInfo, closeIngInfo, abvClass,
+    usage: n => usageCount.get(n) || 0, ingInfoHTML, inCocktails, infoBtn, openIngInfo, closeIngInfo, abvClass,
     onTagClick: null, onModal: null,
   };
 })();

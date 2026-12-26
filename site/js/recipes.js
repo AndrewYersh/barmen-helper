@@ -11,7 +11,8 @@
   I.add({
     ru: {
       "rc.new": "Своя версия", "rc.edit": "Изменить", "rc.del": "Удалить", "rc.base": "Исходный рецепт", "rc.save.copy": "Сохранить рецепт себе",
-      "rc.mine": "Мои версии", "rc.tag": "моя версия", "rc.tag.by": "версия автора",
+      "rc.cards": "Версии рецепта", "rc.prev": "Предыдущая версия", "rc.next": "Следующая версия", "rc.open": "Открыть",
+      "rc.add.hint": "Начнём с исходного рецепта", "rc.tag": "моя версия", "rc.tag.by": "версия автора",
       "rc.def": "Моя версия", "rc.title": "Своя версия: {name}", "rc.title.edit": "Изменить версию: {name}",
       "rc.name": "Название версии", "rc.name.ph": "Например: с мескалем",
       "rc.strength": "Крепость", "rc.ing": "Состав", "rc.ing.name": "Ингредиент", "rc.ing.amt": "Количество", "rc.ing.unit": "Единица",
@@ -26,7 +27,8 @@
     },
     en: {
       "rc.new": "My version", "rc.edit": "Edit", "rc.del": "Delete", "rc.base": "Original recipe", "rc.save.copy": "Save this recipe",
-      "rc.mine": "My versions", "rc.tag": "my version", "rc.tag.by": "author's version",
+      "rc.cards": "Recipe versions", "rc.prev": "Previous version", "rc.next": "Next version", "rc.open": "Open",
+      "rc.add.hint": "Starts from the original recipe", "rc.tag": "my version", "rc.tag.by": "author's version",
       "rc.def": "My version", "rc.title": "My version: {name}", "rc.title.edit": "Edit version: {name}",
       "rc.name": "Version name", "rc.name.ph": "E.g. with mezcal",
       "rc.strength": "Strength", "rc.ing": "Ingredients", "rc.ing.name": "Ingredient", "rc.ing.amt": "Amount", "rc.ing.unit": "Unit",
@@ -106,15 +108,8 @@
     };
   }
 
-  /* ---------- версии в окне коктейля ---------- */
+  /* ---------- кнопки в окне коктейля ---------- */
   const mine = cid => window.ACC.state.recipes.filter(r => byId[r.id] && (!cid || r.c === cid)).map(r => byId[r.id]);
-  function sectionHTML(cid) {
-    const list = mine(cid);
-    return list.length ? `<section data-versions><h3>${esc(t("rc.mine"))}</h3><div class="variations">${list.map(v => `
-      <button type="button" class="variation own" data-rc="open" data-id="${esc(v.id)}"><span class="v-head"><b>${esc(v.version.name)}</b>
-        ${v.strength !== byId[cid].strength ? `<span class="tag sm static ${B.tagClass("strength", v.strength)}">${esc(tagText("strength", v.strength))}</span>` : ""}</span>
-        <span class="v-recipe">${esc(v.diff)}</span></button>`).join("")}</div></section>` : "";
-  }
   const PEN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.2L16.6 4.2a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.2 19z"/></svg>`;
   const btn = (act, id, key, icon = "", cls = "") =>
     `<button type="button" class="acc-btn ${cls}" data-rc="${act}" data-id="${esc(id)}">${icon}${esc(t(key))}</button>`;
@@ -125,9 +120,81 @@
     return c.foreign ? btn("copy", c.id, "rc.save.copy") + back
       : btn("edit", c.id, "rc.edit", PEN) + back + btn("del", c.id, "rc.del", "", "danger");
   }
+
+  /* ---------- карточки версий на месте картинки ----------
+     Первой стоит картинка исходного рецепта, за ней свои версии, последней карточка «Своя версия».
+     Листаем пальцем (обычная прокрутка с привязкой), стрелками, точками или клавишами. Вместе с карточкой
+     меняются состав и приготовление, всё остальное в окне относится к исходному коктейлю. */
+  const DOTS = 8;                                       // если карточек больше, вместо точек показываем счётчик
+  function cardsHTML(c, list) {
+    const cap = (name, more = "") => `<div class="rc-cap"><b>${esc(name)}</b>${more}</div>`;
+    const slides = [
+      B.thumbHTML(c, { badge: true }) + (list.length ? cap(t("rc.base")) : ""),
+      ...list.map(v => B.thumbHTML(v, { badge: true }) + cap(v.version.name,
+        `<span>${esc(v.tag)}</span><button type="button" data-rc="open" data-id="${esc(v.id)}" aria-label="${esc(`${t("rc.open")}: ${v.version.name}`)}">${esc(t("rc.open"))}</button>`)),
+      `<button type="button" class="thumb rc-add" data-rc="new" data-id="${esc(c.id)}"><span><i aria-hidden="true">+</i><b>${esc(t("rc.new"))}</b><small>${esc(t("rc.add.hint"))}</small></span></button>`,
+    ];
+    const names = [t("rc.base"), ...list.map(v => v.version.name), t("rc.new")];
+    const arrow = (d, key, path) => `<button type="button" class="rc-arrow ${key}" data-step="${d}" aria-label="${esc(t("rc." + key))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
+    return `<div class="rc-cards" role="group" aria-label="${esc(t("rc.cards"))}">
+      <div class="rc-track">${slides.map(s => `<div class="rc-slide">${s}</div>`).join("")}</div>
+      ${arrow(-1, "prev", "m14.5 6-6 6 6 6")}${arrow(1, "next", "m9.5 6 6 6-6 6")}
+      <div class="rc-dots">${slides.length > DOTS ? `<span></span>` : names.map((n, i) => `<button type="button" data-go="${i}" aria-label="${esc(n)}"></button>`).join("")}</div>
+    </div>`;
+  }
+  function bindCards(box, recipe, c, list) {
+    const track = box.querySelector(".rc-track"), slides = [...track.children], last = slides.length - 1;
+    const dots = [...box.querySelectorAll("[data-go]")], count = box.querySelector(".rc-dots span");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    let cur = -1, shown = c, jump = false, timer;
+    function show(i) {
+      if (i === cur || !slides[i]) return;
+      cur = i;
+      slides.forEach((s, k) => { s.inert = k !== i; });
+      dots.forEach((d, k) => { if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+      if (count) count.textContent = `${i + 1} / ${slides.length}`;
+      box.querySelectorAll("[data-step]").forEach(b => b.setAttribute("aria-disabled", !slides[i + +b.dataset.step]));
+      const v = list[i - 1] || c;                       // у последней карточки своего рецепта нет, показываем исходный
+      if (v !== shown) { shown = v; recipe.innerHTML = B.recipeHTML(v); }
+    }
+    const at = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+    const place = behavior => track.scrollTo({ left: cur * track.clientWidth, behavior });
+    // прокрутка затихла: после нажатия доводим её до выбранной карточки, после пальца выбираем ту, что на экране
+    const settle = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!track.clientWidth) return;
+        if (jump) { jump = false; if (at() !== cur) place("instant"); } else show(at());
+      }, 250);
+    };
+    function go(i) {
+      i = Math.max(0, Math.min(last, i));
+      jump = true;                                      // пролетая мимо карточек, их рецепты не показываем
+      show(i);
+      place(calm.matches ? "instant" : "smooth");
+      settle();
+    }
+    track.addEventListener("scroll", () => { if (!jump) show(at()); settle(); }, { passive: true });
+    for (const n of ["pointerdown", "wheel"]) track.addEventListener(n, () => { jump = false; }, { passive: true });
+    box.addEventListener("click", e => {
+      const b = e.target.closest("[data-step], [data-go]");
+      if (b) go(b.dataset.go ? +b.dataset.go : cur + +b.dataset.step);
+    });
+    box.addEventListener("keydown", e => {
+      const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      if (track.contains(e.target)) box.querySelector(`[data-step="${d}"]`).focus({ preventScroll: true });   // ушедшая карточка фокус не держит
+      go(cur + d);
+    });
+    show(0);
+  }
   document.addEventListener("bar:cocktail", e => {
     const c = byId[e.detail.id];
-    if (!c.drink && !c.version) e.detail.modal.querySelector(".modal-row").insertAdjacentHTML("afterend", sectionHTML(c.id));
+    if (c.drink || c.version) return;
+    const row = e.detail.modal.querySelector(".modal-row"), list = mine(c.id);
+    row.querySelector(".thumb").outerHTML = cardsHTML(c, list);
+    bindCards(row.querySelector(".rc-cards"), row.querySelector(".modal-recipe"), c, list);
   });
 
   /* ---------- черновик: окно можно закрыть случайно, поэтому правки не теряем ---------- */

@@ -2,8 +2,12 @@
 import hashlib
 import importlib
 import os
+import re
 import sys
 import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import quote
 
 import pytest
 from fastapi.testclient import TestClient
@@ -99,6 +103,49 @@ def test_share_flow(client):
     slug = client.post("/api/share", json={"coll": "c_abcd"}, headers=H).json()["slug"]
     client.put("/api/state", json={"base": 1, "data": {"lists": [], "colls": []}}, headers=H)
     assert other.get(f"/api/share/{slug}").status_code == 404
+
+
+def test_deleting_last_collection_closes_link(client):
+    reg(client)
+    coll = {"id": "c_abcd", "title": "Летние", "desc": "", "items": ["mojito"], "created": 1}
+    put = lambda base, colls: client.put("/api/state", json={"base": base, "data": {"lists": [], "colls": colls}}, headers=H)  # noqa: E731
+    put(0, [coll])
+    slug = client.post("/api/share", json={"coll": "c_abcd"}, headers=H).json()["slug"]
+    assert put(1, []).json()["shares"] == {}
+    put(2, [coll])                                                      # та же подборка вернулась из резервной копии
+    assert client.get("/api/share/" + slug).status_code == 404          # но старая ссылка сама не открывается
+
+
+def test_too_large_document_keeps_saved_state(client):
+    reg(client)
+    lists = [{"id": "want", "items": ["mojito"]}]
+    assert client.put("/api/state", json={"base": 0, "data": {"lists": lists, "colls": []}}, headers=H).status_code == 200
+    rows = [{"n": "Джин", "a": "1", "u": "мл"}]
+    big = {"lists": [], "colls": [], "notes": {f"c{i}": "Ж" * 500 for i in range(300)},
+           "recipes": [{"id": f"r_big{i:03}", "c": "negroni", "name": "V", "ing": rows, "how": "Ж" * 1000, "note": "Ж" * 500}
+                       for i in range(100)]}
+    r = client.put("/api/state", json={"base": 1, "data": big}, headers=H)
+    assert r.status_code == 413 and r.json()["error"] == "too_large"    # по этому коду сайт понимает, что изменения не сохранены
+    got = client.get("/api/state").json()
+    assert got["version"] == 1 and "mojito" in str(got["data"]["lists"])
+    ok = client.put("/api/state", json={"base": 1, "data": {**big, "recipes": []}}, headers=H)
+    assert ok.json()["version"] == 2                                    # после сокращения документ принимается
+
+
+def test_ended_session_cannot_write(client):
+    reg(client)
+    old = client.cookies.get("bar_sid")
+    client.cookies.clear()
+    client.post("/api/login", json={"login": "andrew", "password": "secret123", "pow": solve(client)}, headers=H)
+    client.post("/api/sessions/end-others", headers=H)
+    new = client.cookies.get("bar_sid")
+    client.cookies.clear()
+    client.cookies.set("bar_sid", old)
+    r = client.put("/api/state", json={"base": 0, "data": {"lists": [], "colls": []}}, headers=H)
+    assert r.status_code == 401                                         # сайт оставит очередь до нового входа
+    client.cookies.clear()
+    client.cookies.set("bar_sid", new)
+    assert client.get("/api/state").json()["version"] == 0
 
 
 def test_diary_cleaning_and_limits(client):
@@ -239,3 +286,116 @@ def test_ping_from_other_origin(client):
     assert r.json() == {"ok": True}
     assert r.headers["access-control-allow-origin"] == "*" and r.headers["cache-control"] == "no-store"
     assert "access-control-allow-origin" not in client.get("/api/pow").headers     # остальное API другим сайтам закрыто
+
+
+# ---------------------------------------------------------------- безопасность
+SITE = Path(__file__).resolve().parent.parent / "site"
+
+
+def login(c, name="andrew", pw="secret123", ip=None):
+    h = {**H, **({"X-Forwarded-For": ip} if ip else {})}
+    return c.post("/api/login", json={"login": name, "password": pw, "pow": solve(c)}, headers=h).status_code
+
+
+def test_sql_injection_is_plain_text(client):
+    reg(client)
+    bad = ["' OR '1'='1", "andrew'--", "' UNION SELECT 1,'andrew','x',1--", "'; DROP TABLE users;--", "1);DELETE FROM users;--"]
+    for p in bad:
+        assert reg(client, p).status_code == 400
+        assert login(client, p, p) == 401 and login(client, "andrew", p) == 401
+        assert client.post("/api/share", json={"coll": p}, headers=H).status_code == 404
+        assert client.delete("/api/sessions/" + quote(p, safe=""), headers=H).status_code == 400
+        client.mod._rl.clear()
+    data = {"lists": [], "colls": [{"id": "c_abcd", "title": bad[3], "items": ["mojito", *bad]}], "notes": {"mojito": bad[3]}}
+    assert client.put("/api/state", json={"base": 0, "data": data}, headers=H).status_code == 200
+    got = client.get("/api/state").json()["data"]
+    assert got["notes"]["mojito"] == bad[3] and got["colls"][0]["items"] == ["mojito"]
+    assert client.mod.q("SELECT count(*) n FROM users", one=True)["n"] == 1
+
+
+def test_login_cannot_imitate_another(client):
+    assert reg(client).status_code == 200
+    for name in ("andrew\n", "andrew ", " andrew", "andrew\x00", "аndrew"):       # в последнем первая буква кириллическая
+        client.mod._rl.clear()
+        assert reg(client, name).json()["error"] == "bad_login"
+    data = {"lists": [], "colls": [{"id": "c_abcd", "title": "x", "items": ["negroni\n", "mojito"]}]}
+    client.put("/api/state", json={"base": 0, "data": data}, headers=H)
+    assert client.get("/api/state").json()["data"]["colls"][0]["items"] == ["mojito"]
+
+
+def test_body_without_declared_size_is_refused(client):
+    r = client.post("/api/login", content=(b" " * 1024 for _ in range(3)), headers={**H, "Content-Type": "application/json"})
+    assert r.status_code == 411
+    assert client.post("/api/login", content=b" " * 600_000, headers={**H, "Content-Type": "application/json"}).status_code == 413
+
+
+def test_odd_json_is_not_a_server_error(client):
+    reg(client)
+    send = lambda b: client.put("/api/state", content=b, headers={**H, "Content-Type": "application/json"})  # noqa: E731
+    assert send(b'{"base":0,"data":{"notes":{"mojito":"\\ud800"}}}').status_code == 400
+    r = send(b'{"base":NaN,"data":{}}')
+    assert r.status_code == 422 and r.json() == {"error": "bad_request"}
+    r = client.post("/api/login", json={"login": "andrew", "password": "topsecret", "pow": 1}, headers=H)
+    assert r.status_code == 422 and "topsecret" not in r.text            # присланный пароль в ответе не повторяем
+
+
+def test_simultaneous_share_gives_one_link(client):
+    reg(client)
+    client.put("/api/state", json={"base": 0, "data": {"lists": [], "colls": [{"id": "c_abcd", "title": "x", "items": []}]}}, headers=H)
+    q, rival = client.mod.q, []
+
+    def slow(sql, args=(), one=False):                                   # между проверкой и записью успевает второе нажатие
+        res = q(sql, args, one)
+        if sql.startswith("SELECT slug FROM shares") and not rival:
+            rival.append("rival-slug")
+            q("INSERT INTO shares(slug, user_id, coll_id, created) VALUES('rival-slug', 1, 'c_abcd', 0)")
+        return res
+    client.mod.q = slow
+    r = client.post("/api/share", json={"coll": "c_abcd"}, headers=H)
+    assert rival and r.status_code == 200 and r.json()["slug"] == "rival-slug"
+
+
+def test_stranger_does_not_lock_owner_out(client):
+    client.mod.TRUST_PROXY = True
+    reg(client)
+    for _ in range(client.mod.FAILS_IP):
+        assert login(client, pw="wrong", ip="1.1.1.1") == 401
+    client.mod._rl = {k: v for k, v in client.mod._rl.items() if "fail:" in k}         # общий лимит входов здесь не проверяем
+    assert login(client, ip="1.1.1.1") == 429                            # тому, кто подбирал, закрыто даже с верным паролем
+    assert login(client, ip="2.2.2.2") == 200
+    client.mod.FAILS_ALL = client.mod.FAILS_IP + 2                       # перебор с многих адресов всё равно остановим
+    assert [login(client, "ANDREW", "wrong", f"3.3.3.{i}") for i in range(3)] == [401, 401, 429]
+
+
+def test_ipv6_network_counts_as_one_address(client):
+    client.mod.TRUST_PROXY = True
+    ip = lambda x: client.mod.client_ip(SimpleNamespace(headers={"x-forwarded-for": x}, client=None))  # noqa: E731
+    assert ip("2001:db8:1:2::1") == ip("2001:db8:1:2:ffff::9") != ip("2001:db8:1:3::1")
+    assert ip("::ffff:1.2.3.4") == "1.2.3.4" and ip("6.6.6.6, 1.2.3.4") == "1.2.3.4" and len(ip("x" * 999)) == 64
+
+
+def test_session_cookie_on_https(client, monkeypatch):
+    monkeypatch.setenv("BAR_COOKIE_SECURE", "1")
+    mod = importlib.reload(client.mod)
+    with TestClient(mod.app, base_url="https://bar.test") as c:
+        set_ = reg(c, "https_user").headers["set-cookie"]
+        assert set_.startswith("__Host-bar_sid=") and "domain" not in set_.lower()
+        assert all(x in set_ for x in ("Secure", "HttpOnly", "Path=/", "SameSite=lax"))
+        assert c.get("/api/me").status_code == 200 and c.get("http://bar.test/api/me").status_code == 401
+        gone = c.post("/api/logout", headers=H).headers["set-cookie"]
+        assert "Secure" in gone                                          # без Secure браузер не дал бы стереть cookie с __Host-
+
+
+def test_pages_forbid_foreign_scripts():
+    policies = set()
+    for page in SITE.glob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        policies.add(re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)[1])
+        assert not re.search(r"<script(?![^>]*\bsrc=)|\son\w+=|javascript:", html), page.name    # встроенный скрипт CSP не пропустит
+    assert len(policies) == 1 and "script-src 'self';" in policies.pop()
+
+
+def test_all_dependencies_are_pinned():
+    lines = (SITE.parent / "server/requirements.txt").read_text(encoding="utf-8").splitlines()
+    names = {ln.split("==")[0] for ln in lines if ln and not ln.startswith("#")}
+    assert all("==" in ln for ln in lines if ln and not ln.startswith("#")) and {"starlette", "pydantic", "anyio", "idna", "h11"} <= names

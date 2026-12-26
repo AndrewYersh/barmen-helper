@@ -1,6 +1,6 @@
 /* Замены: чем заменить основу или ликёр. */
 (function () {
-  const { DATA, esc, norm, catColor, ingCategory, glassSVG, openCocktail, closeModal, readHash, writeHash, sheet, infoBtn, abvClass,
+  const { DATA, esc, norm, catColor, ingCategory, glassSVG, openCocktail, closeModal, readHash, writeHash, sheet, infoBtn, inCocktails, abvClass,
           t, term, ingName, field, title, cmp } = window.BAR;
   const $ = id => document.getElementById(id);
   const SUBS = DATA.substitutions || {};
@@ -63,7 +63,7 @@
         const known = count(s.name);
         const hasOwn = SUBS[s.name] && s.name !== current;
         return `<div class="sub-card lv-${lv}">
-          <div class="nm">${esc(subName(s))}${DATA.ingredients[s.name] ? infoBtn(s.name) : ""}${known ? `<small>${t("subs.in", { n: known })}</small>` : ""}</div>
+          <div class="nm">${esc(subName(s))}${DATA.ingredients[s.name] ? infoBtn(s.name) : ""}${known ? `<small>${inCocktails(known)}</small>` : ""}</div>
           <p>${esc(field(s, "note"))}</p>
           ${hasOwn ? `<button class="go" data-ing="${esc(s.name)}">${t("subs.goto")}</button>` : ""}
         </div>`;
@@ -77,7 +77,7 @@
       <div class="sub-head">
         <h2>${esc(ingName(current))}</h2>
         <span class="meta"><span class="cat-dot" style="display:inline-block;background:${catColor(ingCategory(current))}"></span>
-          ${esc(term(ingCategory(current)))}, ${t("subs.in", { n: used.length })}.
+          ${esc(term(ingCategory(current)))}, ${inCocktails(used.length)}.
           <a href="builder.html#ing=${encodeURIComponent(current)}">${t("subs.pairs")}</a></span>
       </div>
       ${infoLine(current)}

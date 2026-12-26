@@ -35,11 +35,11 @@
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
   const ls = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-  /** Если режим не выбирали: офлайн. Исключения это сам сайт в браузере и те, кто уже вошёл в аккаунт. */
+  /** Если режим не выбирали: офлайн. Исключения это сам сайт в браузере и те, кто вошёл в аккаунт (или чей сеанс закончился). */
   function mode() {
     const m = ls(KEY);
     if (m === "online" || m === "offline") return m;
-    return (location.origin === SERVER && !standalone) || (ls("bar.auth") || "null") !== "null" ? "online" : "offline";
+    return (location.origin === SERVER && !standalone) || ["bar.auth", "bar.held"].some(k => (ls(k) || "null") !== "null") ? "online" : "offline";
   }
   const listeners = new Set();
   const emit = () => listeners.forEach(f => { try { f(); } catch (e) { console.error(e); } });
@@ -86,9 +86,9 @@
   window.addEventListener("appinstalled", () => { installEvent = null; emit(); });
 
   function offerUpdate(worker) {
-    if (document.querySelector(".app-toast")) return;
+    if (document.getElementById("appUpdate")) return;
     const el = document.createElement("div");
-    el.className = "app-toast"; el.setAttribute("role", "status");
+    el.id = "appUpdate"; el.className = "app-toast"; el.setAttribute("role", "status");
     el.innerHTML = `<span>${esc(t("app.update"))}</span><button type="button" class="btn">${esc(t("app.update.do"))}</button>
       <button type="button" class="clear-btn">${esc(t("app.update.later"))}</button>`;
     const [yes, no] = el.querySelectorAll("button");

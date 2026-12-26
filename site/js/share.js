@@ -8,7 +8,7 @@
   I.add({
     ru: {
       "sh.by": "Подборка от {login}", "sh.updated": "обновлена {d}",
-      "sh.file": "Подборка из файла", "sh.skip": "Нет в вашей версии приложения: {n}",
+      "sh.file": "Подборка из файла", "sh.file.by": "Подборка из файла, подписана именем {login}", "sh.skip": "Нет в вашей версии приложения: {n}",
       "sh.nofile": "Файл подборки не открыт", "sh.nofile.text": "Выберите файл, который вам прислали.",
       "sh.save": "Сохранить себе", "sh.saved": "Сохранено в кабинете →",
       "sh.missing": "Подборка не найдена",
@@ -20,7 +20,7 @@
     },
     en: {
       "sh.by": "A collection by {login}", "sh.updated": "updated {d}",
-      "sh.file": "A collection from a file", "sh.skip": "Missing in your version of the app: {n}",
+      "sh.file": "A collection from a file", "sh.file.by": "A collection from a file, signed as {login}", "sh.skip": "Missing in your version of the app: {n}",
       "sh.nofile": "No collection file is open", "sh.nofile.text": "Choose the file you were sent.",
       "sh.save": "Save a copy", "sh.saved": "Saved to your profile →",
       "sh.missing": "Collection not found",
@@ -38,8 +38,8 @@
   let data = null, savedId = null;
 
   const authorNote = id => {
-    const text = (data.notes || {})[id];
-    return text ? `<p class="card-note by"><b>${esc(data.author ? t("sh.note", { login: data.author }) : t("cf.note"))}</b>${esc(text)}</p>` : "";
+    const text = (data.notes || {})[id];               // имя автора в файле мог вписать кто угодно, поэтому за проверенное его не выдаём
+    return text ? `<p class="card-note by"><b>${esc(data.author && !file ? t("sh.note", { login: data.author }) : t("cf.note"))}</b>${esc(text)}</p>` : "";
   };
   // на карточке заметка обрезана, в окне коктейля показываем целиком
   document.addEventListener("bar:cocktail", e => {
@@ -75,7 +75,7 @@
     box.innerHTML = `
       <div class="builder-head share-head">
         <div>
-          <div class="muted">${esc(data.author ? t("sh.by", { login: data.author }) : t("sh.file"))}${data.updated ? `, ${esc(t("sh.updated", { d }))}` : ""}</div>
+          <div class="muted">${esc(data.author ? t(file ? "sh.file.by" : "sh.by", { login: data.author }) : t("sh.file"))}${data.updated ? `, ${esc(t("sh.updated", { d }))}` : ""}</div>
           <h1>${esc(data.title)}</h1>
           ${data.desc ? `<p class="share-desc">${esc(data.desc)}</p>` : ""}
           <span class="count">${ids.length} ${plural(ids.length, ["коктейль", "коктейля", "коктейлей"], ["cocktail", "cocktails"])}</span>

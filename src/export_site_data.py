@@ -213,6 +213,9 @@ def main():
     if unknown_subs:
         print("\nВ substitutions.csv есть ингредиенты, которых нет в рецептах (проверьте имена):",
               ", ".join(sorted(unknown_subs)), file=sys.stderr)
+    no_tag = [c["name_ru"] for c in out if c["family"] == "Шот" and "шот" not in c["extra"]]
+    if no_tag:
+        print("\nУ шотов нет тега «шот» в extra_tags, фильтр их не найдёт:", ", ".join(no_tag), file=sys.stderr)
     if unmapped:
         print("\nНет в data/ingredients/ingredient_map.csv (добавлены как есть, категория «"
               f"{FALLBACK_CATEGORY}»):", file=sys.stderr)

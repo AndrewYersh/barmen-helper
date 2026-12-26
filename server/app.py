@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -26,6 +27,7 @@ from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -45,12 +47,15 @@ MAX_NOTES = 300
 NOTE_LEN = 500
 MAX_RECIPES = 100              # своих версий рецептов
 MAX_ROWS = 20                  # ингредиентов в одной версии
-LOGIN_RE = re.compile(r"^[A-Za-z0-9_.\-]{3,32}$")
-ITEM_RE = re.compile(r"^[a-z0-9_\-]{1,64}$")
-LOG_ID_RE = re.compile(r"^d_[a-z0-9]{4,16}$")
-RECIPE_ID_RE = re.compile(r"^r_[a-z0-9]{4,16}$")
+FAILS_IP = 10                  # неудачных входов в один логин за 15 минут с одного адреса
+FAILS_ALL = 100                # и со всех адресов вместе: выше, иначе посторонний легко закрывал бы вход владельцу
+# всегда сверяем через fullmatch: «$» пропускает перевод строки в конце, а это второй логин, на вид неотличимый от чужого
+LOGIN_RE = re.compile(r"[A-Za-z0-9_.\-]{3,32}")
+ITEM_RE = re.compile(r"[a-z0-9_\-]{1,64}")
+LOG_ID_RE = re.compile(r"d_[a-z0-9]{4,16}")
+RECIPE_ID_RE = re.compile(r"r_[a-z0-9]{4,16}")
 STRENGTHS = ("безалкогольный", "лёгкий", "средний", "крепкий")
-LIST_ID_RE = re.compile(r"^(fav|want|tried|[lc]_[a-z0-9]{4,16})$")
+LIST_ID_RE = re.compile(r"(fav|want|tried|[lc]_[a-z0-9]{4,16})")
 BUILTIN = ("fav", "want", "tried")
 
 # ---------------------------------------------------------------- база
@@ -135,11 +140,16 @@ def limit(key: str, n: int, per: int) -> None:
 
 
 def client_ip(req: Request) -> str:
-    if TRUST_PROXY:
-        xff = req.headers.get("x-forwarded-for", "")
-        if xff:
-            return xff.split(",")[-1].strip()
-    return req.client.host if req.client else "?"
+    ip = req.client.host if req.client else "?"
+    if TRUST_PROXY and req.headers.get("x-forwarded-for"):
+        ip = req.headers["x-forwarded-for"].split(",")[-1].strip()
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip[:64]
+    if addr.version == 6:                                  # один абонент получает целую сеть /64, считаем её одним адресом
+        return str(addr.ipv4_mapped or ipaddress.ip_network((addr, 64), strict=False))
+    return ip
 
 
 # ---------------------------------------------------------------- proof-of-work
@@ -208,7 +218,8 @@ def pw_ok(pw: str, stored: str) -> bool:
 _DUMMY = pw_hash("dummy-password")
 
 # ---------------------------------------------------------------- сессии
-COOKIE = "bar_sid"
+# с префиксом __Host- браузер принимает cookie только по HTTPS и только от самого домена, т.е поддомен её не подменит
+COOKIE = "__Host-bar_sid" if COOKIE_SECURE else "bar_sid"
 
 
 def sid_of(token: str) -> str:
@@ -268,7 +279,7 @@ def clean_state(data) -> dict:
             if not isinstance(it, dict):
                 bad()
             lid = it.get("id")
-            if not isinstance(lid, str) or not LIST_ID_RE.match(lid) or lid in seen:
+            if not isinstance(lid, str) or not LIST_ID_RE.fullmatch(lid) or lid in seen:
                 bad()
             if kind == "colls" and not lid.startswith("c_"):
                 bad()
@@ -278,7 +289,7 @@ def clean_state(data) -> dict:
             items = it.get("items", [])
             if not isinstance(items, list) or len(items) > 500:
                 bad("too_many_items")
-            items = list(dict.fromkeys(x for x in items if isinstance(x, str) and ITEM_RE.match(x)))
+            items = list(dict.fromkeys(x for x in items if isinstance(x, str) and ITEM_RE.fullmatch(x)))
             o = {"id": lid, "items": items}
             if kind == "lists":
                 if lid not in BUILTIN:
@@ -320,13 +331,13 @@ def clean_diary(data: dict, bad) -> dict:
         if not isinstance(e, dict):
             bad()
         eid, c, d = e.get("id"), e.get("c"), e.get("d")
-        if (isinstance(eid, str) and LOG_ID_RE.match(eid) and eid not in entries
-                and isinstance(c, str) and ITEM_RE.match(c) and is_day(d)):
+        if (isinstance(eid, str) and LOG_ID_RE.fullmatch(eid) and eid not in entries
+                and isinstance(c, str) and ITEM_RE.fullmatch(c) and is_day(d)):
             entries[eid] = {"id": eid, "c": c, "d": d}
     return {
         "log": list(entries.values()),
-        "rates": {c: v for c, v in rates.items() if ITEM_RE.match(c) and type(v) is int and 1 <= v <= 5},
-        "notes": {c: v[:NOTE_LEN] for c, v in notes.items() if ITEM_RE.match(c) and isinstance(v, str) and v.strip()},
+        "rates": {c: v for c, v in rates.items() if ITEM_RE.fullmatch(c) and type(v) is int and 1 <= v <= 5},
+        "notes": {c: v[:NOTE_LEN] for c, v in notes.items() if ITEM_RE.fullmatch(c) and isinstance(v, str) and v.strip()},
     }
 
 
@@ -346,8 +357,8 @@ def clean_recipes(arr, bad) -> list:
         if not isinstance(r, dict):
             bad()
         rid, c, rows = r.get("id"), r.get("c"), r.get("ing")
-        if not (isinstance(rid, str) and RECIPE_ID_RE.match(rid) and rid not in out
-                and isinstance(c, str) and ITEM_RE.match(c) and isinstance(rows, list)):
+        if not (isinstance(rid, str) and RECIPE_ID_RE.fullmatch(rid) and rid not in out
+                and isinstance(c, str) and ITEM_RE.fullmatch(c) and isinstance(rows, list)):
             continue
         ing = []
         for x in rows[:MAX_ROWS]:
@@ -376,6 +387,8 @@ async def guard(req: Request, call_next):
             if req.method not in ("GET", "HEAD"):
                 if req.headers.get("x-bar") != "1":
                     raise HTTPException(403, "missing_header")
+                if "transfer-encoding" in req.headers:           # размер не объявлен, а читать неизвестно сколько мы не готовы
+                    raise HTTPException(411, "length_required")
                 if int(req.headers.get("content-length") or 0) > MAX_STATE_BYTES + 4096:
                     raise HTTPException(413, "too_large")
         except HTTPException as e:
@@ -389,6 +402,12 @@ async def guard(req: Request, call_next):
 @app.exception_handler(HTTPException)
 async def http_err(_req: Request, e: HTTPException):
     return JSONResponse({"error": e.detail}, e.status_code, headers=e.headers)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(_req: Request, _e: RequestValidationError):
+    """Стандартный ответ повторяет присланное (вместе с паролем) и сам падает на NaN, поэтому отвечаем одним кодом."""
+    return JSONResponse({"error": "bad_request"}, 422)
 
 
 class PowIn(BaseModel):
@@ -445,7 +464,7 @@ def register(body: AuthIn, req: Request, resp: Response):
     ip = client_ip(req)
     limit("auth:" + ip, 10, 60)
     limit("reg:" + ip, 5, 3600)
-    if not LOGIN_RE.match(body.login):
+    if not LOGIN_RE.fullmatch(body.login):
         raise HTTPException(400, "bad_login")
     if not 8 <= len(body.password) <= 128:
         raise HTTPException(400, "bad_password")
@@ -467,19 +486,22 @@ def login(body: AuthIn, req: Request, resp: Response):
     limit("auth:" + ip, 10, 60)
     if not pow_check(body.pow.c, body.pow.n):
         raise HTTPException(400, "bad_pow")
-    key = "fail:" + body.login.lower()[:32]
+    who = "fail:" + body.login.lower()[:32]
+    fails = ((f"{who}|{ip}", FAILS_IP), (who, FAILS_ALL))
     with _rl_lock:
-        w, fails = _rl.get(f"900|{key}", (now() // 900, 0))
-    if w == now() // 900 and fails >= 10:                 # 10 неудач за 15 минут — пауза
+        w = now() // 900
+        tired = any(_rl.get(f"900|{k}", (w, 0))[0] == w and _rl.get(f"900|{k}", (w, 0))[1] >= n for k, n in fails)
+    if tired:
         raise HTTPException(429, "too_many_attempts", headers={"Retry-After": "900"})
     row = q("SELECT id, login, pw, created FROM users WHERE login=?", (body.login,), one=True)
     if not row or not pw_ok(body.password, row["pw"] if row else _DUMMY):
         if not row:
             pw_ok(body.password, _DUMMY)                  # одинаковое время ответа
-        try:
-            limit(key, 10, 900)
-        except HTTPException:
-            pass
+        for k, n in fails:
+            try:
+                limit(k, n, 900)
+            except HTTPException:
+                pass
         raise HTTPException(401, "bad_credentials")
     new_session(resp, row["id"], req.headers.get("user-agent", ""))
     return {"login": row["login"], "created": row["created"]}
@@ -490,7 +512,7 @@ def logout(req: Request, resp: Response):
     token = req.cookies.get(COOKIE)
     if token:
         q("DELETE FROM sessions WHERE id=?", (sid_of(token),))
-    resp.delete_cookie(COOKIE, path="/")
+    resp.delete_cookie(COOKIE, path="/", secure=COOKIE_SECURE, httponly=True, samesite="lax")
     return {"ok": True}
 
 
@@ -553,6 +575,10 @@ def put_state(body: StateIn, req: Request):
     row = current(req)
     limit("put:" + str(row["uid"]), 30, 60)
     data = clean_state(body.data)
+    try:
+        json.dumps(data, ensure_ascii=False).encode()
+    except UnicodeEncodeError:                              # половинка суррогатной пары: текстом это не является
+        raise HTTPException(400, "bad_state")
     uid = row["uid"]
 
     def run(db):
@@ -570,7 +596,8 @@ def put_state(body: StateIn, req: Request):
                    "ON CONFLICT(user_id) DO UPDATE SET version=excluded.version, data=excluded.data, updated=excluded.updated",
                    (uid, ver + 1, raw, now()))
         ids = [c["id"] for c in data["colls"]]              # удалённые подборки — закрываем их ссылки
-        db.execute(f"DELETE FROM shares WHERE user_id=? AND coll_id NOT IN ({','.join('?' * len(ids)) or 'NULL'})",
+        # пустой список SQLite понимает правильно (NOT IN () истинно), а с NULL условие не выполнилось бы ни разу
+        db.execute(f"DELETE FROM shares WHERE user_id=? AND coll_id NOT IN ({','.join('?' * len(ids))})",
                    (uid, *ids))
         return True, ver + 1, None
 
@@ -591,8 +618,10 @@ def share(body: ShareIn, req: Request):
     old = q("SELECT slug FROM shares WHERE user_id=? AND coll_id=?", (row["uid"], body.coll), one=True)
     if old:
         return {"slug": old["slug"], "shares": _shares(row["uid"])}
-    slug = secrets.token_urlsafe(9)
-    q("INSERT INTO shares(slug, user_id, coll_id, created) VALUES(?,?,?,?)", (slug, row["uid"], body.coll, now()))
+    # два одновременных нажатия: ссылку создаёт первое, второе её и получает
+    q("INSERT OR IGNORE INTO shares(slug, user_id, coll_id, created) VALUES(?,?,?,?)",
+      (secrets.token_urlsafe(9), row["uid"], body.coll, now()))
+    slug = q("SELECT slug FROM shares WHERE user_id=? AND coll_id=?", (row["uid"], body.coll), one=True)["slug"]
     return {"slug": slug, "shares": _shares(row["uid"])}
 
 

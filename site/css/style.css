@@ -47,6 +47,7 @@ body {
   background-attachment: fixed;
   color: var(--text);
   font: 15px/1.5 var(--sans);
+  font-variant-numeric: lining-nums;   /* у Cormorant Garamond цифры по умолчанию разной высоты, как в старых книгах */
   min-height: 100vh;
 }
 a { color: var(--amber); text-decoration: none; }
@@ -975,7 +976,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .acc-info div { display: flex; gap: 16px; align-items: center; padding: 12px 16px; background: var(--surface); }
 .acc-info dt { width: 150px; flex: none; color: var(--muted); font-size: 14px; }
 .acc-info dd { margin: 0; display: flex; align-items: center; gap: 12px; min-width: 0; word-break: break-all; }
-.acc-info code { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
 .sessions { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .sessions li {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -991,6 +991,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .auth-form small { color: var(--faint); font-size: 12.5px; margin-top: -6px; }
 .auth-form .btn { padding: 11px 18px; font-size: 15px; }
 .form-err { margin: 0; color: #f08a6a; font-size: 14px; }
+.builder-head p.form-err { margin: 6px 0 0; color: #f08a6a; }
 .form-ok { margin: 14px 0 0; color: var(--g-occasion); font-size: 14px; }
 .pw-form { max-width: 400px; }
 .pw-form .acc-buttons { margin-top: 4px; }
@@ -1025,7 +1026,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* кнопки «+» и «−» в списке ингредиентов — под палец */
   .ing-item .add { width: 30px; height: 30px; font-size: 17px; }
   .share-head { margin-bottom: 18px; }
-  .share-head .btn { align-self: stretch; }
 }
 .set-group { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 
@@ -1192,7 +1192,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cab-list-head h2, .coll-tile, .share-head h1, .share-desc, .cab-chips .tag { overflow-wrap: anywhere; min-width: 0; }
 .cab-chips .tag { max-width: 100%; white-space: normal; text-align: left; }
 .builder-head > div:first-child { min-width: 0; }
-@media (max-width: 760px), (max-height: 500px) {
+@media (max-width: 640px) {                    /* здесь шапка стоит столбиком, и кнопка занимает всю ширину */
   .share-head { align-items: stretch; }
 }
 /* вкладки кабинета: без лишней вертикальной прокрутки из-за нижней рамки */
@@ -1272,6 +1272,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .sug.drink { border-color: color-mix(in srgb, var(--g-base) 40%, var(--line)) !important; }
 .sug.drink:hover { border-color: var(--g-base) !important; }
 .app-toast:empty { display: none; }
+.app-toast span { max-width: 60ch; }
 .di-kind { display: block; color: var(--muted); font-size: 13px; }
 .modal-row.drink { grid-template-columns: 240px 1fr; }
 .modal-row.drink .thumb { min-height: 240px; }
@@ -1279,9 +1280,45 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .mark { color: var(--g-extra); font-size: 12.5px; }
 p.mark { margin: 8px 0 0; font-size: 13.5px; }
 .card-desc.diff { color: var(--g-extra); }
-.variation.own { display: block; width: 100%; text-align: left; color: var(--text); font: inherit; cursor: pointer; overflow-wrap: anywhere; }
-.variation.own:hover { border-color: var(--amber); }
-.variation.own .v-recipe { display: block; margin-top: 0; }
+
+/* карточки версий на месте картинки: дорожка прокручивается вбок с привязкой к карточке */
+.rc-cards { position: relative; min-width: 0; min-height: 320px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.rc-track {
+  position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.rc-track::-webkit-scrollbar { display: none; }
+.rc-slide { position: relative; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.modal-row .rc-cards .thumb { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; border: 0; border-radius: 0; padding: 10px 0 76px; grid-template-rows: minmax(0, 1fr); }
+.modal-row .rc-cards .thumb svg { width: 74%; height: 100%; }
+.rc-cap {
+  position: absolute; left: 0; right: 0; bottom: 30px; padding: 0 16px; min-height: 46px;
+  display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 2px 10px; text-align: center;
+}
+.rc-cap b { flex: 0 0 100%; min-width: 0; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-cap span { color: var(--g-extra); font-size: 12.5px; }
+.rc-cap button { padding: 2px 0; border: 0; background: none; color: var(--amber); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.thumb.rc-add { color: var(--text); font: inherit; cursor: pointer; }
+.modal-row .rc-cards .thumb.rc-add { padding: 20px 56px 34px; }
+.rc-add span { display: grid; justify-items: center; gap: 6px; }
+.rc-add i { width: 52px; height: 52px; display: grid; place-items: center; border: 1px dashed var(--amber); border-radius: 50%; color: var(--amber); font-style: normal; font-size: 26px; line-height: 1; }
+.rc-add small { color: var(--muted); font-size: 13px; }
+.rc-add:hover i { background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.rc-arrow {
+  position: absolute; top: calc(50% - 40px); width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(18, 15, 13, .7); border: 1px solid var(--line); color: var(--text);
+}
+.rc-arrow.prev { left: 10px; }
+.rc-arrow.next { right: 10px; }
+.rc-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rc-arrow:hover { border-color: var(--amber); color: var(--amber); }
+.rc-arrow[aria-disabled="true"] { opacity: 0; pointer-events: none; }
+.rc-arrow[aria-disabled="true"]:focus-visible { opacity: .4; }
+.rc-dots { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; color: var(--muted); font-size: 12.5px; pointer-events: none; }
+.rc-dots span { line-height: 24px; }
+.rc-dots button { width: 22px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; display: grid; place-items: center; }
+.rc-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); transition: background .15s, transform .15s; }
+.rc-dots button[aria-current]::before { background: var(--amber); transform: scale(1.25); }
 .acc-btn.danger:hover { border-color: var(--st-strong); color: var(--st-strong); }
 
 .rc-form { display: grid; gap: 18px; margin-top: 20px; }
@@ -1306,6 +1343,7 @@ p.mark { margin: 8px 0 0; font-size: 13.5px; }
 @media (max-width: 760px), (max-height: 500px) {
   .modal-row.drink { grid-template-columns: 1fr; }
   .modal-row.drink .thumb { min-height: 0; }
+  .rc-cards { min-height: 280px; }
   .rc-top { grid-template-columns: minmax(0, 1fr); }
   .rc-row { grid-template-columns: minmax(0, 1fr) 56px 84px 34px; gap: 6px; }
   .rc-row input, .rc-row select { padding: 9px 8px; }

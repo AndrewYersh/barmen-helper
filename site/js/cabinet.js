@@ -41,10 +41,11 @@
       "cab.recent.text": "Последние {n} открытых коктейлей. История хранится только в этом браузере.",
       "cab.recent.clear": "Очистить историю", "cab.recent.empty": "Вы ещё не открывали коктейли",
       "cab.recent.empty.text": "Откройте любой рецепт в поиске — он появится здесь.",
-      "cab.acc.login": "Логин", "cab.acc.password": "Пароль", "cab.acc.created": "Аккаунт создан",
-      "cab.acc.show": "показать", "cab.acc.hide": "скрыть",
-      "cab.acc.pw.none": "не сохранён в этом браузере",
-      "cab.acc.sync": "Синхронизация", "cab.acc.sync.ok": "всё сохранено", "cab.acc.sync.wait": "сохраняем…",
+      "cab.acc.login": "Логин", "cab.acc.created": "Аккаунт создан",
+      "cab.acc.sync": "Синхронизация", "cab.acc.sync.ok": "всё сохранено", "cab.acc.sync.wait": "сохраняем…", "cab.acc.sync.bad": "не сохранено",
+      "cab.held.rm": "Удалить с этого устройства", "cab.held.ask": "Удалить с этого устройства все данные аккаунта {login}? Изменения, которых нет на сервере, пропадут.",
+      "err.too_large": "Данных в аккаунте больше 512 КБ, поэтому последние изменения сохранены только на этом устройстве. Сократите длинные заметки или удалите лишние версии рецептов.",
+      "err.rejected": "Сервер не принял последние изменения. Они сохранены только на этом устройстве.",
       "cab.acc.sessions": "Активные сессии", "cab.acc.this": "это устройство", "cab.acc.end": "завершить",
       "cab.acc.seen": "активность {d}", "cab.acc.endothers": "Выйти на других устройствах", "cab.acc.logout": "Выйти",
       "cab.acc.offline": "Сервер сейчас недоступен — показываем данные из браузера.",
@@ -107,10 +108,11 @@
       "cab.recent.text": "The last {n} cocktails you opened. History is stored in this browser only.",
       "cab.recent.clear": "Clear history", "cab.recent.empty": "You haven't opened any cocktails yet",
       "cab.recent.empty.text": "Open any recipe in search — it will show up here.",
-      "cab.acc.login": "Login", "cab.acc.password": "Password", "cab.acc.created": "Account created",
-      "cab.acc.show": "show", "cab.acc.hide": "hide",
-      "cab.acc.pw.none": "not saved in this browser",
-      "cab.acc.sync": "Sync", "cab.acc.sync.ok": "all saved", "cab.acc.sync.wait": "saving…",
+      "cab.acc.login": "Login", "cab.acc.created": "Account created",
+      "cab.acc.sync": "Sync", "cab.acc.sync.ok": "all saved", "cab.acc.sync.wait": "saving…", "cab.acc.sync.bad": "not saved",
+      "cab.held.rm": "Delete from this device", "cab.held.ask": "Delete all data of the {login} account from this device? Changes that are not on the server will be lost.",
+      "err.too_large": "Your account data is over 512 KB, so the latest changes are saved on this device only. Shorten long notes or delete recipe versions you do not need.",
+      "err.rejected": "The server did not accept the latest changes. They are saved on this device only.",
       "cab.acc.sessions": "Active sessions", "cab.acc.this": "this device", "cab.acc.end": "end",
       "cab.acc.seen": "active {d}", "cab.acc.endothers": "Sign out other devices", "cab.acc.logout": "Sign out",
       "cab.acc.offline": "The server is unavailable — showing data from this browser.",
@@ -153,16 +155,19 @@
   let listId = h.list || "fav";
   let collId = h.coll || "";
   let mode = "in";                // вход / регистрация
-  let me = null, meErr = false, pwShown = false, pwForm = false, pwDone = false;
+  let me = null, meErr = false, pwForm = false, pwDone = false;
   let query = "";
 
   /* ---------- шапка и вкладки ---------- */
   function head() {
-    $("cabSub").textContent = A.auth ? t("cab.sub.in", { login: A.auth.login }) : t("cab.sub.guest");
+    const bad = A.auth && A.syncError;
+    $("cabSub").classList.toggle("form-err", !!(bad || A.held));
+    $("cabSub").textContent = bad ? t("err." + bad) : A.auth ? t("cab.sub.in", { login: A.auth.login })
+      : A.held ? t("acc.held", { login: A.held }) : t("cab.sub.guest");
     const marks = A.state.lists.reduce((s, l) => s + known(l.items).length, 0);
     const counts = { marks, colls: A.state.colls.length, recent: A.recent().length, account: "" };
-    $("cabTabs").innerHTML = TABS.map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}"
-      class="${k === tab ? "on" : ""}">${esc(t("cab.tab." + k))}${counts[k] !== "" ? n(counts[k]) : ""}</button>`).join("");
+    put($("cabTabs"), TABS.map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}"
+      class="${k === tab ? "on" : ""}">${esc(t("cab.tab." + k))}${counts[k] !== "" ? n(counts[k]) : ""}</button>`).join(""));
   }
 
   const grid = (ids, rm) => `<div class="grid">${ids.map(id => A.cardHTML(byId[id],
@@ -251,12 +256,37 @@
     const none = !ids.length ? "cab.coll.empty" : add.length ? "cab.coll.nohit.add" : "cab.coll.nohit";
     return sug + (found.length ? grid(found, true) : `<div class="empty">${esc(t(none))}</div>`);
   }
-  // при наборе меняем только список и счётчик, чтобы не трогать само поле
+  // открытую подборку обновляем по частям: поля, в которых печатают, и кнопки, на которые нажимают, остаются на месте
   function refreshColl() {
     const c = A.find(collId), ids = known(c.items);
-    $("collList").innerHTML = collList(c);
+    put($("collShare"), shareBlock(c));
+    put($("collList"), collList(c));
+    $("collName").textContent = A.listName(c);
     $("collCount").textContent = collCount(ids.filter(id => hits(byId[id])).length, ids.length);
+    if ($("collQ").value !== query) $("collQ").value = query;
+    for (const [id, v] of [["collTitle", c.title], ["collDesc", c.desc]]) {
+      const el = $(id);
+      if (document.activeElement !== el && !typed) el.value = v;
+    }
   }
+  /* название и описание сохраняем после паузы в наборе, а при уходе с поля или со страницы сразу */
+  let typed = null, typedTimer = null;
+  function flushTyped() {
+    clearTimeout(typedTimer);
+    const d = typed;
+    typed = null;
+    if (!d) return;
+    const c = A.find(d.id), old = c && c[d.k];
+    if (c && d.v !== old) A.mutate({ t: "edit", id: d.id, [d.k]: d.v });
+  }
+  function typeIn(el) {
+    const k = el.id === "collTitle" ? "title" : "desc";
+    if (typed && typed.k !== k) flushTyped();
+    typed = { id: collId, k, v: k === "title" ? el.value.trim().slice(0, 80) || t("acc.untitled") : el.value.slice(0, 500) };
+    clearTimeout(typedTimer);
+    typedTimer = setTimeout(flushTyped, 800);
+  }
+  window.addEventListener("pagehide", flushTyped);
   function coll(c) {
     const ids = known(c.items);
     return `
@@ -267,15 +297,15 @@
         <label><span>${esc(t("cab.coll.desc"))}</span>
           <textarea id="collDesc" maxlength="500" rows="2" placeholder="${esc(t("cab.coll.desc.ph"))}">${esc(c.desc)}</textarea></label>
       </div>
-      ${shareBlock(c)}
+      <div id="collShare"></div>
       <div class="cab-list-head">
-        <h2>${esc(A.listName(c))}</h2><span class="count" id="collCount" aria-live="polite">${esc(collCount(ids.filter(id => hits(byId[id])).length, ids.length))}</span>
+        <h2 id="collName">${esc(A.listName(c))}</h2><span class="count" id="collCount" aria-live="polite">${esc(collCount(ids.filter(id => hits(byId[id])).length, ids.length))}</span>
         <button class="clear-btn danger" data-del="${esc(c.id)}">${esc(t("cab.delete"))}</button>
       </div>
       <div class="coll-add">
         <input id="collQ" type="search" autocomplete="off" placeholder="${esc(t("cab.coll.q.ph"))}" aria-label="${esc(t("cab.coll.q"))}" value="${esc(query)}">
       </div>
-      <div id="collList">${collList(c)}</div>`;
+      <div id="collList"></div>`;
   }
 
   /* ---------- недавние ---------- */
@@ -295,8 +325,7 @@
     return [b, os].filter(Boolean).join(", ") || "—";
   }
   function account() {
-    if (!A.auth) return gate() || authForm();
-    const pw = A.password();
+    if (!A.auth) return (gate() || authForm()) + (A.held ? `<p><button class="clear-btn danger" data-forget>${esc(t("cab.held.rm"))}</button></p>` : "");
     const sessions = me ? me.sessions.map(s => `<li>
         <div><b>${esc(device(s.ua))}</b><span class="muted">${esc(t("cab.acc.seen", { d: fmtDate(s.last_seen, true) }))}</span></div>
         ${s.current ? `<span class="this">${esc(t("cab.acc.this"))}</span>`
@@ -305,12 +334,8 @@
       ${meErr ? `<p class="form-err">${esc(t("cab.acc.offline"))}</p>` : ""}
       <dl class="acc-info">
         <div><dt>${esc(t("cab.acc.login"))}</dt><dd><b>${esc(A.auth.login)}</b></dd></div>
-        <div><dt>${esc(t("cab.acc.password"))}</dt><dd>${pw
-          ? `<code>${pwShown ? esc(pw) : "•".repeat(Math.min(pw.length, 16))}</code>
-             <button class="clear-btn" data-pw>${esc(t(pwShown ? "cab.acc.hide" : "cab.acc.show"))}</button>`
-          : `<span class="muted">${esc(t("cab.acc.pw.none"))}</span>`}</dd></div>
         <div><dt>${esc(t("cab.acc.created"))}</dt><dd>${esc(fmtDate(A.auth.created))}</dd></div>
-        <div><dt>${esc(t("cab.acc.sync"))}</dt><dd>${esc(t(A.pending ? "cab.acc.sync.wait" : "cab.acc.sync.ok"))}</dd></div>
+        <div><dt>${esc(t("cab.acc.sync"))}</dt><dd>${esc(t(A.syncError ? "cab.acc.sync.bad" : A.pending ? "cab.acc.sync.wait" : "cab.acc.sync.ok"))}</dd></div>
       </dl>
       ${pwDone ? `<p class="form-ok">${esc(t("cab.pw.done"))}</p>` : ""}
       ${pwForm ? `<h3>${esc(t("cab.pw.title"))}</h3>
@@ -352,7 +377,7 @@
       </div>
       <form id="authForm" class="auth-form" novalidate>
         <label><span>${esc(t("cab.in.login"))}</span>
-          <input name="login" autocomplete="username" maxlength="32" required autocapitalize="none" spellcheck="false"></label>
+          <input name="login" value="${reg ? "" : esc(A.held || "")}" autocomplete="username" maxlength="32" required autocapitalize="none" spellcheck="false"></label>
         ${reg ? `<small>${esc(t("cab.in.hint"))}</small>` : ""}
         <label><span>${esc(t("cab.in.password"))}</span>
           <input name="password" type="password" autocomplete="${reg ? "new-password" : "current-password"}" maxlength="128" required></label>
@@ -367,15 +392,28 @@
   }
 
   /* ---------- отрисовка ---------- */
-  function render() {
-    // сохраняем фокус и курсор поля, в котором печатают
-    const a = document.activeElement, fid = a && a.id && $("cabBody").contains(a) ? a.id : null;
+  /** Меняет содержимое блока, только если оно стало другим. Начатый текст, фокус и курсор остаются. */
+  function put(box, html) {
+    const plain = html.replace(/\bgl\d+/g, "gl");       // номера рисунков бокалов каждый раз новые
+    if (box.plain === plain) return;
+    const a = document.activeElement, fid = a && a.id && box.contains(a) ? a.id : null;
     const sel = fid && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
+    const back = A.keepDrafts(box);
+    box.innerHTML = html;
+    box.plain = plain;
+    back();
+    if (fid && $(fid)) { $(fid).focus({ preventScroll: true }); if (sel) $(fid).setSelectionRange(...sel); }
+  }
+  let shown = "";
+  function render() {
+    const c = tab === "colls" && collId ? A.find(collId) : null, view = c && c.title != null ? "coll:" + collId : tab;
     head();
-    $("cabBody").innerHTML = { marks, colls, recent, account }[tab]();
+    if (view !== shown) { flushTyped(); $("cabBody").plain = null; }
+    if (view !== shown || view === tab) put($("cabBody"), { marks, colls, recent, account }[tab]());
+    shown = view;
+    if (view !== tab) refreshColl();
     writeHash({ tab: tab === "marks" ? "" : tab, list: tab === "marks" && listId !== "fav" ? listId : "",
                 coll: tab === "colls" ? collId : "" });
-    if (fid && $(fid)) { $(fid).focus(); if (sel) $(fid).setSelectionRange(...sel); }
   }
   // пока человек вводит логин и пароль, фоновые события не перерисовывают форму
   P.on(() => { if (tab === "account" ? !$("authForm") && !$("pwForm") : tab === "colls") render(); });
@@ -441,7 +479,7 @@
     if ((el = g("[data-add]"))) { A.toggle(collId, el.dataset.add, true); return; }
     if ((el = g("[data-share]"))) {
       el.disabled = true;
-      try { await A.share(el.dataset.share); } catch (_) { alert(t("err.offline")); el.disabled = false; }
+      try { await A.share(el.dataset.share); } catch (e) { alert(t("err." + (A.syncError || (e.status === 429 ? "too_many_requests" : "offline")))); el.disabled = false; }
       return;
     }
     if ((el = g("[data-unshare]"))) { try { await A.unshare(el.dataset.unshare); } catch (_) { alert(t("err.offline")); } return; }
@@ -453,8 +491,8 @@
       return;
     }
     if (g("[data-clear-recent]")) return A.clearRecent();
+    if (g("[data-forget]")) { if (confirm(t("cab.held.ask", { login: A.held }))) A.forget(); return render(); }
     if ((el = g("[data-mode]"))) { mode = el.dataset.mode; return render(); }
-    if (g("[data-pw]")) { pwShown = !pwShown; return render(); }
     if ((el = g("[data-pwform]"))) {
       pwForm = el.dataset.pwform === "1"; pwDone = false;
       render();
@@ -472,7 +510,7 @@
     if (g("[data-logout]")) {
       await A.sync().catch(() => {});
       if (A.pending && !confirm(t("cab.out.lost"))) return;
-      me = null; pwShown = false; await A.logout(); tab = "account"; mode = "in"; loadMe(); return render();
+      me = null; await A.logout(); tab = "account"; mode = "in"; loadMe(); return render();
     }
   });
   body.addEventListener("keydown", e => {
@@ -481,18 +519,22 @@
   }, true);
   body.addEventListener("input", e => {
     if (e.target.id === "collQ") { query = e.target.value; refreshColl(); }
+    if (e.target.id === "collTitle" || e.target.id === "collDesc") typeIn(e.target);
   });
   body.addEventListener("change", e => {
-    if (e.target.id === "collTitle") A.mutate({ t: "edit", id: collId, title: e.target.value.trim().slice(0, 80) || t("acc.untitled") });
+    if (e.target.id === "collTitle" || e.target.id === "collDesc") {
+      flushTyped();
+      setTimeout(() => { if (shown === "coll:" + collId) refreshColl(); }, 0);      // пустое название заменится на «Без названия»
+    }
     if (e.target.id === "collNotes") { A.mutate({ t: "edit", id: collId, notes: e.target.checked }); A.sync(); }   // доступ меняем сразу
-    if (e.target.id === "collDesc") A.mutate({ t: "edit", id: collId, desc: e.target.value.slice(0, 500) });
   });
   body.addEventListener("submit", async e => {
     e.preventDefault();
     const f = e.target;
     if (f.dataset.new) {
-      const name = f.querySelector("input").value.trim();
+      const inp = f.querySelector("input"), name = inp.value.trim();
       if (!name) return;
+      inp.value = "";
       if (f.dataset.new === "list") { const id = A.createList(name); if (id) { listId = id; render(); } }
       else { const id = A.createColl(name); if (id) { collId = id; render(); } }
       return;
@@ -506,7 +548,7 @@
       btn.disabled = true; showErr("");
       try {
         me = await A.changePassword(oldPw, newPw);
-        pwForm = false; pwDone = true; pwShown = false;
+        pwForm = false; pwDone = true;
         render();
       } catch (err) {
         btn.disabled = false;
@@ -524,12 +566,11 @@
     btn.disabled = true; btn.textContent = t("cab.in.working"); showErr("");
     try {
       await A.authenticate(reg ? "register" : "login", login, password);
-      pwShown = false;
       await loadMe();
       render();
     } catch (err) {
       btn.disabled = false; btn.textContent = label;
-      showErr(err.status === 0 ? "offline" : err.message);
+      showErr(err.message === "cancelled" ? "" : err.status === 0 ? "offline" : err.message);
     }
   });
 

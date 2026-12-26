@@ -57,7 +57,7 @@
     let d;
     try { d = JSON.parse(text); } catch (_) { d = null; }
     if (!d || d.format !== FORMAT || !d.state || typeof d.state !== "object") return alert(t("set.badcopy"));
-    A.restore(d.state, arr(d.recent));
+    try { A.restore(d.state, arr(d.recent)); } catch (_) { return alert(t("set.badcopy")); }
     const bar = new Set([...get("bar.myBar", []), ...arr(d.bar)].filter(x => DATA.ingredients[x]));
     try { localStorage.setItem("bar.myBar", JSON.stringify([...bar])); } catch (_) { /* приватный режим */ }
     done = true;
