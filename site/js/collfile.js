@@ -4,7 +4,7 @@
   const I = window.I18N;
   const B = window.BAR;
   const { byId, esc, term, field, title, subtitle, rawName, L } = B;
-  const A = window.ACC;
+  const A = window.ACC, R = window.RECIPES;
 
   I.add({
     ru: {
@@ -33,11 +33,13 @@ p{margin:10px 0 0}.note{padding-left:12px;border-left:2px solid #7fb3a6;white-sp
 footer{margin-top:28px;padding-top:16px;border-top:1px solid #3a2e27}`;
 
   function article(c, note) {
-    const sub = [subtitle(c), B.tagText("strength", c.strength), c.strength === "безалкогольный" ? "" : term(c.base_spirit)].filter(Boolean).join(", ");
+    const own = c.version;
+    const sub = [own ? c.tag : subtitle(c), B.tagText("strength", c.strength), c.strength === "безалкогольный" ? "" : term(c.base_spirit)].filter(Boolean).join(", ");
     const serve = [term(c.glass), term(c.ice), field(c, "garnish")].filter(v => v && v !== "—").join(", ");
     return `<article><div class="top">${B.glassSVG(c)}<div><h2>${esc(title(c))}</h2><div class="muted">${esc(sub)}</div></div></div>
 <ul>${c.ingredients.map(i => `<li><span>${esc(rawName(i))}</span><b>${esc(B.fmtAmount(i))}</b></li>`).join("")}</ul>
 <p>${esc(field(c, "instructions"))}</p><p class="muted">${esc(serve)}</p>
+${own ? `<p class="muted">${esc(c.diff)}</p>` : ""}${own && own.note ? `<p class="note"><b>${esc(t("rc.note"))}</b>${esc(own.note)}</p>` : ""}
 ${note ? `<p class="note"><b>${esc(t("cf.note"))}</b>${esc(note)}</p>` : ""}</article>`;
   }
 
@@ -45,7 +47,8 @@ ${note ? `<p class="note"><b>${esc(t("cf.note"))}</b>${esc(note)}</p>` : ""}</ar
     const items = c.items.filter(id => byId[id]);
     const notes = c.notes ? Object.fromEntries(items.filter(id => A.note(id)).map(id => [id, A.note(id)])) : {};
     const name = A.listName(c), author = A.auth ? A.auth.login : "";
-    const data = { format: FORMAT, v: 1, title: name, desc: c.desc || "", items, notes, author, updated: Math.floor(Date.now() / 1000) };
+    const recipes = items.filter(id => byId[id].version).map(id => byId[id].version);
+    const data = { format: FORMAT, v: 1, title: name, desc: c.desc || "", items, notes, recipes, author, updated: Math.floor(Date.now() / 1000) };
     // «<» внутри JSON экранируем, иначе название с «</script>» оборвало бы блок
     const json = JSON.stringify(data).replace(/</g, "\\u003c");
     return `<!doctype html>
@@ -70,7 +73,7 @@ ${items.map(id => article(byId[id], notes[id])).join("\n")}
       const notes = {};
       for (const id of items) { const s = str(Object(d.notes)[id], 500); if (s) notes[id] = s; }
       return { title: str(d.title, 80) || t("acc.untitled"), desc: str(d.desc, 500), author: str(d.author, 32),
-               items, notes, updated: Number.isFinite(d.updated) ? d.updated : 0 };
+               items, notes, recipes: (Array.isArray(d.recipes) ? d.recipes : []).map(R.clean).filter(Boolean), updated: Number.isFinite(d.updated) ? d.updated : 0 };
     } catch (_) { return null; }
   }
 

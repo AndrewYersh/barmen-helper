@@ -2,7 +2,7 @@
 (function () {
   const I = window.I18N;
   const { DATA, byId, esc, norm, title, openCocktail, readHash, writeHash, plural, L } = window.BAR;
-  const A = window.ACC, P = window.APP, F = window.COLLFILE;
+  const A = window.ACC, P = window.APP, F = window.COLLFILE, R = window.RECIPES;
   const $ = id => document.getElementById(id);
 
   I.add({
@@ -12,6 +12,8 @@
       "cab.tab.marks": "Отметки", "cab.tab.colls": "Подборки", "cab.tab.recent": "Недавние", "cab.tab.account": "Аккаунт",
       "cab.empty.list": "Здесь пока пусто",
       "cab.empty.list.text": "Нажмите сердечко на карточке коктейля или «В список…» в его окне.",
+      "cab.recipes": "Мои версии", "cab.recipes.empty": "Своих версий пока нет",
+      "cab.recipes.text": "Откройте коктейль и нажмите «Своя версия», чтобы сохранить рецепт со своими пропорциями и заменами.",
       "cab.rm": "убрать", "cab.rename": "Переименовать", "cab.delete": "Удалить",
       "cab.del.list": "Удалить категорию «{name}»? Коктейли из неё не пропадут из других списков.",
       "cab.del.coll": "Удалить подборку «{name}»? Ссылка на неё перестанет работать.",
@@ -74,6 +76,8 @@
       "cab.sub.guest": "You are not signed in — marks and collections are stored on this device only.",
       "cab.sub.in": "Signed in as {login}. Everything is saved to your account and available on other devices.",
       "cab.tab.marks": "Marks", "cab.tab.colls": "Collections", "cab.tab.recent": "Recent", "cab.tab.account": "Account",
+      "cab.recipes": "My versions", "cab.recipes.empty": "No versions of your own yet",
+      "cab.recipes.text": "Open a cocktail and press “My version” to save the recipe with your own amounts and swaps.",
       "cab.empty.list": "Nothing here yet",
       "cab.empty.list.text": "Tap the heart on a cocktail card or “Add to list…” in its window.",
       "cab.rm": "remove", "cab.rename": "Rename", "cab.delete": "Delete",
@@ -166,23 +170,26 @@
   const empty = (b, text) => `<div class="empty"><b>${esc(b)}</b>${esc(text)}</div>`;
 
   /* ---------- отметки ---------- */
+  const MINE = "recipes";           // свои версии рецептов показываем рядом с отметками, хотя списком они не хранятся
   function marks() {
-    if (!A.find(listId) || A.find(listId).title != null) listId = "fav";
-    const L = A.find(listId);
-    const custom = !A.BUILTIN.includes(L.id);
+    const own = R.mine(), all = listId === MINE;
+    if (!all && (!A.find(listId) || A.find(listId).title != null)) listId = "fav";
+    const L = all ? { items: own.map(c => c.id) } : A.find(listId);
+    const custom = !all && !A.BUILTIN.includes(L.id), name = all ? t("cab.recipes") : A.listName(L);
     const chips = A.state.lists.map(l => `<button class="tag g-occasion ${l.id === listId ? "on" : ""}" data-list="${esc(l.id)}">
-      ${esc(A.listName(l))}<span class="n">${known(l.items).length}</span></button>`).join("");
+      ${esc(A.listName(l))}<span class="n">${known(l.items).length}</span></button>`).join("")
+      + `<button class="tag g-extra ${all ? "on" : ""}" data-list="${MINE}">${esc(t("cab.recipes"))}<span class="n">${own.length}</span></button>`;
     const ids = known(L.items);
     return `
       <div class="cab-chips">${chips}
         <form class="acc-new inline" data-new="list"><input maxlength="40" placeholder="${esc(t("cab.newlist"))}" aria-label="${esc(t("cab.newlist"))}"><button>+</button></form>
       </div>
       <div class="cab-list-head">
-        <h2>${esc(A.listName(L))}</h2><span class="count">${ids.length} ${word(ids.length)}</span>
+        <h2>${esc(name)}</h2><span class="count">${ids.length} ${word(ids.length)}</span>
         ${custom ? `<button class="clear-btn" data-rename="${esc(L.id)}">${esc(t("cab.rename"))}</button>
                     <button class="clear-btn danger" data-del="${esc(L.id)}">${esc(t("cab.delete"))}</button>` : ""}
       </div>
-      ${ids.length ? grid(ids, true) : empty(t("cab.empty.list"), t("cab.empty.list.text"))}`;
+      ${ids.length ? grid(ids, !all) : all ? empty(t("cab.recipes.empty"), t("cab.recipes.text")) : empty(t("cab.empty.list"), t("cab.empty.list.text"))}`;
   }
 
   /* ---------- подборки ---------- */
@@ -235,7 +242,7 @@
   }
   /* одно поле и ищет внутри подборки, и предлагает добавить то, чего в ней нет */
   const hits = x => { const n = norm(x.name_ru + " " + x.name_en); return norm(query).split(/\s+/).every(w => n.includes(w)); };
-  const candidates = c => query.trim() ? DATA.cocktails.filter(x => !c.items.includes(x.id) && hits(x)).slice(0, 8) : [];
+  const candidates = c => query.trim() ? [...R.mine(), ...DATA.cocktails].filter(x => !c.items.includes(x.id) && hits(x)).slice(0, 8) : [];
   const collCount = (n, all) => query.trim() ? t("cab.coll.found", { n, all }) : `${all} ${word(all)}`;
   function collList(c) {
     const ids = known(c.items), found = ids.filter(id => hits(byId[id])), add = candidates(c);

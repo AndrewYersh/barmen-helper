@@ -57,6 +57,7 @@
 
       "modal.close": "Закрыть", "modal.recipe": "Состав", "modal.method": "Приготовление",
       "modal.facts": "Подача и происхождение", "modal.history": "История", "modal.variations": "Вариации",
+      "modal.about": "О напитке", "dr.kind": "Вид",
       "modal.optional": "по желанию", "modal.pairings": "Посмотреть сочетания", "modal.swap": "Чем заменить",
       "fact.glass": "Бокал", "fact.method": "Метод", "fact.ice": "Лёд", "fact.garnish": "Украшение",
       "fact.family": "Семейство", "fact.era": "Эпоха", "fact.year": "Год", "fact.origin": "Откуда",
@@ -147,6 +148,7 @@
 
       "modal.close": "Close", "modal.recipe": "Ingredients", "modal.method": "Method",
       "modal.facts": "Serving & origin", "modal.history": "History", "modal.variations": "Variations",
+      "modal.about": "About", "dr.kind": "Kind",
       "modal.optional": "optional", "modal.pairings": "See pairings", "modal.swap": "Substitutes",
       "fact.glass": "Glass", "fact.method": "Method", "fact.ice": "Ice", "fact.garnish": "Garnish",
       "fact.family": "Family", "fact.era": "Era", "fact.year": "Year", "fact.origin": "Origin",

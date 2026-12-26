@@ -2,7 +2,7 @@
 (function () {
   const I = window.I18N;
   const { byId, esc, openCocktail, plural, L } = window.BAR;
-  const A = window.ACC, F = window.COLLFILE;
+  const A = window.ACC, F = window.COLLFILE, R = window.RECIPES;
   const box = document.getElementById("shareBody");
 
   I.add({
@@ -47,8 +47,28 @@
     if (data && authorNote(id)) modal.querySelector(".modal-head").insertAdjacentHTML("beforeend", authorNote(id));
   });
 
+  /** Версии рецептов автора показываем, но в свои они попадут только после сохранения. */
+  function addVersions() {
+    for (const r of (data.recipes || []).map(R.clean)) {
+      const c = r && !byId[r.id] && R.build(r, true);
+      if (c) byId[r.id] = c;
+    }
+  }
+  /** Копия подборки. У версий рецептов в ней будут уже свои id. */
+  function saveCopy() {
+    const ids = [];
+    for (const id of data.items.filter(id => byId[id])) {
+      const own = byId[id].foreign ? A.copyRecipe(byId[id].version) : id;
+      if (!own) break;                        // достигнут предел своих версий, об этом уже сказали
+      ids.push(own);
+    }
+    const left = data.items.filter(id => byId[id] && !byId[id].foreign && !ids.includes(id));
+    return A.createColl(data.title, [...ids, ...left], data.desc);
+  }
+
   function render() {
     if (!data) return;
+    addVersions();
     const ids = data.items.filter(id => byId[id]);
     const d = new Date(data.updated * 1000).toLocaleDateString(L, { day: "numeric", month: "long", year: "numeric" });
     document.title = `${data.title} — ${t("title.share").split(" — ").pop()}`;
@@ -73,7 +93,7 @@
     const card = e.target.closest(".card");
     if (card) return openCocktail(card.dataset.id);
     if (e.target.closest("[data-save]")) {
-      savedId = A.createColl(data.title, data.items.filter(id => byId[id]), data.desc);
+      savedId = saveCopy();
       render();
     }
   });

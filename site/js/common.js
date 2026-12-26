@@ -81,6 +81,7 @@
     return "coupe";
   }
   function liquidColor(c) {
+    if (c.drink) return c.color || layerColor(c.name_ru);     // напиток из дневника (drinks.js)
     const ing = c.ingredients.flatMap(i => i.canon).join(" ");
     const f = new Set(c.flavor);
     if (/Блю кюрасао/.test(ing)) return "#3f86d8";
@@ -313,7 +314,7 @@
       ? `<img src="${esc(c.image)}" alt="${esc(title(c))}" loading="lazy">`
       : glassSVG(c);
     const badge = opts.badge ? strengthBadge(c.strength) : "";
-    const fav = opts.fav && window.BAR.favBtn ? window.BAR.favBtn(c.id) : "";   // сердечко из account.js
+    const fav = opts.fav && !c.drink && !c.foreign && window.BAR.favBtn ? window.BAR.favBtn(c.id) : "";   // сердечко из account.js
     return `<div class="thumb">${inner}${badge}${fav}</div>`;
   }
   function strengthBadge(str) {
@@ -325,7 +326,7 @@
   }
 
   function fmtAmount(i) {
-    if (!i.amount) return term(i.unit);
+    if (!i.amount) return term(i.unit) || "";
     return `${i.amount} ${term(i.unit)}`;
   }
 
@@ -391,32 +392,53 @@
   function tagChip(group, value, extraCls = "") {
     return `<button class="tag sm ${tagClass(group, value)} ${extraCls}" data-tag="${esc(group + ":" + value)}">${esc(tagText(group, value))}</button>`;
   }
-  function openCocktail(id) {
-    const c = byId[id];
-    if (!c) return;
-    const b = ensureModal();
+  /** Окно напитка из дневника: справка вместо рецепта. */
+  function drinkHTML(c) {
+    const rows = [["dr.kind", c.kind], ["group.strength", c.abv], ["info.made", field(c, "made")], ["info.taste", field(c, "description")]].filter(([, v]) => v);
+    return `
+      <button class="modal-close" aria-label="${t("modal.close")}">×</button>
+      <div class="modal-head">
+        <h2>${esc(title(c))}</h2>
+        ${subtitle(c) && subtitle(c) !== title(c) ? `<div class="en">${esc(subtitle(c))}</div>` : ""}
+      </div>
+      <div class="modal-row drink">
+        ${thumbHTML(c, { badge: true })}
+        <div class="modal-recipe">
+          <h3>${t("modal.about")}</h3>
+          <dl class="ii-rows">${rows.map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+          ${c.canon ? `<div class="ii-links">
+            <a href="builder.html#ing=${encodeURIComponent(c.canon)}">${t("info.pairs")}</a>
+            ${(DATA.substitutions || {})[c.canon] ? `<a href="substitutes.html#ing=${encodeURIComponent(c.canon)}">${t("info.swap")}</a>` : ""}</div>` : ""}
+        </div>
+      </div>`;
+  }
+  function cocktailHTML(c) {
+    const own = c.version;                      // своя версия рецепта (recipes.js)
     const facts = [
       ["glass", term(c.glass)], ["method", term(c.method)], ["ice", term(c.ice)], ["garnish", field(c, "garnish")],
-      ["family", term(c.family)], ["era", term(c.era)], ["year", c.year], ["origin", field(c, "origin")],
-      ["creator", field(c, "creator")], ["iba", c.iba && c.iba !== "—" ? term(c.iba).replace(/^IBA:\s*/, "") : ""],
+      ...(own ? [] : [["family", term(c.family)], ["era", term(c.era)], ["year", c.year], ["origin", field(c, "origin")],
+      ["creator", field(c, "creator")], ["iba", c.iba && c.iba !== "—" ? term(c.iba).replace(/^IBA:\s*/, "") : ""]]),
     ].filter(([, v]) => v).map(([k, v]) => [t("fact." + k), v]);
-    const recipe = c.ingredients.map(i => `<li>
-        <button type="button" class="ing-link" data-ing-info="${esc(i.canon[0])}"
-          title="${esc(t("info.aria", { name: ingName(i.canon[0]) }))}">${esc(rawName(i).replace(/\s*\((опц\.|optional)\)/i, ""))}</button>
-        ${i.optional ? `<span class="opt">${t("modal.optional")}</span>` : ""}
-        <span class="amt">${esc(fmtAmount(i))}</span></li>`).join("");
-    const tags = [
+    const recipe = c.ingredients.map(i => {
+      const name = esc(rawName(i).replace(/\s*\((опц\.|optional)\)/i, ""));
+      return `<li>
+        ${DATA.ingredients[i.canon[0]] ? `<button type="button" class="ing-link" data-ing-info="${esc(i.canon[0])}"
+          title="${esc(t("info.aria", { name: ingName(i.canon[0]) }))}">${name}</button>` : `<span class="ing-own">${name}</span>`}
+        ${i.optional ? `<span class="opt">${t("modal.optional")}</span>` : ""}${i.mark ? `<span class="mark">${esc(i.mark)}</span>` : ""}
+        <span class="amt">${esc(fmtAmount(i))}</span></li>`;
+    }).join("");
+    const tags = own ? `<span class="tag sm static g-extra">${esc(c.tag)}</span>${tagChip("strength", c.strength)}` : [
       ...c.flavor.map(t => tagChip("flavor", t)),
       tagChip("strength", c.strength),
       ...c.occasion.map(t => tagChip("occasion", t)),
       ...(c.strength === "безалкогольный" ? [] : [tagChip("base", c.base_spirit)]),
       ...c.extra.filter(t => !(c.strength === "безалкогольный" && t === "безалкогольный")).map(t => tagChip("extra", t)),
     ].join("");
-    b.querySelector(".modal").innerHTML = `
+    return `
       <button class="modal-close" aria-label="${t("modal.close")}">×</button>
       <div class="modal-head">
-        <h2>${esc(title(c))}</h2>
-        ${subtitle(c) ? `<div class="en">${esc(subtitle(c))}</div>` : ""}
+        <h2>${esc(own ? c.baseTitle : title(c))}</h2>
+        ${own ? `<div class="en">${esc(own.name)}</div>` : subtitle(c) ? `<div class="en">${esc(subtitle(c))}</div>` : ""}
         <div class="modal-tags">${tags}</div>
       </div>
       <div class="modal-row">
@@ -424,8 +446,10 @@
         <div class="modal-recipe">
           <h3>${t("modal.recipe")}</h3>
           <ul class="recipe">${recipe}</ul>
+          ${c.removedText ? `<p class="mark">${esc(c.removedText)}</p>` : ""}
           <h3>${t("modal.method")}</h3>
           <p class="prose">${esc(field(c, "instructions"))}</p>
+          ${own && own.note ? `<h3>${t("rc.note")}</h3><p class="prose">${esc(own.note)}</p>` : ""}
         </div>
       </div>
       <h3>${t("modal.facts")}</h3>
@@ -438,6 +462,12 @@
           <p class="prose">${esc(field(v, "difference"))}</p>
           <div class="v-recipe">${esc(field(v, "ingredients"))}</div>
         </div>`).join("")}</div>` : ""}`;
+  }
+  function openCocktail(id) {
+    const c = byId[id];
+    if (!c) return;
+    const b = ensureModal();
+    b.querySelector(".modal").innerHTML = c.drink ? drinkHTML(c) : cocktailHTML(c);
     if (!releaseModal) releaseModal = onBack(() => { releaseModal = null; closeModal(); });
     // account.js добавляет кнопки «в избранное / в список» и запоминает просмотр
     document.dispatchEvent(new CustomEvent("bar:cocktail", { detail: { id, modal: b.querySelector(".modal") } }));
@@ -651,7 +681,7 @@
     t, L, term, ingName, rawName, field, title, subtitle, cmp, plural: I.plural,
     catColor, ingCategory, thumbHTML, glassSVG, strengthBadge,
     fmtAmount, navIcon, onBack, openCocktail, closeModal, tagChip, readHash, writeHash, sheet,
-    ingInfoHTML, infoBtn, openIngInfo, closeIngInfo, abvClass,
+    usage: n => usageCount.get(n) || 0, ingInfoHTML, infoBtn, openIngInfo, closeIngInfo, abvClass,
     onTagClick: null, onModal: null,
   };
 })();

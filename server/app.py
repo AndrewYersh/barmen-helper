@@ -43,9 +43,13 @@ MAX_STATE_BYTES = 512 * 1024   # основной объём дают замет
 MAX_LOG = 2000                 # записей в дневнике
 MAX_NOTES = 300
 NOTE_LEN = 500
+MAX_RECIPES = 100              # своих версий рецептов
+MAX_ROWS = 20                  # ингредиентов в одной версии
 LOGIN_RE = re.compile(r"^[A-Za-z0-9_.\-]{3,32}$")
 ITEM_RE = re.compile(r"^[a-z0-9_\-]{1,64}$")
 LOG_ID_RE = re.compile(r"^d_[a-z0-9]{4,16}$")
+RECIPE_ID_RE = re.compile(r"^r_[a-z0-9]{4,16}$")
+STRENGTHS = ("безалкогольный", "лёгкий", "средний", "крепкий")
 LIST_ID_RE = re.compile(r"^(fav|want|tried|[lc]_[a-z0-9]{4,16})$")
 BUILTIN = ("fav", "want", "tried")
 
@@ -288,10 +292,11 @@ def clean_state(data) -> dict:
                     o["notes"] = True
             out[kind].append(o)
     out.update(clean_diary(data, bad))
+    out["recipes"] = clean_recipes(data.get("recipes", []), bad)
     return out
 
 
-DIARY = ("log", "rates", "notes")
+LATER = ("log", "rates", "notes", "recipes")     # поля, о которых старые версии сайта не знают
 
 
 def is_day(v) -> bool:
@@ -323,6 +328,39 @@ def clean_diary(data: dict, bad) -> dict:
         "rates": {c: v for c, v in rates.items() if ITEM_RE.match(c) and type(v) is int and 1 <= v <= 5},
         "notes": {c: v[:NOTE_LEN] for c, v in notes.items() if ITEM_RE.match(c) and isinstance(v, str) and v.strip()},
     }
+
+
+def clean_recipes(arr, bad) -> list:
+    """Свои версии рецептов: состав построчно, приготовление и комментарий. Битое отбрасываем."""
+    if not isinstance(arr, list):
+        bad()
+    if len(arr) > MAX_RECIPES:
+        bad("too_many_recipes")
+
+    def text(o, k, n):
+        v = o.get(k)
+        return v[:n].strip() if isinstance(v, str) else ""
+
+    out = {}
+    for r in arr:
+        if not isinstance(r, dict):
+            bad()
+        rid, c, rows = r.get("id"), r.get("c"), r.get("ing")
+        if not (isinstance(rid, str) and RECIPE_ID_RE.match(rid) and rid not in out
+                and isinstance(c, str) and ITEM_RE.match(c) and isinstance(rows, list)):
+            continue
+        ing = []
+        for x in rows[:MAX_ROWS]:
+            if isinstance(x, dict) and text(x, "n", 60):
+                ing.append({"n": text(x, "n", 60), "a": text(x, "a", 12), "u": text(x, "u", 20),
+                            **({"o": True} if x.get("o") is True else {})})
+        if not ing:
+            continue
+        ts = r.get("created", 0)
+        out[rid] = {"id": rid, "c": c, "name": text(r, "name", 60) or "…", "s": r["s"] if r.get("s") in STRENGTHS else "",
+                    "ing": ing, "how": text(r, "how", 1000), "note": text(r, "note", 500),
+                    "created": ts if type(ts) is int and 0 <= ts < 10 ** 13 else 0}
+    return list(out.values())
 
 
 # ---------------------------------------------------------------- приложение
@@ -522,9 +560,9 @@ def put_state(body: StateIn, req: Request):
         ver = st["version"] if st else 0
         if body.base != ver:                                # кто-то успел раньше — отдаём свежую версию
             return None, ver, json.loads(st["data"]) if st else {"lists": [], "colls": []}
-        if st:                                              # вкладка со старым кодом о дневнике не знает, поэтому не стираем его
+        if st:                                              # вкладка со старым кодом о новых полях не знает, поэтому не стираем их
             old = json.loads(st["data"])
-            data.update({k: old[k] for k in DIARY if k not in body.data and k in old})
+            data.update({k: old[k] for k in LATER if k not in body.data and k in old})
         raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         if len(raw.encode()) > MAX_STATE_BYTES:
             raise HTTPException(413, "too_large")
@@ -572,17 +610,18 @@ def get_share(slug: str, resp: Response):
     row = q("""SELECT s.coll_id, u.login, st.data, st.updated FROM shares s
                JOIN users u ON u.id = s.user_id LEFT JOIN state st ON st.user_id = s.user_id
                WHERE s.slug=?""", (slug,), one=True)
-    coll, notes = None, {}
+    coll, notes, recipes = None, {}, []
     if row and row["data"]:
         data = json.loads(row["data"])
-        notes = data.get("notes", {})
+        notes, recipes = data.get("notes", {}), data.get("recipes", [])
         coll = next((c for c in data["colls"] if c["id"] == row["coll_id"]), None)
     if not coll:
         raise HTTPException(404, "not_found")
     resp.headers["Cache-Control"] = "public, max-age=30"   # повторные открытия — из кэша
     # журнал и оценки не отдаём никогда, заметки отдаём с разрешения автора и только к коктейлям подборки
     shown = {c: notes[c] for c in coll["items"] if c in notes} if coll.get("notes") else {}
-    return {"title": coll["title"], "desc": coll["desc"], "items": coll["items"], "notes": shown,
+    recipes = [r for r in recipes if r["id"] in coll["items"]]     # версии рецептов автор кладёт в подборку сам, но только их и отдаём
+    return {"title": coll["title"], "desc": coll["desc"], "items": coll["items"], "notes": shown, "recipes": recipes,
             "author": row["login"], "updated": row["updated"]}
 
 

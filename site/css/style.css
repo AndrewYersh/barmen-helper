@@ -1265,3 +1265,50 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .app-toast { bottom: calc(74px + env(safe-area-inset-bottom)); width: calc(100vw - 28px); }
 }
 @media (prefers-reduced-motion: reduce) { .more-sheet.open { animation: none; } }
+
+/* ================= напитки в дневнике и свои версии рецептов ================= */
+.di-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.di-kinds .tag { font-size: 13.5px; padding: 5px 12px; }
+.sug.drink { border-color: color-mix(in srgb, var(--g-base) 40%, var(--line)) !important; }
+.sug.drink:hover { border-color: var(--g-base) !important; }
+.app-toast:empty { display: none; }
+.di-kind { display: block; color: var(--muted); font-size: 13px; }
+.modal-row.drink { grid-template-columns: 240px 1fr; }
+.modal-row.drink .thumb { min-height: 240px; }
+
+.mark { color: var(--g-extra); font-size: 12.5px; }
+p.mark { margin: 8px 0 0; font-size: 13.5px; }
+.card-desc.diff { color: var(--g-extra); }
+.variation.own { display: block; width: 100%; text-align: left; color: var(--text); font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.variation.own:hover { border-color: var(--amber); }
+.variation.own .v-recipe { display: block; margin-top: 0; }
+.acc-btn.danger:hover { border-color: var(--st-strong); color: var(--st-strong); }
+
+.rc-form { display: grid; gap: 18px; margin-top: 20px; }
+.rc-form label { display: grid; gap: 5px; }
+.rc-form label > span, .rc-form legend { color: var(--muted); font-size: 13px; }
+.rc-form legend { padding: 0; margin-bottom: 8px; }
+.rc-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.rc-form small { color: var(--muted); font-size: 12.5px; }
+.rc-form input, .rc-form select, .rc-form textarea {
+  width: 100%; min-width: 0; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--bg-2); color: var(--text); font: inherit; font-size: 14px; color-scheme: dark;
+}
+.rc-form textarea { resize: vertical; }
+.rc-form input:focus, .rc-form select:focus, .rc-form textarea:focus { outline: none; border-color: var(--amber); }
+.rc-form .acc-buttons { margin-top: 0; }
+.rc-top { display: grid; grid-template-columns: 1fr 220px; gap: 12px; }
+.rc-rows { list-style: none; display: grid; gap: 8px; margin: 0 0 12px; padding: 0; }
+.rc-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 132px 36px; gap: 8px; align-items: center; }
+.rc-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.rc-x:hover { background: var(--surface-2); color: var(--st-strong); }
+.rc-draft { margin: 8px 0 0; color: var(--g-occasion); font-size: 14px; }
+@media (max-width: 760px), (max-height: 500px) {
+  .modal-row.drink { grid-template-columns: 1fr; }
+  .modal-row.drink .thumb { min-height: 0; }
+  .rc-top { grid-template-columns: minmax(0, 1fr); }
+  .rc-row { grid-template-columns: minmax(0, 1fr) 56px 84px 34px; gap: 6px; }
+  .rc-row input, .rc-row select { padding: 9px 8px; }
+  .rc-x { width: 34px; height: 40px; }
+  .di-kinds .tag, .di-add .sug { padding: 8px 13px; }
+}

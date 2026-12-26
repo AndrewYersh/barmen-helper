@@ -2,7 +2,7 @@
    VERSION и FILES пишет src/build_app.py, руками их не правим. Новая версия скачивается в фоне,
    а включается по кнопке «Обновить» (см. app.js), т.е старые и новые файлы не смешиваются. */
 /* build:start */
-const VERSION = "32472ab1ec";
+const VERSION = "c578d0e694";
 const FILES = [
   "builder.html",
   "cabinet.html",
@@ -22,8 +22,10 @@ const FILES = [
   "js/collfile.js",
   "js/common.js",
   "js/diary.js",
+  "js/drinks.js",
   "js/i18n.js",
   "js/mybar.js",
+  "js/recipes.js",
   "js/search.js",
   "js/settings.js",
   "js/share.js",

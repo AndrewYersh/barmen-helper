@@ -1,12 +1,13 @@
-/* Отметки, подборки, дневник (выпитое, оценки, заметки), недавние и аккаунт.
+/* Отметки, подборки, дневник (выпитое, оценки, заметки), свои версии рецептов, недавние и аккаунт.
    Всё хранится в браузере (localStorage) и работает без входа. После входа изменения
    копятся в очереди операций и уходят на сервер одной пачкой через пару секунд:
    сервер хранит один JSON-документ с номером версии; при конфликте клиент берёт свежую
    версию и заново применяет к ней свои операции. «Недавние» на сервер не уходят.
-   Подключается после common.js и до скрипта страницы. */
+   Подключается после common.js, drinks.js, recipes.js и до скрипта страницы. */
 (function () {
   const I = window.I18N;
   const B = window.BAR;
+  const R = window.RECIPES, DR = window.DRINKS;
   const NET = window.APP;                // режим связи: в офлайн-режиме на сервер ничего не отправляем
   const { DATA, byId, esc, title, subtitle, term, field, thumbHTML } = B;
 
@@ -23,11 +24,14 @@
       "acc.limit.lists": "не больше 27 своих категорий", "acc.limit.colls": "не больше 50 подборок",
       "acc.limit.items": "не больше 500 коктейлей в одном списке",
       "acc.limit.log": "не больше 2000 записей в дневнике", "acc.limit.notes": "не больше 300 заметок",
+      "acc.limit.recipes": "не больше 100 своих версий рецептов",
       "my.title": "Мои записи", "my.drink": "Выпил(а)", "my.drink.tip": "Записать в дневник с сегодняшней датой",
-      "my.none": "Этого коктейля в дневнике пока нет.", "my.times": "Выпито {n} {word}, последний раз {d}",
+      "my.none": "В дневнике пока нет.", "my.times": "Выпито {n} {word}, последний раз {d}",
       "my.today": "сегодня", "my.yesterday": "вчера", "my.date": "Дата", "my.rm": "удалить", "my.rm.aria": "Удалить запись: {d}",
       "my.rate": "Моя оценка", "my.rate.n": "Оценка {n} из 5", "my.rate.clear": "Убрать оценку",
       "my.note": "Моя заметка", "my.note.ph": "Например: меньше сиропа, подавать очень холодным",
+      "my.note.ph.drink": "Например: марка, где пробовали, стоит ли брать ещё",
+      "my.note.hint.drink": "Сохраняется автоматически. Видна только вам.",
       "my.note.hint": "Сохраняется автоматически. Видна только вам, пока вы не откроете заметки в подборке.",
       "acc.untitled": "Без названия",
     },
@@ -43,11 +47,14 @@
       "acc.limit.lists": "at most 27 custom categories", "acc.limit.colls": "at most 50 collections",
       "acc.limit.items": "at most 500 cocktails per list",
       "acc.limit.log": "at most 2000 diary entries", "acc.limit.notes": "at most 300 notes",
+      "acc.limit.recipes": "at most 100 recipe versions of your own",
       "my.title": "My notes", "my.drink": "Had it", "my.drink.tip": "Add to the diary with today's date",
-      "my.none": "This cocktail is not in your diary yet.", "my.times": "Had it {n} {word}, last time {d}",
+      "my.none": "Not in your diary yet.", "my.times": "Had it {n} {word}, last time {d}",
       "my.today": "today", "my.yesterday": "yesterday", "my.date": "Date", "my.rm": "delete", "my.rm.aria": "Delete entry: {d}",
       "my.rate": "My rating", "my.rate.n": "Rate {n} out of 5", "my.rate.clear": "Clear rating",
       "my.note": "My note", "my.note.ph": "E.g. less syrup, serve very cold",
+      "my.note.ph.drink": "E.g. the brand, where you had it, whether to get it again",
+      "my.note.hint.drink": "Saved automatically. Only you can see it.",
       "my.note.hint": "Saved automatically. Only you can see it until you show notes in a collection.",
       "acc.untitled": "Untitled",
     },
@@ -63,11 +70,11 @@
   const K = { state: "bar.state", pending: "bar.pending", ver: "bar.ver", auth: "bar.auth", pw: "bar.pw",
               recent: "bar.recent", pulled: "bar.pulled", shares: "bar.shares" };
   const BUILTIN = ["fav", "want", "tried"];
-  const LIMITS = { lists: 27, colls: 50, items: 500, log: 2000, notes: 300 };
+  const LIMITS = { lists: 27, colls: 50, items: 500, log: 2000, notes: 300, recipes: 100 };
   const NOTE_LEN = 500;
   const RECENT_MAX = 30;
 
-  const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [], log: [], rates: {}, notes: {} });
+  const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [], log: [], rates: {}, notes: {}, recipes: [] });
   function normalize(s) {
     s = s && typeof s === "object" ? s : {};
     const lists = Array.isArray(s.lists) ? s.lists : [];
@@ -80,6 +87,7 @@
       colls: colls.filter(Boolean).map(fix),
       log: (Array.isArray(s.log) ? s.log : []).filter(e => e && e.id && e.c && e.d).map(e => ({ ...e })),   // {id, c: коктейль, d: "2026-12-22"}
       rates: dict(s.rates), notes: dict(s.notes),                                    // по id коктейля
+      recipes: (Array.isArray(s.recipes) ? s.recipes : []).filter(r => r && r.id && r.c && Array.isArray(r.ing)),       // см. recipes.js
     };
   }
   const newId = p => p + "_" + (Math.random().toString(36).slice(2) + "00000000").slice(0, 8);
@@ -116,11 +124,26 @@
         s.lists = s.lists.filter(x => x.id !== op.id);
         s.colls = s.colls.filter(x => x.id !== op.id);
         break;
-      case "drink": {                                  // выпитое само попадает в «Пробовал(а)»
+      case "drink": {                                  // выпитый коктейль сам попадает в «Пробовал(а)», а пиво и вино нет
         if (s.log.some(e => e.id === op.id) || s.log.length >= LIMITS.log) break;
         s.log.unshift({ id: op.id, c: op.c, d: op.d });
-        const T = find(s, "tried");
-        if (!T.items.includes(op.c) && T.items.length < LIMITS.items) T.items.unshift(op.c);
+        if (DR.is(op.c)) break;
+        const T = find(s, "tried"), own = s.recipes.find(r => r.id === op.c), c = own ? own.c : op.c;   // у версии отмечаем исходный коктейль
+        if (!T.items.includes(c) && T.items.length < LIMITS.items) T.items.unshift(c);
+        break;
+      }
+      case "recipe": {
+        const k = s.recipes.findIndex(r => r.id === op.r.id);
+        if (k >= 0) s.recipes[k] = op.r; else if (s.recipes.length < LIMITS.recipes) s.recipes.unshift(op.r);
+        break;
+      }
+      case "unrecipe": {                               // записи дневника не теряем, они переходят к исходному коктейлю
+        const r = s.recipes.find(x => x.id === op.id);
+        if (!r) break;
+        s.recipes = s.recipes.filter(x => x !== r);
+        [...s.lists, ...s.colls].forEach(l => { l.items = l.items.filter(x => x !== op.id); });
+        s.log.forEach(e => { if (e.c === op.id) e.c = r.c; });
+        delete s.rates[op.id]; delete s.notes[op.id];
         break;
       }
       case "undrink": s.log = s.log.filter(e => e.id !== op.id); break;
@@ -130,8 +153,20 @@
     }
   }
 
+  /** Держим в byId объекты своих версий, чтобы остальной код открывал их как коктейли. */
+  let shown = [];
+  function syncRecipes() {
+    shown.forEach(id => { delete byId[id]; });
+    shown = [];
+    for (const r of state.recipes) {
+      const c = R.build(r);
+      if (c) { byId[r.id] = c; shown.push(r.id); }
+    }
+  }
+  syncRecipes();
+
   const listeners = new Set();
-  const emit = () => listeners.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+  const emit = () => { syncRecipes(); listeners.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
 
   function mutate(op) {
     apply(state, op);
@@ -288,6 +323,7 @@
   /* ---------- вход, регистрация, выход ---------- */
   function guestOps(g, s) {
     const ops = [];
+    for (const r of [...g.recipes].reverse()) if (!s.recipes.some(x => x.id === r.id)) ops.push({ t: "recipe", r });
     for (const l of g.lists) {
       let id = l.id;
       if (!BUILTIN.includes(id)) {
@@ -340,6 +376,7 @@
   /* ---------- недавние ---------- */
   const recent = () => LS.get(K.recent, []).filter(id => byId[id]);
   function pushRecent(id) {
+    if (byId[id].drink || byId[id].foreign) return;
     const r = [id, ...LS.get(K.recent, []).filter(x => x !== id)].slice(0, RECENT_MAX);
     LS.set(K.recent, r);
   }
@@ -349,14 +386,16 @@
   function restore(raw, recentIds) {
     const g = normalize(raw);
     const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
-    const ids = L => [...new Set(L.items.filter(c => byId[c]))].slice(0, LIMITS.items);
+    g.recipes = g.recipes.map(R.clean).filter(r => r && R.build(r));
+    const own = new Set(g.recipes.map(r => r.id)), known = c => byId[c] || own.has(c);
+    const ids = L => [...new Set(L.items.filter(known))].slice(0, LIMITS.items);
     const okId = x => typeof x === "string" && /^[\w-]{1,40}$/.test(x);
     g.lists = g.lists.filter(l => okId(l.id)).map(l => ({ id: l.id, name: str(l.name, 40), items: ids(l) }));
     g.colls = g.colls.filter(c => okId(c.id)).map(c => ({ id: c.id, title: str(c.title, 80) || t("acc.untitled"), desc: str(c.desc, 500),
       items: ids(c), created: Number(c.created) || 0, notes: c.notes === true }));
-    g.log = g.log.filter(e => okId(e.id) && byId[e.c] && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(e.d));
-    g.rates = Object.fromEntries(Object.entries(g.rates).filter(([c, v]) => byId[c] && [1, 2, 3, 4, 5].includes(v)));
-    g.notes = Object.fromEntries(Object.entries(g.notes).filter(([c, v]) => byId[c] && str(v, 1)));
+    g.log = g.log.filter(e => okId(e.id) && known(e.c) && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(e.d));
+    g.rates = Object.fromEntries(Object.entries(g.rates).filter(([c, v]) => known(c) && [1, 2, 3, 4, 5].includes(v)));
+    g.notes = Object.fromEntries(Object.entries(g.notes).filter(([c, v]) => known(c) && str(v, 1)));
     let lists = state.lists.length - BUILTIN.length, colls = state.colls.length;
     for (const op of guestOps(g, state)) {
       if (op.t === "newList" && !find(state, op.id) && ++lists > LIMITS.lists) continue;
@@ -413,7 +452,26 @@
   const note = cid => state.notes[cid] || "";
   function drink(cid, d = today()) {
     if (state.log.length >= LIMITS.log) return limitAlert("log");
-    mutate({ t: "drink", id: newId("d"), c: cid, d });
+    const id = newId("d");
+    mutate({ t: "drink", id, c: cid, d });
+    return id;
+  }
+
+  /* ---------- свои версии рецептов ---------- */
+  /** Сохранить версию (новую без id). Возвращает её id или null, если достигнут предел. */
+  function saveRecipe(r) {
+    const isNew = !state.recipes.some(x => x.id === r.id);
+    if (isNew && state.recipes.length >= LIMITS.recipes) return limitAlert("recipes"), null;
+    const doc = R.clean({ ...r, id: isNew ? newId("r") : r.id });
+    if (!doc) return null;
+    mutate({ t: "recipe", r: doc });
+    return doc.id;
+  }
+  /** Взять себе версию из чужой подборки. Если такая уже есть, второй раз не заводим. */
+  function copyRecipe(r) {
+    const body = x => JSON.stringify([x.c, x.name, x.s, x.ing, x.how, x.note]);
+    const same = state.recipes.find(x => body(x) === body(r));
+    return same ? same.id : saveRecipe({ ...r, id: null, created: Date.now() });
   }
   function setNote(cid, text) {
     const v = String(text).trim().slice(0, NOTE_LEN);
@@ -466,6 +524,7 @@
 
   /* блок «Мои записи» в окне коктейля */
   function mineHTML(id) {
+    const kind = byId[id].drink ? ".drink" : "";
     return `<section class="mine" data-mine>
       <h3>${esc(t("my.title"))}</h3>
       <div class="mine-grid">
@@ -475,8 +534,8 @@
           <div class="mine-rate"><span>${esc(t("my.rate"))}</span>${starsHTML(id)}</div>
         </div>
         <label class="mine-note"><span>${esc(t("my.note"))}</span>
-          <textarea maxlength="${NOTE_LEN}" rows="4" placeholder="${esc(t("my.note.ph"))}">${esc(note(id))}</textarea>
-          <small>${esc(t("my.note.hint"))}</small></label>
+          <textarea maxlength="${NOTE_LEN}" rows="4" placeholder="${esc(t("my.note.ph" + kind))}">${esc(note(id))}</textarea>
+          <small>${esc(t("my.note.hint" + kind))}</small></label>
       </div>
     </section>`;
   }
@@ -546,14 +605,16 @@
   /** Карточка коктейля — как в поиске, с сердечком. extra — HTML внизу карточки. */
   function cardHTML(c, extra = "") {
     const short = (field(c, "description") || field(c, "instructions") || "").split(/(?<=[.!?])\s/)[0];
-    const flavors = c.flavor.slice(0, 3).map(f => `<span class="tag sm static g-flavor">${esc(term(f))}</span>`).join("");
-    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(", ");
+    const chip = (cls, text) => `<span class="tag sm static ${cls}">${esc(text)}</span>`;
+    const flavors = c.drink ? chip("g-base", c.kind) : c.version ? chip("g-extra", c.tag)
+      : c.flavor.slice(0, 3).map(f => chip("g-flavor", term(f))).join("");
+    const sub = c.version ? c.version.name : [subtitle(c), c.drink ? c.abv : term(c.base_spirit)].filter(Boolean).join(", ");
     return `<button class="card" data-id="${esc(c.id)}">
       ${thumbHTML(c, { badge: true, fav: true })}
       <div class="card-body">
-        <h3 class="card-title">${esc(title(c))}</h3>
+        <h3 class="card-title">${esc(c.version ? c.baseTitle : title(c))}</h3>
         <div class="card-sub">${esc(sub)}</div>
-        <p class="card-desc">${esc(short)}</p>
+        <p class="card-desc${c.version ? " diff" : ""}">${esc(c.version ? c.diff : short)}</p>
         <div class="card-tags">${flavors}</div>
         ${extra}
       </div>
@@ -563,15 +624,17 @@
   /* ---------- кнопки в окне коктейля ---------- */
   let openId = null;
   function actionsHTML(id) {
+    const c = byId[id];
+    if (c.foreign) return `<div class="acc-actions">${R.buttonsHTML(c)}</div>`;      // версия из чужой подборки: сначала её нужно сохранить
     return `<div class="acc-actions">
-      <button type="button" class="acc-btn fav-big" data-fav="${esc(id)}">${HEART}<span class="fav-txt"></span></button>
+      ${c.drink ? "" : `<button type="button" class="acc-btn fav-big" data-fav="${esc(id)}">${HEART}<span class="fav-txt"></span></button>`}
       <button type="button" class="acc-btn" data-drink title="${esc(t("my.drink.tip"))}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5h15L12 13.5zM12 13.5V20M8 20h8"/></svg>${esc(t("my.drink"))}<b class="drink-n" hidden></b></button>
-      <div class="acc-menu-wrap">
+      ${c.drink ? "" : `<div class="acc-menu-wrap">
         <button type="button" class="acc-btn" data-acc-menu aria-haspopup="true" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${esc(t("acc.tolist"))}</button>
         <div class="acc-menu" hidden></div>
-      </div>
+      </div>${R.buttonsHTML(c)}`}
     </div>`;
   }
   function menuHTML(id) {
@@ -600,11 +663,13 @@
     if (!head) return;
     head.insertAdjacentHTML("beforeend", actionsHTML(id));
     refreshHearts();
+    if (byId[id].foreign) return;
     head.querySelector("[data-drink]").addEventListener("click", () => drink(id));
-    modal.querySelector(".modal-row").insertAdjacentHTML("afterend", mineHTML(id));
+    (modal.querySelector("[data-versions]") || modal.querySelector(".modal-row")).insertAdjacentHTML("afterend", mineHTML(id));
     bindMine(modal.querySelector("[data-mine]"), id);
     refreshMine();
     const wrap = head.querySelector(".acc-menu-wrap");
+    if (!wrap) return;                                 // напиток в списки не кладём
     const btn = wrap.querySelector("[data-acc-menu]"), menu = wrap.querySelector(".acc-menu");
     const show = on => {
       menu.hidden = !on; btn.setAttribute("aria-expanded", on);
@@ -663,7 +728,7 @@
     get state() { return state; }, get auth() { return auth; }, get shares() { return shares; },
     get pending() { return pending.length; },
     BUILTIN, LIMITS, has, toggle, mutate, createList, createColl, listName, recent, find: id => find(state, id),
-    drinks, drink, rate, note, starsHTML, starsText, noteHTML, refreshStars, timesWord, today, isoDay, parseDay, dayName,
+    saveRecipe, copyRecipe, drinks, drink, rate, note, starsHTML, starsText, noteHTML, refreshStars, timesWord, today, isoDay, parseDay, dayName,
     clearRecent: () => { LS.set(K.recent, []); emit(); },
     password: () => LS.get(K.pw, null),
     /** Сменить пароль; сервер завершает остальные сессии и возвращает свежий /api/me. */

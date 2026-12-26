@@ -145,10 +145,60 @@ def test_share_notes_only_when_allowed(client):
     client.put("/api/state", json={"base": 1, "data": data}, headers=H)
     pub = other.get(f"/api/share/{slug}").json()
     assert pub["notes"] == {"mojito": "больше мяты"}                    # заметка вне подборки не утекает
-    assert set(pub) == {"title", "desc", "items", "notes", "author", "updated"}
+    assert set(pub) == {"title", "desc", "items", "notes", "recipes", "author", "updated"}
     coll["notes"] = False
     client.put("/api/state", json={"base": 2, "data": data}, headers=H)
     assert other.get(f"/api/share/{slug}").json()["notes"] == {}
+
+
+def recipe(rid="r_aaaa", **kw):
+    return {"id": rid, "c": "negroni", "name": "С мескалем", "s": "крепкий", "ing": [{"n": "Мескаль", "a": "30", "u": "мл"}],
+            "how": "", "note": "дымный", "created": 5, **kw}
+
+
+def test_drinks_in_diary(client):
+    reg(client)
+    beer = "drink-beer-light"
+    data = {"lists": [], "colls": [], "log": [{"id": "d_aaaa", "c": beer, "d": "2026-12-20"}],
+            "rates": {beer: 4}, "notes": {beer: "холодное"}}
+    assert client.put("/api/state", json={"base": 0, "data": data}, headers=H).status_code == 200
+    got = client.get("/api/state").json()["data"]
+    assert (got["log"], got["rates"], got["notes"]) == (data["log"], data["rates"], data["notes"])
+
+
+def test_recipes_cleaning_and_limits(client):
+    reg(client)
+    rows = [{"n": "ж" * 80, "a": 30, "u": "мл", "x": 1}, {"n": " "}, "мусор", {"n": "Соль", "a": "1", "u": "щепотка", "o": True}]
+    data = {"lists": [], "colls": [], "recipes": [
+        recipe(), recipe(), recipe("bad"), recipe("r_bbbb", c="BAD ID"), recipe("r_cccc", ing=[]),
+        recipe("r_dddd", ing=rows, s=["крепкий"], how="я" * 2000, name="", created=True, extra="x")]}
+    assert client.put("/api/state", json={"base": 0, "data": data}, headers=H).status_code == 200
+    got = client.get("/api/state").json()["data"]["recipes"]
+    assert [r["id"] for r in got] == ["r_aaaa", "r_dddd"] and got[0] == recipe()
+    assert got[1] == {"id": "r_dddd", "c": "negroni", "name": "…", "s": "", "how": "я" * 1000, "note": "дымный", "created": 0,
+                      "ing": [{"n": "ж" * 60, "a": "", "u": "мл"}, {"n": "Соль", "a": "1", "u": "щепотка", "o": True}]}
+    data["recipes"] = [recipe(f"r_{i:05d}") for i in range(101)]
+    r = client.put("/api/state", json={"base": 1, "data": data}, headers=H)
+    assert r.status_code == 400 and r.json()["error"] == "too_many_recipes"
+
+
+def test_old_client_keeps_recipes(client):
+    reg(client)
+    client.put("/api/state", json={"base": 0, "data": {"lists": [], "colls": [], "recipes": [recipe()]}}, headers=H)
+    client.put("/api/state", json={"base": 1, "data": {"lists": [], "colls": []}}, headers=H)
+    assert client.get("/api/state").json()["data"]["recipes"] == [recipe()]
+    client.put("/api/state", json={"base": 2, "data": {"lists": [], "colls": [], "recipes": []}}, headers=H)
+    assert client.get("/api/state").json()["data"]["recipes"] == []
+
+
+def test_share_only_recipes_from_collection(client):
+    reg(client)
+    data = {"lists": [], "colls": [{"id": "c_abcd", "title": "Летние", "desc": "", "items": ["mojito", "r_aaaa"]}],
+            "recipes": [recipe(), recipe("r_bbbb", name="Личная")]}
+    client.put("/api/state", json={"base": 0, "data": data}, headers=H)
+    slug = client.post("/api/share", json={"coll": "c_abcd"}, headers=H).json()["slug"]
+    pub = TestClient(client.app).get(f"/api/share/{slug}").json()
+    assert pub["items"] == ["mojito", "r_aaaa"] and pub["recipes"] == [recipe()]
 
 
 def test_sessions(client):
