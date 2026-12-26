@@ -7,6 +7,8 @@
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Frame-Options "DENY"
+		# остальные запреты CSP лежат в <meta> самих страниц, а этот там не действует
+		Content-Security-Policy "frame-ancestors 'none'"
 		-Server
 	}
 

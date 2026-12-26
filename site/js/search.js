@@ -59,8 +59,17 @@
   }
   function results() {
     const ws = words();
-    const list = items.filter(it => matches(it, selected, ws));
-    const score = it => ws.length && ws.every(w => it.name.includes(w)) ? 0 : 1;
+    return found(items.filter(it => matches(it, selected, ws)), ws);
+  }
+  /** Порядок выдачи. */
+  function found(list, ws) {
+    // сначала точное название, затем начинающиеся с запроса, затем остальные совпадения в названии
+    const q = ws.join(" ");
+    const score = it => {
+      if (!ws.length || !ws.every(w => it.name.includes(w))) return 3;
+      const names = [norm(it.c.name_ru), norm(it.c.name_en)];
+      return names.includes(q) ? 0 : names.some(n => n.startsWith(q)) ? 1 : 2;
+    };
     return list.sort((a, b) => score(a) - score(b) || cmp(title(a.c), title(b.c)));
   }
 
@@ -133,7 +142,7 @@
     const box = $("suggest");
     if (!ws.length) { box.classList.remove("open"); return; }
     const tagHits = suggestTags.filter(t => ws.every(w => t.n.includes(w))).slice(0, 8);
-    const ckHits = items.filter(it => ws.every(w => it.name.includes(w))).slice(0, 6);
+    const ckHits = found(items.filter(it => ws.every(w => it.name.includes(w))), ws).slice(0, 6);
     if (!tagHits.length && !ckHits.length) { box.classList.remove("open"); return; }
     let html = "";
     if (tagHits.length) html += `<h6>${t("suggest.tags")}</h6>` + tagHits.map(x =>
@@ -219,7 +228,7 @@
 
   /* ---------- старт ---------- */
   const h = readHash();
-  if (h.tags) h.tags.split(",").filter(k => /^\w+:/.test(k) && GROUPS[k.split(":")[0]]).forEach(k => selected.add(k));
+  if (h.tags) h.tags.split(",").filter(k => /^\w+:/.test(k) && Object.hasOwn(GROUPS, k.split(":")[0])).forEach(k => selected.add(k));
   if (h.q) { query = h.q; $("q").value = h.q; }
   render();
   if (h.c) openCocktail(h.c);

@@ -2,42 +2,50 @@
 (function () {
   const I = window.I18N;
   const { DATA, byId, esc, norm, title, openCocktail, readHash, writeHash, plural, L } = window.BAR;
-  const A = window.ACC;
+  const A = window.ACC, P = window.APP, F = window.COLLFILE, R = window.RECIPES;
   const $ = id => document.getElementById(id);
 
   I.add({
     ru: {
-      "cab.sub.guest": "Вы не вошли — отметки и подборки хранятся только в этом браузере.",
+      "cab.sub.guest": "Вы не вошли — отметки и подборки хранятся только на этом устройстве.",
       "cab.sub.in": "Вы вошли как {login}. Всё сохраняется в аккаунте и доступно на других устройствах.",
       "cab.tab.marks": "Отметки", "cab.tab.colls": "Подборки", "cab.tab.recent": "Недавние", "cab.tab.account": "Аккаунт",
       "cab.empty.list": "Здесь пока пусто",
       "cab.empty.list.text": "Нажмите сердечко на карточке коктейля или «В список…» в его окне.",
+      "cab.recipes": "Мои версии", "cab.recipes.empty": "Своих версий пока нет",
+      "cab.recipes.text": "Откройте коктейль и нажмите «Своя версия», чтобы сохранить рецепт со своими пропорциями и заменами.",
       "cab.rm": "убрать", "cab.rename": "Переименовать", "cab.delete": "Удалить",
       "cab.del.list": "Удалить категорию «{name}»? Коктейли из неё не пропадут из других списков.",
       "cab.del.coll": "Удалить подборку «{name}»? Ссылка на неё перестанет работать.",
       "cab.newlist": "Новая категория", "cab.newcoll": "Новая подборка",
       "cab.newcoll.ph": "Например: «На летнюю вечеринку»", "cab.create": "Создать",
-      "cab.colls.empty": "Подборок пока нет", "cab.colls.empty.text": "Соберите коктейли к поводу и поделитесь ссылкой с друзьями.",
+      "cab.colls.empty": "Подборок пока нет", "cab.colls.empty.text": "Соберите коктейли к поводу и поделитесь с друзьями или откройте файл подборки, который прислали вам.",
       "cab.back": "← Все подборки", "cab.coll.title": "Название", "cab.coll.desc": "Описание",
-      "cab.coll.desc.ph": "Пара слов о подборке — её увидят по ссылке",
+      "cab.coll.desc.ph": "Пара слов о подборке — их увидит получатель",
       "cab.coll.q": "Поиск в подборке и добавление коктейлей", "cab.coll.q.ph": "Найти в подборке или добавить…",
       "cab.coll.add": "Добавить в подборку", "cab.coll.found": "найдено {n} из {all}",
       "cab.coll.nohit": "В подборке такого коктейля нет.", "cab.coll.nohit.add": "В подборке такого коктейля нет, но его можно добавить.",
       "cab.coll.empty": "В подборке пока нет коктейлей — найдите их поиском выше или через «В список…» в окне коктейля.",
       "cab.share": "Поделиться ссылкой", "cab.share.off": "Закрыть ссылку", "cab.copy": "Копировать", "cab.copied": "Скопировано",
       "cab.share.on": "Подборка открыта по ссылке. Кто её получит, увидит коктейли и сможет сохранить копию себе.",
-      "cab.share.guest": "Чтобы поделиться подборкой, войдите в аккаунт.", "cab.share.login": "Войти",
+      "cab.share.guest": "Чтобы делиться ссылками, войдите в аккаунт.", "cab.share.login": "Войти",
+      "cab.file": "Отправить файлом", "cab.file.get": "Скачать файл", "cab.share.send": "Отправить ссылку",
+      "cab.file.text": "В файле все рецепты подборки. Он откроется в любом браузере, а в приложении его можно сохранить себе.",
+      "cab.gate.off": "Включён офлайн-режим, всё хранится на этом устройстве. Чтобы войти в аккаунт, включите в настройках онлайн-режим.",
+      "cab.gate.set": "Открыть настройки",
+      "cab.out.lost": "Есть изменения, которых ещё нет на сервере. Если выйти сейчас, они пропадут. Выйти?",
       "cab.shared": "по ссылке",
       "cab.notes": "Показывать мои заметки", "cab.notes.n": "заметок в подборке: {n}",
-      "cab.notes.on": "По ссылке видны ваши заметки к коктейлям этой подборки. Дневник и оценки видите только вы.",
-      "cab.notes.off": "Ваши заметки по ссылке не видны.",
+      "cab.notes.on": "Получатель увидит ваши заметки к коктейлям этой подборки. Дневник и оценки видите только вы.",
+      "cab.notes.off": "Ваши заметки получатель не увидит.",
       "cab.recent.text": "Последние {n} открытых коктейлей. История хранится только в этом браузере.",
       "cab.recent.clear": "Очистить историю", "cab.recent.empty": "Вы ещё не открывали коктейли",
       "cab.recent.empty.text": "Откройте любой рецепт в поиске — он появится здесь.",
-      "cab.acc.login": "Логин", "cab.acc.password": "Пароль", "cab.acc.created": "Аккаунт создан",
-      "cab.acc.show": "показать", "cab.acc.hide": "скрыть",
-      "cab.acc.pw.none": "не сохранён в этом браузере",
-      "cab.acc.sync": "Синхронизация", "cab.acc.sync.ok": "всё сохранено", "cab.acc.sync.wait": "сохраняем…",
+      "cab.acc.login": "Логин", "cab.acc.created": "Аккаунт создан",
+      "cab.acc.sync": "Синхронизация", "cab.acc.sync.ok": "всё сохранено", "cab.acc.sync.wait": "сохраняем…", "cab.acc.sync.bad": "не сохранено",
+      "cab.held.rm": "Удалить с этого устройства", "cab.held.ask": "Удалить с этого устройства все данные аккаунта {login}? Изменения, которых нет на сервере, пропадут.",
+      "err.too_large": "Данных в аккаунте больше 512 КБ, поэтому последние изменения сохранены только на этом устройстве. Сократите длинные заметки или удалите лишние версии рецептов.",
+      "err.rejected": "Сервер не принял последние изменения. Они сохранены только на этом устройстве.",
       "cab.acc.sessions": "Активные сессии", "cab.acc.this": "это устройство", "cab.acc.end": "завершить",
       "cab.acc.seen": "активность {d}", "cab.acc.endothers": "Выйти на других устройствах", "cab.acc.logout": "Выйти",
       "cab.acc.offline": "Сервер сейчас недоступен — показываем данные из браузера.",
@@ -66,9 +74,11 @@
       "err.generic": "Что-то пошло не так. Попробуйте ещё раз.",
     },
     en: {
-      "cab.sub.guest": "You are not signed in — marks and collections are stored in this browser only.",
+      "cab.sub.guest": "You are not signed in — marks and collections are stored on this device only.",
       "cab.sub.in": "Signed in as {login}. Everything is saved to your account and available on other devices.",
       "cab.tab.marks": "Marks", "cab.tab.colls": "Collections", "cab.tab.recent": "Recent", "cab.tab.account": "Account",
+      "cab.recipes": "My versions", "cab.recipes.empty": "No versions of your own yet",
+      "cab.recipes.text": "Open a cocktail and press “My version” to save the recipe with your own amounts and swaps.",
       "cab.empty.list": "Nothing here yet",
       "cab.empty.list.text": "Tap the heart on a cocktail card or “Add to list…” in its window.",
       "cab.rm": "remove", "cab.rename": "Rename", "cab.delete": "Delete",
@@ -76,27 +86,33 @@
       "cab.del.coll": "Delete the “{name}” collection? Its link will stop working.",
       "cab.newlist": "New category", "cab.newcoll": "New collection",
       "cab.newcoll.ph": "E.g. “Summer party”", "cab.create": "Create",
-      "cab.colls.empty": "No collections yet", "cab.colls.empty.text": "Gather cocktails for an occasion and share a link with friends.",
+      "cab.colls.empty": "No collections yet", "cab.colls.empty.text": "Gather cocktails for an occasion and share them with friends, or open a collection file someone sent you.",
       "cab.back": "← All collections", "cab.coll.title": "Title", "cab.coll.desc": "Description",
-      "cab.coll.desc.ph": "A few words about the collection — shown on the shared page",
+      "cab.coll.desc.ph": "A few words about the collection — the recipient will see them",
       "cab.coll.q": "Search the collection and add cocktails", "cab.coll.q.ph": "Find in the collection or add…",
       "cab.coll.add": "Add to the collection", "cab.coll.found": "{n} of {all} found",
       "cab.coll.nohit": "This cocktail is not in the collection.", "cab.coll.nohit.add": "This cocktail is not in the collection, but you can add it.",
       "cab.coll.empty": "No cocktails yet — find them with the search above or via “Add to list…” in a cocktail window.",
       "cab.share": "Share a link", "cab.share.off": "Close the link", "cab.copy": "Copy", "cab.copied": "Copied",
       "cab.share.on": "The collection is open via link. Anyone with it can see the cocktails and save a copy.",
-      "cab.share.guest": "Sign in to share a collection.", "cab.share.login": "Sign in",
+      "cab.share.guest": "Sign in to share links.", "cab.share.login": "Sign in",
+      "cab.file": "Send as a file", "cab.file.get": "Download the file", "cab.share.send": "Send the link",
+      "cab.file.text": "The file contains every recipe in the collection. It opens in any browser and can be saved in the app.",
+      "cab.gate.off": "Offline mode is on and everything stays on this device. To sign in, switch to online mode in settings.",
+      "cab.gate.set": "Open settings",
+      "cab.out.lost": "Some changes are not on the server yet. If you sign out now, they will be lost. Sign out?",
       "cab.shared": "shared",
       "cab.notes": "Show my notes", "cab.notes.n": "notes in this collection: {n}",
-      "cab.notes.on": "Anyone with the link can see your notes on the cocktails in this collection. Only you can see your diary and ratings.",
-      "cab.notes.off": "This link does not show your notes.",
+      "cab.notes.on": "The recipient will see your notes on the cocktails in this collection. Only you can see your diary and ratings.",
+      "cab.notes.off": "The recipient will not see your notes.",
       "cab.recent.text": "The last {n} cocktails you opened. History is stored in this browser only.",
       "cab.recent.clear": "Clear history", "cab.recent.empty": "You haven't opened any cocktails yet",
       "cab.recent.empty.text": "Open any recipe in search — it will show up here.",
-      "cab.acc.login": "Login", "cab.acc.password": "Password", "cab.acc.created": "Account created",
-      "cab.acc.show": "show", "cab.acc.hide": "hide",
-      "cab.acc.pw.none": "not saved in this browser",
-      "cab.acc.sync": "Sync", "cab.acc.sync.ok": "all saved", "cab.acc.sync.wait": "saving…",
+      "cab.acc.login": "Login", "cab.acc.created": "Account created",
+      "cab.acc.sync": "Sync", "cab.acc.sync.ok": "all saved", "cab.acc.sync.wait": "saving…", "cab.acc.sync.bad": "not saved",
+      "cab.held.rm": "Delete from this device", "cab.held.ask": "Delete all data of the {login} account from this device? Changes that are not on the server will be lost.",
+      "err.too_large": "Your account data is over 512 KB, so the latest changes are saved on this device only. Shorten long notes or delete recipe versions you do not need.",
+      "err.rejected": "The server did not accept the latest changes. They are saved on this device only.",
       "cab.acc.sessions": "Active sessions", "cab.acc.this": "this device", "cab.acc.end": "end",
       "cab.acc.seen": "active {d}", "cab.acc.endothers": "Sign out other devices", "cab.acc.logout": "Sign out",
       "cab.acc.offline": "The server is unavailable — showing data from this browser.",
@@ -139,16 +155,19 @@
   let listId = h.list || "fav";
   let collId = h.coll || "";
   let mode = "in";                // вход / регистрация
-  let me = null, meErr = false, pwShown = false, pwForm = false, pwDone = false;
+  let me = null, meErr = false, pwForm = false, pwDone = false;
   let query = "";
 
   /* ---------- шапка и вкладки ---------- */
   function head() {
-    $("cabSub").textContent = A.auth ? t("cab.sub.in", { login: A.auth.login }) : t("cab.sub.guest");
+    const bad = A.auth && A.syncError;
+    $("cabSub").classList.toggle("form-err", !!(bad || A.held));
+    $("cabSub").textContent = bad ? t("err." + bad) : A.auth ? t("cab.sub.in", { login: A.auth.login })
+      : A.held ? t("acc.held", { login: A.held }) : t("cab.sub.guest");
     const marks = A.state.lists.reduce((s, l) => s + known(l.items).length, 0);
     const counts = { marks, colls: A.state.colls.length, recent: A.recent().length, account: "" };
-    $("cabTabs").innerHTML = TABS.map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}"
-      class="${k === tab ? "on" : ""}">${esc(t("cab.tab." + k))}${counts[k] !== "" ? n(counts[k]) : ""}</button>`).join("");
+    put($("cabTabs"), TABS.map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}"
+      class="${k === tab ? "on" : ""}">${esc(t("cab.tab." + k))}${counts[k] !== "" ? n(counts[k]) : ""}</button>`).join(""));
   }
 
   const grid = (ids, rm) => `<div class="grid">${ids.map(id => A.cardHTML(byId[id],
@@ -156,23 +175,26 @@
   const empty = (b, text) => `<div class="empty"><b>${esc(b)}</b>${esc(text)}</div>`;
 
   /* ---------- отметки ---------- */
+  const MINE = "recipes";           // свои версии рецептов показываем рядом с отметками, хотя списком они не хранятся
   function marks() {
-    if (!A.find(listId) || A.find(listId).title != null) listId = "fav";
-    const L = A.find(listId);
-    const custom = !A.BUILTIN.includes(L.id);
+    const own = R.mine(), all = listId === MINE;
+    if (!all && (!A.find(listId) || A.find(listId).title != null)) listId = "fav";
+    const L = all ? { items: own.map(c => c.id) } : A.find(listId);
+    const custom = !all && !A.BUILTIN.includes(L.id), name = all ? t("cab.recipes") : A.listName(L);
     const chips = A.state.lists.map(l => `<button class="tag g-occasion ${l.id === listId ? "on" : ""}" data-list="${esc(l.id)}">
-      ${esc(A.listName(l))}<span class="n">${known(l.items).length}</span></button>`).join("");
+      ${esc(A.listName(l))}<span class="n">${known(l.items).length}</span></button>`).join("")
+      + `<button class="tag g-extra ${all ? "on" : ""}" data-list="${MINE}">${esc(t("cab.recipes"))}<span class="n">${own.length}</span></button>`;
     const ids = known(L.items);
     return `
       <div class="cab-chips">${chips}
         <form class="acc-new inline" data-new="list"><input maxlength="40" placeholder="${esc(t("cab.newlist"))}" aria-label="${esc(t("cab.newlist"))}"><button>+</button></form>
       </div>
       <div class="cab-list-head">
-        <h2>${esc(A.listName(L))}</h2><span class="count">${ids.length} ${word(ids.length)}</span>
+        <h2>${esc(name)}</h2><span class="count">${ids.length} ${word(ids.length)}</span>
         ${custom ? `<button class="clear-btn" data-rename="${esc(L.id)}">${esc(t("cab.rename"))}</button>
                     <button class="clear-btn danger" data-del="${esc(L.id)}">${esc(t("cab.delete"))}</button>` : ""}
       </div>
-      ${ids.length ? grid(ids, true) : empty(t("cab.empty.list"), t("cab.empty.list.text"))}`;
+      ${ids.length ? grid(ids, !all) : all ? empty(t("cab.recipes.empty"), t("cab.recipes.text")) : empty(t("cab.empty.list"), t("cab.empty.list.text"))}`;
   }
 
   /* ---------- подборки ---------- */
@@ -194,31 +216,38 @@
       <form class="coll-new" data-new="coll">
         <input maxlength="80" placeholder="${esc(t("cab.newcoll.ph"))}" aria-label="${esc(t("cab.newcoll"))}">
         <button class="btn">${esc(t("cab.newcoll"))}</button>
+        <button type="button" class="btn ghost" data-openfile>${esc(t("cf.open"))}</button>
       </form>
       ${A.state.colls.length ? `<div class="coll-grid">${A.state.colls.map(collTile).join("")}</div>`
         : empty(t("cab.colls.empty"), t("cab.colls.empty.text"))}`;
   }
   function shareBlock(c) {
-    if (!A.auth) return `<div class="share-box"><span>${esc(t("cab.share.guest"))}</span>
-      <button class="btn ghost" data-goto="account">${esc(t("cab.share.login"))}</button></div>`;
     const slug = A.shares[c.id];
     const cnt = known(c.items).filter(id => A.note(id)).length;
     const notes = `<label class="share-notes"><input type="checkbox" id="collNotes" ${c.notes ? "checked" : ""}>
         <span>${esc(t("cab.notes"))} <i>(${esc(t("cab.notes.n", { n: cnt }))})</i>
         <small>${esc(t(c.notes ? "cab.notes.on" : "cab.notes.off"))}</small></span></label>`;
-    if (!slug) return `<div class="share-box">${notes}<button class="btn" data-share="${esc(c.id)}">${esc(t("cab.share"))}</button></div>`;
+    const file = `<div class="share-file"><button class="btn" data-sendfile ${known(c.items).length ? "" : "disabled"}>${esc(t(P.touch ? "cab.file" : "cab.file.get"))}</button>
+      <small>${esc(t("cab.file.text"))}</small></div>`;
+    if (!P.online) return `<div class="share-box">${file}${notes}</div>`;
+    if (!A.auth) return `<div class="share-box">${file}${notes}
+      <div class="share-link"><span>${esc(t("cab.share.guest"))}</span>
+      <button class="btn ghost" data-goto="account">${esc(t("cab.share.login"))}</button></div></div>`;
+    if (!slug) return `<div class="share-box">${file}${notes}
+      <div class="share-link"><button class="btn ghost" data-share="${esc(c.id)}">${esc(t("cab.share"))}</button></div></div>`;
     const url = new URL("share.html?s=" + encodeURIComponent(slug), location.href).href;
     return `<div class="share-box on">
       <p>${esc(t("cab.share.on"))}</p>
       <div class="share-row"><input readonly value="${esc(url)}" aria-label="URL" id="shareUrl">
-        <button class="btn" data-copy>${esc(t("cab.copy"))}</button>
+        ${P.touch && navigator.share ? `<button class="btn" data-sendlink>${esc(t("cab.share.send"))}</button>` : ""}
+        <button class="btn ghost" data-copy>${esc(t("cab.copy"))}</button>
         <button class="clear-btn danger" data-unshare="${esc(c.id)}">${esc(t("cab.share.off"))}</button></div>
-      ${notes}
+      ${file}${notes}
     </div>`;
   }
   /* одно поле и ищет внутри подборки, и предлагает добавить то, чего в ней нет */
   const hits = x => { const n = norm(x.name_ru + " " + x.name_en); return norm(query).split(/\s+/).every(w => n.includes(w)); };
-  const candidates = c => query.trim() ? DATA.cocktails.filter(x => !c.items.includes(x.id) && hits(x)).slice(0, 8) : [];
+  const candidates = c => query.trim() ? [...R.mine(), ...DATA.cocktails].filter(x => !c.items.includes(x.id) && hits(x)).slice(0, 8) : [];
   const collCount = (n, all) => query.trim() ? t("cab.coll.found", { n, all }) : `${all} ${word(all)}`;
   function collList(c) {
     const ids = known(c.items), found = ids.filter(id => hits(byId[id])), add = candidates(c);
@@ -227,12 +256,37 @@
     const none = !ids.length ? "cab.coll.empty" : add.length ? "cab.coll.nohit.add" : "cab.coll.nohit";
     return sug + (found.length ? grid(found, true) : `<div class="empty">${esc(t(none))}</div>`);
   }
-  // при наборе меняем только список и счётчик, чтобы не трогать само поле
+  // открытую подборку обновляем по частям: поля, в которых печатают, и кнопки, на которые нажимают, остаются на месте
   function refreshColl() {
     const c = A.find(collId), ids = known(c.items);
-    $("collList").innerHTML = collList(c);
+    put($("collShare"), shareBlock(c));
+    put($("collList"), collList(c));
+    $("collName").textContent = A.listName(c);
     $("collCount").textContent = collCount(ids.filter(id => hits(byId[id])).length, ids.length);
+    if ($("collQ").value !== query) $("collQ").value = query;
+    for (const [id, v] of [["collTitle", c.title], ["collDesc", c.desc]]) {
+      const el = $(id);
+      if (document.activeElement !== el && !typed) el.value = v;
+    }
   }
+  /* название и описание сохраняем после паузы в наборе, а при уходе с поля или со страницы сразу */
+  let typed = null, typedTimer = null;
+  function flushTyped() {
+    clearTimeout(typedTimer);
+    const d = typed;
+    typed = null;
+    if (!d) return;
+    const c = A.find(d.id), old = c && c[d.k];
+    if (c && d.v !== old) A.mutate({ t: "edit", id: d.id, [d.k]: d.v });
+  }
+  function typeIn(el) {
+    const k = el.id === "collTitle" ? "title" : "desc";
+    if (typed && typed.k !== k) flushTyped();
+    typed = { id: collId, k, v: k === "title" ? el.value.trim().slice(0, 80) || t("acc.untitled") : el.value.slice(0, 500) };
+    clearTimeout(typedTimer);
+    typedTimer = setTimeout(flushTyped, 800);
+  }
+  window.addEventListener("pagehide", flushTyped);
   function coll(c) {
     const ids = known(c.items);
     return `
@@ -243,15 +297,15 @@
         <label><span>${esc(t("cab.coll.desc"))}</span>
           <textarea id="collDesc" maxlength="500" rows="2" placeholder="${esc(t("cab.coll.desc.ph"))}">${esc(c.desc)}</textarea></label>
       </div>
-      ${shareBlock(c)}
+      <div id="collShare"></div>
       <div class="cab-list-head">
-        <h2>${esc(A.listName(c))}</h2><span class="count" id="collCount" aria-live="polite">${esc(collCount(ids.filter(id => hits(byId[id])).length, ids.length))}</span>
+        <h2 id="collName">${esc(A.listName(c))}</h2><span class="count" id="collCount" aria-live="polite">${esc(collCount(ids.filter(id => hits(byId[id])).length, ids.length))}</span>
         <button class="clear-btn danger" data-del="${esc(c.id)}">${esc(t("cab.delete"))}</button>
       </div>
       <div class="coll-add">
         <input id="collQ" type="search" autocomplete="off" placeholder="${esc(t("cab.coll.q.ph"))}" aria-label="${esc(t("cab.coll.q"))}" value="${esc(query)}">
       </div>
-      <div id="collList">${collList(c)}</div>`;
+      <div id="collList"></div>`;
   }
 
   /* ---------- недавние ---------- */
@@ -271,8 +325,7 @@
     return [b, os].filter(Boolean).join(", ") || "—";
   }
   function account() {
-    if (!A.auth) return authForm();
-    const pw = A.password();
+    if (!A.auth) return (gate() || authForm()) + (A.held ? `<p><button class="clear-btn danger" data-forget>${esc(t("cab.held.rm"))}</button></p>` : "");
     const sessions = me ? me.sessions.map(s => `<li>
         <div><b>${esc(device(s.ua))}</b><span class="muted">${esc(t("cab.acc.seen", { d: fmtDate(s.last_seen, true) }))}</span></div>
         ${s.current ? `<span class="this">${esc(t("cab.acc.this"))}</span>`
@@ -281,12 +334,8 @@
       ${meErr ? `<p class="form-err">${esc(t("cab.acc.offline"))}</p>` : ""}
       <dl class="acc-info">
         <div><dt>${esc(t("cab.acc.login"))}</dt><dd><b>${esc(A.auth.login)}</b></dd></div>
-        <div><dt>${esc(t("cab.acc.password"))}</dt><dd>${pw
-          ? `<code>${pwShown ? esc(pw) : "•".repeat(Math.min(pw.length, 16))}</code>
-             <button class="clear-btn" data-pw>${esc(t(pwShown ? "cab.acc.hide" : "cab.acc.show"))}</button>`
-          : `<span class="muted">${esc(t("cab.acc.pw.none"))}</span>`}</dd></div>
         <div><dt>${esc(t("cab.acc.created"))}</dt><dd>${esc(fmtDate(A.auth.created))}</dd></div>
-        <div><dt>${esc(t("cab.acc.sync"))}</dt><dd>${esc(t(A.pending ? "cab.acc.sync.wait" : "cab.acc.sync.ok"))}</dd></div>
+        <div><dt>${esc(t("cab.acc.sync"))}</dt><dd>${esc(t(A.syncError ? "cab.acc.sync.bad" : A.pending ? "cab.acc.sync.wait" : "cab.acc.sync.ok"))}</dd></div>
       </dl>
       ${pwDone ? `<p class="form-ok">${esc(t("cab.pw.done"))}</p>` : ""}
       ${pwForm ? `<h3>${esc(t("cab.pw.title"))}</h3>
@@ -313,6 +362,12 @@
       </div>
     </div>`;
   }
+  /** Вместо формы входа, пока войти нельзя. */
+  function gate() {
+    if (!P.online) return `<div class="acc-panel"><p class="muted">${esc(t("cab.gate.off"))}</p>
+      <a class="btn" href="settings.html">${esc(t("cab.gate.set"))}</a></div>`;
+    return P.state === "up" && P.here ? "" : `<div class="acc-panel">${P.statusHTML()}</div>`;
+  }
   function authForm() {
     const reg = mode === "reg";
     return `<div class="acc-panel narrow">
@@ -322,7 +377,7 @@
       </div>
       <form id="authForm" class="auth-form" novalidate>
         <label><span>${esc(t("cab.in.login"))}</span>
-          <input name="login" autocomplete="username" maxlength="32" required autocapitalize="none" spellcheck="false"></label>
+          <input name="login" value="${reg ? "" : esc(A.held || "")}" autocomplete="username" maxlength="32" required autocapitalize="none" spellcheck="false"></label>
         ${reg ? `<small>${esc(t("cab.in.hint"))}</small>` : ""}
         <label><span>${esc(t("cab.in.password"))}</span>
           <input name="password" type="password" autocomplete="${reg ? "new-password" : "current-password"}" maxlength="128" required></label>
@@ -337,24 +392,38 @@
   }
 
   /* ---------- отрисовка ---------- */
-  function render() {
-    // сохраняем фокус и курсор поля, в котором печатают
-    const a = document.activeElement, fid = a && a.id && $("cabBody").contains(a) ? a.id : null;
+  /** Меняет содержимое блока, только если оно стало другим. Начатый текст, фокус и курсор остаются. */
+  function put(box, html) {
+    const plain = html.replace(/\bgl\d+/g, "gl");       // номера рисунков бокалов каждый раз новые
+    if (box.plain === plain) return;
+    const a = document.activeElement, fid = a && a.id && box.contains(a) ? a.id : null;
     const sel = fid && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
+    const back = A.keepDrafts(box);
+    box.innerHTML = html;
+    box.plain = plain;
+    back();
+    if (fid && $(fid)) { $(fid).focus({ preventScroll: true }); if (sel) $(fid).setSelectionRange(...sel); }
+  }
+  let shown = "";
+  function render() {
+    const c = tab === "colls" && collId ? A.find(collId) : null, view = c && c.title != null ? "coll:" + collId : tab;
     head();
-    $("cabBody").innerHTML = { marks, colls, recent, account }[tab]();
+    if (view !== shown) { flushTyped(); $("cabBody").plain = null; }
+    if (view !== shown || view === tab) put($("cabBody"), { marks, colls, recent, account }[tab]());
+    shown = view;
+    if (view !== tab) refreshColl();
     writeHash({ tab: tab === "marks" ? "" : tab, list: tab === "marks" && listId !== "fav" ? listId : "",
                 coll: tab === "colls" ? collId : "" });
-    if (fid && $(fid)) { $(fid).focus(); if (sel) $(fid).setSelectionRange(...sel); }
   }
   // пока человек вводит логин и пароль, фоновые события не перерисовывают форму
+  P.on(() => { if (tab === "account" ? !$("authForm") && !$("pwForm") : tab === "colls") render(); });
   A.on(() => {
     const typing = tab === "account" && (!A.auth && $("authForm") || A.auth && $("pwForm"));
     if (typing) head(); else render();
   });
 
   async function loadMe() {
-    if (!A.auth) return;
+    if (!A.auth) { if (P.online && P.state !== "check" && !(P.state === "up" && P.here)) P.ping(); return; }
     try { me = await A.api("me"); meErr = false; } catch (e) { if (e.status !== 401) meErr = true; }
     if (tab === "account") render();
   }
@@ -388,7 +457,10 @@
     if ((el = g("[data-list]"))) { listId = el.dataset.list; return render(); }
     if ((el = g("[data-open]"))) { collId = el.dataset.open; query = ""; render(); return scrollTo(0, 0); }
     if (g("[data-back]")) { collId = ""; return render(); }
-    if ((el = g("[data-goto]"))) { tab = el.dataset.goto; return render(); }
+    if ((el = g("[data-goto]"))) { tab = el.dataset.goto; loadMe(); return render(); }
+    if (g("[data-openfile]")) return F.pick();
+    if (g("[data-sendfile]")) return F.send(A.find(collId));
+    if (g("[data-sendlink]")) return navigator.share({ title: A.listName(A.find(collId)), url: $("shareUrl").value }).catch(() => {});
     if ((el = g("[data-rename]"))) {
       const L = A.find(el.dataset.rename);
       const name = prompt(t("cab.rename"), L.name);
@@ -407,7 +479,7 @@
     if ((el = g("[data-add]"))) { A.toggle(collId, el.dataset.add, true); return; }
     if ((el = g("[data-share]"))) {
       el.disabled = true;
-      try { await A.share(el.dataset.share); } catch (_) { alert(t("err.offline")); el.disabled = false; }
+      try { await A.share(el.dataset.share); } catch (e) { alert(t("err." + (A.syncError || (e.status === 429 ? "too_many_requests" : "offline")))); el.disabled = false; }
       return;
     }
     if ((el = g("[data-unshare]"))) { try { await A.unshare(el.dataset.unshare); } catch (_) { alert(t("err.offline")); } return; }
@@ -419,8 +491,8 @@
       return;
     }
     if (g("[data-clear-recent]")) return A.clearRecent();
+    if (g("[data-forget]")) { if (confirm(t("cab.held.ask", { login: A.held }))) A.forget(); return render(); }
     if ((el = g("[data-mode]"))) { mode = el.dataset.mode; return render(); }
-    if (g("[data-pw]")) { pwShown = !pwShown; return render(); }
     if ((el = g("[data-pwform]"))) {
       pwForm = el.dataset.pwform === "1"; pwDone = false;
       render();
@@ -435,7 +507,11 @@
       try { me = await A.api("sessions/end-others", { method: "POST" }); } catch (_) { /* ignore */ }
       return render();
     }
-    if (g("[data-logout]")) { me = null; pwShown = false; await A.logout(); tab = "account"; mode = "in"; return render(); }
+    if (g("[data-logout]")) {
+      await A.sync().catch(() => {});
+      if (A.pending && !confirm(t("cab.out.lost"))) return;
+      me = null; await A.logout(); tab = "account"; mode = "in"; loadMe(); return render();
+    }
   });
   body.addEventListener("keydown", e => {
     const el = (e.key === "Enter" || e.key === " ") && e.target.closest("[data-rm]");
@@ -443,18 +519,22 @@
   }, true);
   body.addEventListener("input", e => {
     if (e.target.id === "collQ") { query = e.target.value; refreshColl(); }
+    if (e.target.id === "collTitle" || e.target.id === "collDesc") typeIn(e.target);
   });
   body.addEventListener("change", e => {
-    if (e.target.id === "collTitle") A.mutate({ t: "edit", id: collId, title: e.target.value.trim().slice(0, 80) || t("acc.untitled") });
+    if (e.target.id === "collTitle" || e.target.id === "collDesc") {
+      flushTyped();
+      setTimeout(() => { if (shown === "coll:" + collId) refreshColl(); }, 0);      // пустое название заменится на «Без названия»
+    }
     if (e.target.id === "collNotes") { A.mutate({ t: "edit", id: collId, notes: e.target.checked }); A.sync(); }   // доступ меняем сразу
-    if (e.target.id === "collDesc") A.mutate({ t: "edit", id: collId, desc: e.target.value.slice(0, 500) });
   });
   body.addEventListener("submit", async e => {
     e.preventDefault();
     const f = e.target;
     if (f.dataset.new) {
-      const name = f.querySelector("input").value.trim();
+      const inp = f.querySelector("input"), name = inp.value.trim();
       if (!name) return;
+      inp.value = "";
       if (f.dataset.new === "list") { const id = A.createList(name); if (id) { listId = id; render(); } }
       else { const id = A.createColl(name); if (id) { collId = id; render(); } }
       return;
@@ -468,7 +548,7 @@
       btn.disabled = true; showErr("");
       try {
         me = await A.changePassword(oldPw, newPw);
-        pwForm = false; pwDone = true; pwShown = false;
+        pwForm = false; pwDone = true;
         render();
       } catch (err) {
         btn.disabled = false;
@@ -486,12 +566,11 @@
     btn.disabled = true; btn.textContent = t("cab.in.working"); showErr("");
     try {
       await A.authenticate(reg ? "register" : "login", login, password);
-      pwShown = false;
       await loadMe();
       render();
     } catch (err) {
       btn.disabled = false; btn.textContent = label;
-      showErr(err.status === 0 ? "offline" : err.message);
+      showErr(err.message === "cancelled" ? "" : err.status === 0 ? "offline" : err.message);
     }
   });
 
