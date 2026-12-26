@@ -113,12 +113,12 @@
   const PEN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.2L16.6 4.2a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.2 19z"/></svg>`;
   const btn = (act, id, key, icon = "", cls = "") =>
     `<button type="button" class="acc-btn ${cls}" data-rc="${act}" data-id="${esc(id)}">${icon}${esc(t(key))}</button>`;
-  /** Кнопки для окна: у коктейля «Своя версия», у своей версии правка и удаление, у чужой сохранение. */
+  /** Кнопки для окна: у коктейля «Своя версия», у своей версии правка и удаление, у чужой сохранение.
+      Возврат к исходному рецепту стоит отдельно, над названием (common.js). */
   function buttonsHTML(c) {
     if (!c.version) return btn("new", c.id, "rc.new", PEN);
-    const back = btn("open", c.version.c, "rc.base");
-    return c.foreign ? btn("copy", c.id, "rc.save.copy") + back
-      : btn("edit", c.id, "rc.edit", PEN) + back + btn("del", c.id, "rc.del", "", "danger");
+    return c.foreign ? btn("copy", c.id, "rc.save.copy")
+      : btn("edit", c.id, "rc.edit", PEN) + btn("del", c.id, "rc.del", "", "danger");
   }
 
   /* ---------- карточки версий на месте картинки ----------

@@ -1304,6 +1304,7 @@ p.mark { margin: 8px 0 0; font-size: 13.5px; }
 .rc-add i { width: 52px; height: 52px; display: grid; place-items: center; border: 1px dashed var(--amber); border-radius: 50%; color: var(--amber); font-style: normal; font-size: 26px; line-height: 1; }
 .rc-add small { color: var(--muted); font-size: 13px; }
 .rc-add:hover i { background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.modal-head .rc-back { display: block; margin: 0 0 12px; padding: 4px 0; font-size: 14px; }
 .rc-arrow {
   position: absolute; top: calc(50% - 40px); width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
   background: rgba(18, 15, 13, .7); border: 1px solid var(--line); color: var(--text);

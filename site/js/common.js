@@ -455,6 +455,7 @@
     return `
       <button class="modal-close" aria-label="${t("modal.close")}">×</button>
       <div class="modal-head">
+        ${own ? `<button type="button" class="clear-btn rc-back" data-rc="open" data-id="${esc(own.c)}">← ${esc(t("rc.base"))}</button>` : ""}
         <h2>${esc(own ? c.baseTitle : title(c))}</h2>
         ${own ? `<div class="en">${esc(own.name)}</div>` : subtitle(c) ? `<div class="en">${esc(subtitle(c))}</div>` : ""}
         <div class="modal-tags">${tags}</div>
