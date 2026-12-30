@@ -35,8 +35,14 @@
   <main class="page cab">
     <div class="builder-head">
       <div>
-        <h1 data-i18n="nav.cabinet">Кабинет</h1>
-        <p id="cabSub"></p>
+        <div class="help-title">
+          <h1 data-i18n="nav.cabinet">Кабинет</h1>
+          <button type="button" class="help-btn" aria-expanded="false" aria-controls="pageHelp" data-i18n-aria="help.aria">?</button>
+          <div id="pageHelp" class="page-help" hidden>
+            <p id="cabSub"></p>
+          </div>
+        </div>
+        <p id="cabErr" class="form-err" role="status" hidden></p>
       </div>
       <a class="btn ghost" data-wide href="settings.html" data-i18n="nav.settings">Настройки</a>
     </div>

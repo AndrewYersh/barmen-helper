@@ -161,9 +161,12 @@
   /* ---------- шапка и вкладки ---------- */
   function head() {
     const bad = A.auth && A.syncError;
-    $("cabSub").classList.toggle("form-err", !!(bad || A.held));
-    $("cabSub").textContent = bad ? t("err." + bad) : A.auth ? t("cab.sub.in", { login: A.auth.login })
-      : A.held ? t("acc.held", { login: A.held }) : t("cab.sub.guest");
+    const err = bad ? t("err." + bad) : A.held ? t("acc.held", { login: A.held }) : "";
+    $("cabErr").textContent = err;               // ошибку показываем сразу, под «?» её не заметят
+    $("cabErr").hidden = !err;
+    $("cabSub").textContent = A.auth ? t("cab.sub.in", { login: A.auth.login }) : t("cab.sub.guest");
+    document.querySelector(".help-btn").hidden = !!err;
+    if (err) $("pageHelp").hidden = true;
     const marks = A.state.lists.reduce((s, l) => s + known(l.items).length, 0);
     const counts = { marks, colls: A.state.colls.length, recent: A.recent().length, account: "" };
     put($("cabTabs"), TABS.map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}"

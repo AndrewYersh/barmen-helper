@@ -212,8 +212,9 @@
     const back = focusKey(), all = A.drinks(), ids = view === "days" ? all.map(e => e.c) : touched(all);
     if (kind && !ids.some(id => kindOf(id) === kind)) kind = "";     // последнюю запись этого вида удалили
     const some = kind ? all.filter(e => kindOf(e.c) === kind) : all;
-    $("diGuest").hidden = !!A.auth;
-    $("diGuest").firstElementChild.textContent = A.held ? t("acc.held", { login: A.held }) : t("di.guest");
+    $("diGuest").hidden = !!(A.auth || A.held);
+    $("diHeld").hidden = !A.held;
+    $("diHeld").firstElementChild.textContent = A.held ? t("acc.held", { login: A.held }) : "";
     document.querySelectorAll("#diView [data-view]").forEach(b => {
       b.classList.toggle("on", b.dataset.view === view);
       b.setAttribute("aria-pressed", b.dataset.view === view);
