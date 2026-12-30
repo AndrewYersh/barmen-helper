@@ -1,6 +1,6 @@
 /* Замены: чем заменить основу или ликёр. */
 (function () {
-  const { DATA, esc, norm, catColor, ingCategory, glassSVG, openCocktail, closeModal, readHash, writeHash, sheet, infoBtn, abvClass,
+  const { DATA, esc, norm, catColor, ingCategory, glassSVG, openCocktail, closeModal, readHash, writeHash, sheet, infoBtn, inCocktails, abvClass, abvText, keepFocus, plural,
           t, term, ingName, field, title, cmp } = window.BAR;
   const $ = id => document.getElementById(id);
   const SUBS = DATA.substitutions || {};
@@ -18,7 +18,7 @@
   let filter = "";
 
   function renderList() {
-    const f = norm(filter);
+    const f = norm(filter).trim();
     const names = Object.keys(SUBS).filter(n => !f || norm(n + " " + ingName(n)).includes(f));
     const cats = [...DATA.categories, ""];
     let html = "";
@@ -28,17 +28,17 @@
       if (!inCat.length) continue;
       html += `<div class="cat-title"><span class="cat-dot" style="background:${catColor(cat)}"></span>${esc(cat ? term(cat) : t("subs.other"))}</div>`;
       html += inCat.map(n => `<button class="ing-item ${n === current ? "on" : ""}" data-ing="${esc(n)}">
-          <span>${esc(ingName(n))}</span><span class="n">${t("subs.count", { n: SUBS[n].length })}</span></button>`).join("");
+          <span>${esc(ingName(n))}</span><span class="n">${t("subs.count", { n: SUBS[n].length, word: plural(SUBS[n].length, ["замена", "замены", "замен"], ["sub", "subs"]) })}</span></button>`).join("");
     }
     $("subList").innerHTML = html || `<p style="color:var(--muted);padding:12px">${t("builder.nothing")}</p>`;
   }
 
-  // справка о выбранном ингредиенте: крепость · из чего · вкус
+  // справка о выбранном ингредиенте: крепость, из чего, вкус
   function infoLine(n) {
     const info = (DATA.ingredients[n] || {}).info;
     if (!info) return "";
     return `<dl class="ii-inline">
-      <span class="ii-abv ${abvClass(info.abv)}">${esc(info.abv)}</span>
+      <span class="ii-abv ${abvClass(info.abv)}">${esc(abvText(info.abv))}</span>
       <div><dt>${t("info.made")}</dt><dd>${esc(field(info, "made_from"))}</dd></div>
       <div><dt>${t("info.taste")}</dt><dd>${esc(field(info, "taste"))}</dd></div></dl>`;
   }
@@ -63,7 +63,7 @@
         const known = count(s.name);
         const hasOwn = SUBS[s.name] && s.name !== current;
         return `<div class="sub-card lv-${lv}">
-          <div class="nm">${esc(subName(s))}${DATA.ingredients[s.name] ? infoBtn(s.name) : ""}${known ? `<small>${t("subs.in", { n: known })}</small>` : ""}</div>
+          <div class="nm">${esc(subName(s))}${DATA.ingredients[s.name] ? infoBtn(s.name) : ""}${known ? `<small>${inCocktails(known)}</small>` : ""}</div>
           <p>${esc(field(s, "note"))}</p>
           ${hasOwn ? `<button class="go" data-ing="${esc(s.name)}">${t("subs.goto")}</button>` : ""}
         </div>`;
@@ -77,7 +77,7 @@
       <div class="sub-head">
         <h2>${esc(ingName(current))}</h2>
         <span class="meta"><span class="cat-dot" style="display:inline-block;background:${catColor(ingCategory(current))}"></span>
-          ${esc(term(ingCategory(current)))} · ${t("subs.in", { n: used.length })} ·
+          ${esc(term(ingCategory(current)))}, ${inCocktails(used.length)}.
           <a href="builder.html#ing=${encodeURIComponent(current)}">${t("subs.pairs")}</a></span>
       </div>
       ${infoLine(current)}
@@ -90,8 +90,10 @@
 
   const picker = sheet(document.querySelector(".ing-panel"), { title: t("subs.pick"), anchor: document.querySelector(".builder") });
   function render() {
+    const back = keepFocus($("subList"));
     renderList();
     renderDetail();
+    back();
     picker.setLabel(`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">${current ? esc(ingName(current)) : t("subs.pick")}</span><span class="chev">▾</span>`);
     writeHash({ ing: current });
   }

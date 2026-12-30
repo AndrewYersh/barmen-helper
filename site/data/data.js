@@ -47,6 +47,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Бурбон"
+     ],
+     "alt": [
+      "Ржаной виски"
      ]
     },
     {
@@ -90,7 +93,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Brandy or bourbon 45 ml; Sugar cube 1 pc; Angostura bitters 3 dash; Orange slice 1 pc; Cocktail cherry 1 pc; Lemon-lime soda or club soda 60 ml",
+       "ingredients": "Brandy or bourbon 45 ml; Sugar cube 1 pc; Angostura bitters 3 dashes; Orange slice 1 pc; Cocktail cherry 1 pc; Lemon-lime soda or club soda 60 ml",
        "difference": "Post-war American version: the orange and cherry are muddled with sugar and topped with lemon-lime soda or club soda. In Wisconsin it's traditionally made with brandy.",
        "garnish": "orange slice, cherry"
       }
@@ -98,7 +101,7 @@ window.BAR_DATA = {
      "id": "old_fashioned_muddled",
      "name_ru": "Олд Фэшн с фруктами (висконсинский)",
      "name_en": "Wisconsin / Muddled Old Fashioned",
-     "ingredients": "Бренди или бурбон 45 мл; Сахарный кубик 1 шт; Ангостура 3 дэш; Долька апельсина 1 шт; Коктейльная вишня 1 шт; Лимонад или содовая 60 мл",
+     "ingredients": "Бренди или бурбон 45 мл; Сахарный кубик 1 шт; Ангостура 3 дэша; Долька апельсина 1 шт; Коктейльная вишня 1 шт; Лимонад или содовая 60 мл",
      "method": "билд (мадл)",
      "glass": "олд фэшн",
      "garnish": "долька апельсина, вишня",
@@ -108,7 +111,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Aged rum 60 ml; Demerara syrup 7.5 ml; Angostura bitters 2 dash",
+       "ingredients": "Aged rum 60 ml; Demerara syrup 7.5 ml; Angostura bitters 2 dashes",
        "difference": "Whiskey is swapped for aged rum and sugar for demerara cane syrup: more caramel and tropical fruit.",
        "garnish": "orange peel"
       }
@@ -116,7 +119,7 @@ window.BAR_DATA = {
      "id": "rum_old_fashioned",
      "name_ru": "Ромовый Олд Фэшн",
      "name_en": "Rum Old Fashioned",
-     "ingredients": "Выдержанный ром 60 мл; Сироп демерара 7.5 мл; Ангостура 2 дэш",
+     "ingredients": "Выдержанный ром 60 мл; Сироп демерара 7,5 мл; Ангостура 2 дэша",
      "method": "стир",
      "glass": "олд фэшн",
      "garnish": "апельсиновая цедра",
@@ -245,7 +248,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Bourbon 50 ml; Sweet vermouth 20 ml; Angostura bitters 2 dash",
+       "ingredients": "Bourbon 50 ml; Sweet vermouth 20 ml; Angostura bitters 2 dashes",
        "difference": "The most common bar version: bourbon instead of rye gives a sweeter, softer, more vanilla-forward drink.",
        "garnish": "cocktail cherry"
       }
@@ -253,7 +256,7 @@ window.BAR_DATA = {
      "id": "bourbon_manhattan",
      "name_ru": "Манхэттен на бурбоне",
      "name_en": "Bourbon Manhattan",
-     "ingredients": "Бурбон 50 мл; Красный вермут 20 мл; Ангостура 2 дэш",
+     "ingredients": "Бурбон 50 мл; Красный вермут 20 мл; Ангостура 2 дэша",
      "method": "стир",
      "glass": "коктейльный (купе)",
      "garnish": "коктейльная вишня",
@@ -370,7 +373,7 @@ window.BAR_DATA = {
      "i18n": {
       "en": {
        "ingredients": "Vodka 60 ml; Dry vermouth 10 ml",
-       "difference": "Gin is replaced with vodka: cleaner and more neutral; this is the \"shaken, not stirred\" drink Bond orders in the films.",
+       "difference": "Gin is replaced with vodka: cleaner and more neutral; this is the “shaken, not stirred” drink Bond orders in the films.",
        "garnish": "lemon peel or olive"
       }
      },
@@ -413,7 +416,7 @@ window.BAR_DATA = {
      "id": "perfect_martini",
      "name_ru": "Перфект мартини",
      "name_en": "Perfect Martini",
-     "ingredients": "Джин (London Dry) 60 мл; Сухой вермут 7.5 мл; Красный вермут 7.5 мл",
+     "ingredients": "Джин (London Dry) 60 мл; Сухой вермут 7,5 мл; Красный вермут 7,5 мл",
      "method": "стир",
      "glass": "мартини",
      "garnish": "апельсиновая цедра",
@@ -462,7 +465,7 @@ window.BAR_DATA = {
    ],
    "origin": "Италия, Флоренция",
    "year": "1919",
-   "creator": "Граф Камилло Негрони (по легенде), бармен Форско Скарселли",
+   "creator": "Граф Камилло Негрони (по легенде), бармен Фоско Скарселли",
    "description": "По самой известной версии, около 1919 года во флорентийском кафе Casoni граф Камилло Негрони попросил сделать Американо крепче — и бармен заменил содовую на джин. Равные доли делают рецепт простым для запоминания и бесконечно вариативным: на основе Негрони возникли Бульвардье, Негрони Сбальято и десятки авторских твистов. Это эталонный итальянский аперитив — горький, сладкий и травяной одновременно; ежегодно в его честь проводится Negroni Week.",
    "image": null,
    "ingredients": [
@@ -551,7 +554,7 @@ window.BAR_DATA = {
      "id": "negroni_on_tap",
      "name_ru": "Негрони 2:1:1",
      "name_en": "Negroni (Bitter-forward 2:1:1)",
-     "ingredients": "Джин (London Dry) 45 мл; Кампари 22.5 мл; Красный вермут 22.5 мл",
+     "ingredients": "Джин (London Dry) 45 мл; Кампари 22,5 мл; Красный вермут 22,5 мл",
      "method": "стир",
      "glass": "олд фэшн",
      "garnish": "апельсиновая цедра",
@@ -580,7 +583,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Build in a rocks glass over ice and stir (or stir in a mixing glass and strain over fresh ice).",
-     "description": "The best-known story has it that around 1919, at Caffè Casoni in Florence, Count Camillo Negroni asked for a stronger Americano, and the bartender swapped the soda for gin. Equal parts make the recipe easy to remember and endlessly adaptable: the Negroni gave rise to the Boulevardier, the Negroni Sbagliato and dozens of modern twists. It is the benchmark Italian aperitivo, bitter, sweet and herbal all at once, and Negroni Week is held in its honour every year.",
+     "description": "The best-known story has it that around 1919, at Caffè Casoni in Florence, Count Camillo Negroni asked for a stronger Americano, and the bartender swapped the soda for gin. Equal parts make the recipe easy to remember and endlessly adaptable: the Negroni gave rise to the Boulevardier, the Negroni Sbagliato and dozens of modern twists. It is the benchmark Italian aperitivo, bitter, sweet and herbal all at once, and Negroni Week is held in its honor every year.",
      "garnish": "orange slice or orange peel",
      "origin": "Italy, Florence",
      "creator": "Count Camillo Negroni (according to legend), bartender Fosco Scarselli"
@@ -633,6 +636,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Бурбон"
+     ],
+     "alt": [
+      "Ржаной виски"
      ]
     },
     {
@@ -664,7 +670,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass or over fresh ice.",
-     "description": "The Boulevardier is the \"whiskey Negroni,\" though it appeared at almost the same time as the Negroni itself. The recipe was first printed in Harry MacElhone's \"Barflies and Cocktails\" (1927) and credited to Erskine Gwynne, an American writer who published The Boulevardier magazine in Paris. Whiskey makes the drink warmer and rounder than a Negroni, which is why it's often recommended as an autumn and winter aperitif. Many bartenders raise the proportion of whiskey so the Campari's bitterness doesn't dominate.",
+     "description": "The Boulevardier is the “whiskey Negroni,” though it appeared at almost the same time as the Negroni itself. The recipe was first printed in Harry MacElhone's “Barflies and Cocktails” (1927) and credited to Erskine Gwynne, an American writer who published The Boulevardier magazine in Paris. Whiskey makes the drink warmer and rounder than a Negroni, which is why it's often recommended as an autumn and winter aperitif. Many bartenders raise the proportion of whiskey so the Campari's bitterness doesn't dominate.",
      "garnish": "orange zest",
      "origin": "France, Paris",
      "creator": "Erskine Gwynne"
@@ -801,6 +807,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Ржаной виски"
+     ],
+     "alt": [
+      "Коньяк / бренди"
      ]
     },
     {
@@ -844,7 +853,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Cognac 60 ml; Absinthe (rinse) 5 ml; Sugar cube 1 pc; Peychaud's bitters 3 dash",
+       "ingredients": "Cognac 60 ml; Absinthe (rinse) 5 ml; Sugar cube 1 pc; Peychaud's bitters 3 dashes",
        "difference": "The historically original cognac version: softer, fruitier and less spicy than with rye. Often made 50/50 cognac and rye.",
        "garnish": "lemon peel"
       }
@@ -852,7 +861,7 @@ window.BAR_DATA = {
      "id": "sazerac_cognac",
      "name_ru": "Сазерак на коньяке (оригинальный)",
      "name_en": "Cognac Sazerac",
-     "ingredients": "Коньяк 60 мл; Абсент (ополаскивание) 5 мл; Сахарный кубик 1 шт; Пейшо биттер 3 дэш",
+     "ingredients": "Коньяк 60 мл; Абсент (ополаскивание) 5 мл; Сахарный кубик 1 шт; Пейшо биттер 3 дэша",
      "method": "стир",
      "glass": "олд фэшн",
      "garnish": "лимонная цедра",
@@ -1167,7 +1176,7 @@ window.BAR_DATA = {
      "id": "perfect_rob_roy",
      "name_ru": "Перфект Роб Рой",
      "name_en": "Perfect Rob Roy",
-     "ingredients": "Скотч (купажированный) 50 мл; Красный вермут 12.5 мл; Сухой вермут 12.5 мл; Ангостура 1 дэш",
+     "ingredients": "Скотч (купажированный) 50 мл; Красный вермут 12,5 мл; Сухой вермут 12,5 мл; Ангостура 1 дэш",
      "method": "стир",
      "glass": "коктейльный (купе)",
      "garnish": "лимонная цедра",
@@ -1356,7 +1365,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour into a glass with ice and stir.",
-     "description": "A cocktail named after Coppola's 1972 film The Godfather, although the pairing of whisky and amaretto was hardly \"invented\" by anyone. The almond-apricot sweetness of amaretto softens the Scotch, making this a very approachable digestif. It has relatives: the vodka-based Godmother and the Godchild, made with cream.",
+     "description": "A cocktail named after Coppola's 1972 film The Godfather, although the pairing of whisky and amaretto was hardly “invented” by anyone. The almond-apricot sweetness of amaretto softens the Scotch, making this a very approachable digestif. It has relatives: the vodka-based Godmother and the Godchild, made with cream.",
      "garnish": "—",
      "origin": "USA"
     }
@@ -1538,8 +1547,8 @@ window.BAR_DATA = {
      },
      "id": "whiskey_sour_no_egg",
      "name_ru": "Виски Сауэр без белка",
-     "name_en": "Whiskey Sour (без белка)",
-     "ingredients": "Бурбон 60 мл; Сок лимона 22.5 мл; Сахарный сироп 22.5 мл",
+     "name_en": "Whiskey Sour (no egg white)",
+     "ingredients": "Бурбон 60 мл; Сок лимона 22,5 мл; Сахарный сироп 22,5 мл",
      "method": "шейк",
      "glass": "олд фэшн",
      "garnish": "долька лимона, вишня",
@@ -1621,7 +1630,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Brandy 50 ml; Lemon juice 25 ml; Simple syrup 15 ml; Angostura bitters 2 dash",
+       "ingredients": "Brandy 50 ml; Lemon juice 25 ml; Simple syrup 15 ml; Angostura bitters 2 dashes",
        "difference": "A Cypriot national classic (often with brandy, lemon cordial and soda): fruitier and softer.",
        "garnish": "lemon"
       }
@@ -1629,7 +1638,7 @@ window.BAR_DATA = {
      "id": "brandy_sour",
      "name_ru": "Бренди сауэр",
      "name_en": "Brandy Sour",
-     "ingredients": "Бренди 50 мл; Сок лимона 25 мл; Сахарный сироп 15 мл; Ангостура 2 дэш",
+     "ingredients": "Бренди 50 мл; Сок лимона 25 мл; Сахарный сироп 15 мл; Ангостура 2 дэша",
      "method": "шейк",
      "glass": "олд фэшн",
      "garnish": "лимон",
@@ -1760,7 +1769,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "White rum 50 ml; Lime juice 20 ml; Simple syrup 15 ml; Strawberries 5 pc",
+       "ingredients": "White rum 50 ml; Lime juice 20 ml; Simple syrup 15 ml; Strawberries 5 pcs",
        "difference": "With strawberries (muddled or blended): a sweet, berry-forward and very popular resort version.",
        "garnish": "strawberry"
       }
@@ -1786,7 +1795,7 @@ window.BAR_DATA = {
      "id": "banana_daiquiri",
      "name_ru": "Банановый дайкири",
      "name_en": "Banana Daiquiri",
-     "ingredients": "Белый ром 50 мл; Банановый ликёр 15 мл; Банан 0.5 шт; Сок лайма 20 мл; Сахарный сироп 10 мл",
+     "ingredients": "Белый ром 50 мл; Банановый ликёр 15 мл; Банан 0,5 шт; Сок лайма 20 мл; Сахарный сироп 10 мл",
      "method": "бленд",
      "glass": "коктейльный (купе)",
      "garnish": "кружок банана",
@@ -1831,7 +1840,7 @@ window.BAR_DATA = {
    "glass": "маргарита или купе",
    "ice": "без льда / кубики",
    "garnish": "соляной ободок, долька лайма",
-   "instructions": "Сделать солевой ободок на половине бокала; встряхнуть ингредиенты со льдом и процедить.",
+   "instructions": "Сделать соляной ободок на половине бокала; встряхнуть ингредиенты со льдом и процедить.",
    "flavor": [
     "кислый",
     "цитрусовый",
@@ -1857,7 +1866,7 @@ window.BAR_DATA = {
    "origin": "Мексика / США",
    "year": "1940",
    "creator": "",
-   "description": "Самый известный коктейль на текиле. Историй происхождения не меньше десятка — от бара в Тихуане до вечеринки светской львицы Маргарет Сеймс в Акапулько, — но по сути Маргарита это мексиканская версия старинной «дейзи» (по-испански margarita — «маргаритка»). Соль на ободке подчёркивает цитрус и смягчает спирт. Её подают «на ледяной крошке» (frozen), со льдом или без, а также с фруктовыми вариациями.",
+   "description": "Самый известный коктейль на текиле. Историй происхождения не меньше десятка — от бара в Тихуане до вечеринки светской львицы Маргарет Сеймс в Акапулько, — но по сути Маргарита — это мексиканская версия старинной «дейзи» (по-испански margarita — «маргаритка»). Соль на ободке подчёркивает цитрус и смягчает спирт. Её подают «на ледяной крошке» (frozen), со льдом или без, а также с фруктовыми вариациями.",
    "image": null,
    "ingredients": [
     {
@@ -1931,7 +1940,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Blanco tequila (or jalapeño-infused) 50 ml; Triple sec or agave syrup 15 ml; Lime juice 25 ml; Jalapeño (slices) 2 pc",
+       "ingredients": "Blanco tequila (or jalapeño-infused) 50 ml; Triple sec or agave syrup 15 ml; Lime juice 25 ml; Jalapeño (slices) 2 pcs",
        "difference": "With jalapeño (muddled or infused) and chili salt. One of the most-ordered margaritas of the 2020s.",
        "garnish": "chili salt, jalapeño slice"
       }
@@ -1960,14 +1969,14 @@ window.BAR_DATA = {
      "ingredients": "Мескаль 50 мл; Трипл-сек 20 мл; Сок лайма 20 мл",
      "method": "шейк",
      "glass": "маргарита или купе",
-     "garnish": "соль с червячной солью (sal de gusano), лайм",
+     "garnish": "ободок с червячной солью (sal de gusano), лайм",
      "strength": "средний",
      "difference": "Мескаль вместо текилы — дымная маргарита; часто текилу и мескаль смешивают пополам."
     },
     {
      "i18n": {
       "en": {
-       "ingredients": "Blanco tequila 45 ml; Triple sec 15 ml; Lime juice 20 ml; Strawberries 5 pc; Simple syrup 10 ml",
+       "ingredients": "Blanco tequila 45 ml; Triple sec 15 ml; Lime juice 20 ml; Strawberries 5 pcs; Simple syrup 10 ml",
        "difference": "With strawberries, usually served frozen: a sweet berry version.",
        "garnish": "strawberry, sugar rim"
       }
@@ -1986,7 +1995,7 @@ window.BAR_DATA = {
      "i18n": {
       "en": {
        "ingredients": "Reposado tequila 50 ml; Grand Marnier 20 ml; Lime juice 20 ml; Agave syrup (optional) 5 ml",
-       "difference": "The \"premium\" version: aged tequila and cognac-based Grand Marnier instead of triple sec.",
+       "difference": "The “premium” version: aged tequila and cognac-based Grand Marnier instead of triple sec.",
        "garnish": "salt, lime"
       }
      },
@@ -2104,7 +2113,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain over fresh ice.",
-     "description": "In the early 1990s, Julio Bermejo at his family's Tommy's restaurant in San Francisco swapped the orange liqueur in the Margarita for agave syrup. The result was a \"cleaner\" drink that put the flavor of good 100% agave tequila front and center. Bermejo became one of the world's leading tequila evangelists, and Tommy's a cult destination for agave lovers.",
+     "description": "In the early 1990s, Julio Bermejo at his family's Tommy's restaurant in San Francisco swapped the orange liqueur in the Margarita for agave syrup. The result was a “cleaner” drink that put the flavor of good 100% agave tequila front and center. Bermejo became one of the world's leading tequila evangelists, and Tommy's a cult destination for agave lovers.",
      "garnish": "lime wedge",
      "origin": "USA, San Francisco",
      "creator": "Julio Bermejo (Tommy's Mexican Restaurant)"
@@ -2143,7 +2152,7 @@ window.BAR_DATA = {
    "origin": "Франция, Париж / Лондон",
    "year": "1922",
    "creator": "",
-   "description": "Сайдкар появился сразу после Первой мировой; честь изобретения оспаривают парижский Harry's New York Bar и лондонский Buck's Club, а название, по легенде, дано в честь офицера, приезжавшего в бар в коляске мотоцикла. Это коньячная версия брэнди-красты и родственник Маргариты и Уайт Леди. Хороший Сайдкар — сухой, цитрусовый и подчёркивающий фруктовость коньяка.",
+   "description": "Сайдкар появился сразу после Первой мировой; честь изобретения оспаривают парижский Harry's New York Bar и лондонский Buck's Club, а название, по легенде, дано в честь офицера, приезжавшего в бар в коляске мотоцикла. Это коньячная версия бренди-красты и родственник Маргариты и Уайт Леди. Хороший Сайдкар — сухой, цитрусовый и подчёркивающий фруктовость коньяка.",
    "image": null,
    "ingredients": [
     {
@@ -2281,7 +2290,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice (if using egg white, dry shake first) and strain into a chilled glass.",
-     "description": "An early version made with crème de menthe belongs to Harry MacElhone (1919), but the gin version published in Harry Craddock's \"The Savoy Cocktail Book\" in 1930 became the classic. Essentially it's a gin Sidecar: pale, dry and citrusy. Egg white came later, adding a lush white foam that lives up to the name.",
+     "description": "An early version made with crème de menthe belongs to Harry MacElhone (1919), but the gin version published in Harry Craddock's “The Savoy Cocktail Book” in 1930 became the classic. Essentially it's a gin Sidecar: pale, dry and citrusy. Egg white came later, adding a lush white foam that lives up to the name.",
      "garnish": "lemon zest (optional)",
      "origin": "UK, London",
      "creator": "Harry Craddock (gin version)"
@@ -2522,7 +2531,7 @@ window.BAR_DATA = {
      },
      "id": "amaretto_sour_classic",
      "name_ru": "Амаретто сауэр классический",
-     "name_en": "Amaretto Sour (классика 70-х)",
+     "name_en": "Amaretto Sour (1970s classic)",
      "ingredients": "Амаретто 60 мл; Сок лимона 30 мл; Сахарный сироп 10 мл",
      "method": "шейк",
      "glass": "олд фэшн",
@@ -2718,7 +2727,7 @@ window.BAR_DATA = {
      },
      "id": "gimlet_cordial",
      "name_ru": "Гимлет с кордиалом",
-     "name_en": "Gimlet (с лаймовым кордиалом)",
+     "name_en": "Gimlet (with lime cordial)",
      "ingredients": "Джин (London Dry) 60 мл; Лаймовый кордиал (Rose's) 30 мл",
      "method": "стир",
      "glass": "коктейльный (купе)",
@@ -2830,7 +2839,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The name is 1920s slang for \"top notch\" or \"just the thing\". The recipe is often credited to Frank Meier of the Paris Ritz, though there are also American Prohibition-era versions in which honey and lemon masked the taste of bathtub gin. Today it's a simple, elegant sour whose flavor depends heavily on the type of honey.",
+     "description": "The name is 1920s slang for “top notch” or “just the thing”. The recipe is often credited to Frank Meier of the Paris Ritz, though there are also American Prohibition-era versions in which honey and lemon masked the taste of bathtub gin. Today it's a simple, elegant sour whose flavor depends heavily on the type of honey.",
      "garnish": "lemon twist",
      "origin": "France, Paris",
      "creator": "Frank Meier (Ritz, by one account)"
@@ -3017,8 +3026,8 @@ window.BAR_DATA = {
      },
      "id": "penicillin_bourbon",
      "name_ru": "Пенициллин на бурбоне",
-     "name_en": "Penicillin (бурбон)",
-     "ingredients": "Бурбон 60 мл; Сок лимона 22.5 мл; Медово-имбирный сироп 22.5 мл; Торфяной скотч (Айла) 7.5 мл",
+     "name_en": "Penicillin (bourbon)",
+     "ingredients": "Бурбон 60 мл; Сок лимона 22,5 мл; Медово-имбирный сироп 22,5 мл; Торфяной скотч (Айла) 7,5 мл",
      "method": "шейк",
      "glass": "олд фэшн",
      "garnish": "засахаренный имбирь",
@@ -3029,7 +3038,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake everything except the peated whisky with ice and strain over ice; gently float the peated Scotch on top.",
-     "description": "Sam Ross created the Penicillin in 2005 at Milk & Honey, taking the Gold Rush as a base and adding ginger and Scotch. The finishing touch is a float of peated Islay whisky that hits the nose with smoke right away. The drink spread around the world and became perhaps the best-known creation of the cocktail renaissance; the name plays on its \"medicinal\" ginger-and-honey flavor.",
+     "description": "Sam Ross created the Penicillin in 2005 at Milk & Honey, taking the Gold Rush as a base and adding ginger and Scotch. The finishing touch is a float of peated Islay whisky that hits the nose with smoke right away. The drink spread around the world and became perhaps the best-known creation of the cocktail renaissance; the name plays on its “medicinal” ginger-and-honey flavor.",
      "garnish": "candied ginger",
      "origin": "USA, New York",
      "creator": "Sam Ross (Milk & Honey)"
@@ -3220,7 +3229,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "Sam Ross created the Paper Plane in 2008 for The Violet Hour in Chicago; the name comes from the M.I.A. song \"Paper Planes\". It is an equal-parts riff on the Last Word, where bourbon meets bittersweet orange Aperol and caramel-herbal Amaro Nonino. The result is both refreshing and complex, and it quickly became a modern classic.",
+     "description": "Sam Ross created the Paper Plane in 2008 for The Violet Hour in Chicago; the name comes from the M.I.A. song “Paper Planes”. It is an equal-parts riff on the Last Word, where bourbon meets bittersweet orange Aperol and caramel-herbal Amaro Nonino. The result is both refreshing and complex, and it quickly became a modern classic.",
      "garnish": "—",
      "origin": "USA, Chicago / New York",
      "creator": "Sam Ross"
@@ -3518,7 +3527,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Rinse the glass with absinthe or add a dash to the shaker; shake with ice and strain.",
-     "description": "Corpse Revivers are a family of 19th-century morning drinks meant to bring you back to life after a rough night. No. 2, from Harry Craddock's The Savoy Cocktail Book (1930), became the most popular; Craddock wryly warned that four in quick succession would \"unrevive the corpse again\". Equal parts gin, Lillet, Cointreau and lemon with a drop of absinthe make it bright, dry and invigorating.",
+     "description": "Corpse Revivers are a family of 19th-century morning drinks meant to bring you back to life after a rough night. No. 2, from Harry Craddock's The Savoy Cocktail Book (1930), became the most popular; Craddock wryly warned that four in quick succession would “unrevive the corpse again”. Equal parts gin, Lillet, Cointreau and lemon with a drop of absinthe make it bright, dry and invigorating.",
      "garnish": "orange twist",
      "origin": "UK, London",
      "creator": "Harry Craddock"
@@ -3601,7 +3610,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "Ada \"Coley\" Coleman was the first famous female bartender and head of the American Bar at the Savoy before Harry Craddock. She created this drink for the actor Charles Hawtrey, who asked for something with a bit of punch; after tasting it he exclaimed, \"That is the real hanky-panky!\" A little Fernet-Branca turns a simple mix of gin and vermouth into a rich, bitter-herbal drink.",
+     "description": "Ada “Coley” Coleman was the first famous female bartender and head of the American Bar at the Savoy before Harry Craddock. She created this drink for the actor Charles Hawtrey, who asked for something with a bit of punch; after tasting it he exclaimed, “That is the real hanky-panky!” A little Fernet-Branca turns a simple mix of gin and vermouth into a rich, bitter-herbal drink.",
      "garnish": "orange peel",
      "origin": "UK, London",
      "creator": "Ada Coleman (American Bar, Savoy)"
@@ -3695,7 +3704,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "The Bijou (\"jewel\") is credited to Harry Johnson, one of the first professional bartender-authors, who published the recipe in 1900. The name refers to the colors of the ingredients: gin is the diamond, vermouth the ruby, Chartreuse the emerald. It's a powerful herbal cocktail dominated by Chartreuse; many modern bartenders dial it back.",
+     "description": "The Bijou (“jewel”) is credited to Harry Johnson, one of the first professional bartender-authors, who published the recipe in 1900. The name refers to the colors of the ingredients: gin is the diamond, vermouth the ruby, Chartreuse the emerald. It's a powerful herbal cocktail dominated by Chartreuse; many modern bartenders dial it back.",
      "garnish": "cocktail cherry, lemon zest",
      "origin": "USA",
      "creator": "Harry Johnson"
@@ -3784,8 +3793,8 @@ window.BAR_DATA = {
      },
      "id": "vesper_cocchi",
      "name_ru": "Веспер с Кокки Американо",
-     "name_en": "Vesper (с Cocchi Americano)",
-     "ingredients": "Джин (London Dry) 45 мл; Водка 15 мл; Cocchi Americano 7.5 мл",
+     "name_en": "Vesper (with Cocchi Americano)",
+     "ingredients": "Джин (London Dry) 45 мл; Водка 15 мл; Cocchi Americano 7,5 мл",
      "method": "шейк",
      "glass": "мартини",
      "garnish": "лимонная цедра",
@@ -3796,7 +3805,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice (as Bond insisted) or stir; strain into a chilled glass.",
-     "description": "Ian Fleming invented the Vesper for his novel Casino Royale (1953): James Bond orders \"three measures of Gordon's, one of vodka, half a measure of Kina Lillet\" and names the drink after Vesper Lynd. The original Kina Lillet was more bitter than today's Lillet Blanc, so Cocchi Americano is sometimes used instead. It is a stronger, more citrusy relative of the Martini that became popular after the 2006 film.",
+     "description": "Ian Fleming invented the Vesper for his novel Casino Royale (1953): James Bond orders “three measures of Gordon's, one of vodka, half a measure of Kina Lillet” and names the drink after Vesper Lynd. The original Kina Lillet was more bitter than today's Lillet Blanc, so Cocchi Americano is sometimes used instead. It is a stronger, more citrusy relative of the Martini that became popular after the 2006 film.",
      "garnish": "lemon twist",
      "origin": "United Kingdom",
      "creator": "Ian Fleming"
@@ -4246,7 +4255,7 @@ window.BAR_DATA = {
      },
      "id": "john_collins_whiskey",
      "name_ru": "Джон Коллинз на бурбоне",
-     "name_en": "John Collins (на виски)",
+     "name_en": "John Collins (whiskey)",
      "ingredients": "Бурбон 45 мл; Сок лимона 30 мл; Сахарный сироп 15 мл; Содовая 60 мл",
      "method": "билд",
      "glass": "хайбол",
@@ -4297,7 +4306,7 @@ window.BAR_DATA = {
    "origin": "Британская Индия",
    "year": "1850",
    "creator": "",
-   "description": "Джин-тоник родился в британской колониальной Индии: хинин в тонике защищал от малярии, а джин, сахар и лайм делали горькое лекарство приятнее. Черчилль говорил, что джин-тоник спас больше жизней англичан, чем все врачи империи. В 2010-х испанская мода на «gintonic» в бокалах-баллонах с ботаническими гарнирами вернула ему статус бармен-хита.",
+   "description": "Джин-тоник родился в британской колониальной Индии: хинин в тонике защищал от малярии, а джин, сахар и лайм делали горькое лекарство приятнее. Черчилль говорил, что джин-тоник спас больше жизней англичан, чем все врачи империи. В 2010-х испанская мода на «gintonic» в бокалах-баллонах с ботаническими гарнирами вернула ему статус барного хита.",
    "image": null,
    "ingredients": [
     {
@@ -4348,7 +4357,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Fill a glass with ice, add gin, top up with tonic and stir gently.",
-     "description": "The Gin & Tonic was born in British colonial India: the quinine in tonic protected against malaria, while gin, sugar and lime made the bitter medicine more palatable. Churchill said the gin and tonic had saved more Englishmen's lives than all the doctors in the Empire. In the 2010s, the Spanish craze for the \"gintonic\" in balloon glasses with botanical garnishes made it a bar hit once again.",
+     "description": "The Gin & Tonic was born in British colonial India: the quinine in tonic protected against malaria, while gin, sugar and lime made the bitter medicine more palatable. Churchill said the gin and tonic had saved more Englishmen's lives than all the doctors in the Empire. In the 2010s, the Spanish craze for the “gintonic” in balloon glasses with botanical garnishes made it a bar hit once again.",
      "garnish": "lime or lemon wedge",
      "origin": "British India"
     }
@@ -4450,7 +4459,7 @@ window.BAR_DATA = {
      },
      "id": "french_75_cognac",
      "name_ru": "Френч 75 на коньяке",
-     "name_en": "French 75 (коньяк)",
+     "name_en": "French 75 (cognac)",
      "ingredients": "Коньяк 30 мл; Сок лимона 15 мл; Сахарный сироп 15 мл; Шампанское 60 мл",
      "method": "шейк + билд",
      "glass": "флюте",
@@ -4575,7 +4584,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with mint and ice, then double strain into a chilled glass.",
-     "description": "The Southside's origins are murky: it's linked variously to Chicago's South Side and Al Capone's gang, to the Southside Sportsmen's Club on Long Island, and to New York's famous \"21\" Club. Either way, it dates to Prohibition. In essence it's a gin Mojito without soda, or a Gimlet with mint: very fresh, herbal and easy-drinking.",
+     "description": "The Southside's origins are murky: it's linked variously to Chicago's South Side and Al Capone's gang, to the Southside Sportsmen's Club on Long Island, and to New York's famous “21” Club. Either way, it dates to Prohibition. In essence it's a gin Mojito without soda, or a Gimlet with mint: very fresh, herbal and easy-drinking.",
      "garnish": "mint sprig",
      "origin": "USA"
     }
@@ -4908,7 +4917,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "London Dry gin 60 ml; Cherry brandy (cherry liqueur) 15 ml; Bénédictine 15 ml; Lemon juice 22.5 ml; Angostura bitters 2 dash; Orange bitters 2 dash; Club soda 60 ml",
+       "ingredients": "London Dry gin 60 ml; Cherry brandy (cherry liqueur) 15 ml; Bénédictine 15 ml; Lemon juice 22.5 ml; Angostura bitters 2 dashes; Orange bitters 2 dashes; Club soda 60 ml",
        "difference": "A reconstruction of the early version without pineapple and grenadine: drier, cherry-herbal, with club soda. Many historians consider it closer to the original.",
        "garnish": "lemon peel"
       }
@@ -4916,7 +4925,7 @@ window.BAR_DATA = {
      "id": "straits_sling",
      "name_ru": "Стрейтс слинг",
      "name_en": "Straits Sling",
-     "ingredients": "Джин (London Dry) 60 мл; Черри-бренди (вишнёвый ликёр) 15 мл; Бенедиктин 15 мл; Сок лимона 22.5 мл; Ангостура 2 дэш; Апельсиновый биттер 2 дэш; Содовая 60 мл",
+     "ingredients": "Джин (London Dry) 60 мл; Черри-бренди (вишнёвый ликёр) 15 мл; Бенедиктин 15 мл; Сок лимона 22,5 мл; Ангостура 2 дэша; Апельсиновый биттер 2 дэша; Содовая 60 мл",
      "method": "шейк + билд",
      "glass": "хайбол",
      "garnish": "лимонная цедра",
@@ -5142,7 +5151,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Muddle mint with the syrup and juice, add gin and ice, shake, strain into an ice-filled glass and top up with ginger beer.",
-     "description": "Audrey Saunders created the Gin-Gin Mule around 2000, before she opened her Pegu Club. It's a gin hybrid of the Mojito and the Moscow Mule: mint, lime and spicy ginger beer. It was one of the first \"modern classics\" of the New York cocktail renaissance and still works beautifully as a summer long drink.",
+     "description": "Audrey Saunders created the Gin-Gin Mule around 2000, before she opened her Pegu Club. It's a gin hybrid of the Mojito and the Moscow Mule: mint, lime and spicy ginger beer. It was one of the first “modern classics” of the New York cocktail renaissance and still works beautifully as a summer long drink.",
      "garnish": "mint sprig, lime wedge",
      "origin": "USA, New York",
      "creator": "Audrey Saunders"
@@ -5251,7 +5260,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Lime juice 25 ml; Cane sugar 2 tsp; Mint leaves 8 pc; Club soda or Sprite 150 ml",
+       "ingredients": "Lime juice 25 ml; Cane sugar 2 tsp; Mint leaves 8 pcs; Club soda or Sprite 150 ml",
        "difference": "No rum: more soda and lime; the best-selling mocktail in the world.",
        "garnish": "mint, lime"
       }
@@ -5269,7 +5278,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "White rum 45 ml; Lime juice 20 ml; Cane sugar 2 tsp; Mint leaves 6 pc; Strawberries 3 pc; Club soda 60 ml",
+       "ingredients": "White rum 45 ml; Lime juice 20 ml; Cane sugar 2 tsp; Mint leaves 6 pcs; Strawberries 3 pcs; Club soda 60 ml",
        "difference": "Strawberries are muddled with the mint for a sweet berry version. The same works with raspberry, passion fruit or watermelon.",
        "garnish": "strawberry, mint"
       }
@@ -5287,7 +5296,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "White rum 45 ml; Lime juice 20 ml; Cane sugar 2 tsp; Mint leaves 6 pc; Champagne 60 ml",
+       "ingredients": "White rum 45 ml; Lime juice 20 ml; Cane sugar 2 tsp; Mint leaves 6 pcs; Champagne 60 ml",
        "difference": "Club soda is replaced with Champagne: a festive version.",
        "garnish": "mint"
       }
@@ -5395,7 +5404,7 @@ window.BAR_DATA = {
      },
      "id": "cuba_libre_dark",
      "name_ru": "Куба Либре на тёмном роме",
-     "name_en": "Cuba Libre (тёмный ром)",
+     "name_en": "Cuba Libre (dark rum)",
      "ingredients": "Тёмный или пряный ром 50 мл; Кола 120 мл; Сок лайма 10 мл",
      "method": "билд",
      "glass": "хайбол",
@@ -5407,7 +5416,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the rum and lime juice into a glass with ice and top up with cola.",
-     "description": "The name \"Free Cuba\" was a slogan of the war of independence, and according to the popular story the cocktail appeared around 1900, when Coca-Cola arrived in Havana along with American soldiers. Rum, cola and lime make it one of the best-selling cocktails in the world. The lime matters: it's what sets a Cuba Libre apart from a plain rum and coke.",
+     "description": "The name “Free Cuba” was a slogan of the war of independence, and according to the popular story the cocktail appeared around 1900, when Coca-Cola arrived in Havana along with American soldiers. Rum, cola and lime make it one of the best-selling cocktails in the world. The lime matters: it's what sets a Cuba Libre apart from a plain rum and coke.",
      "garnish": "lime wedge",
      "origin": "Cuba, Havana"
     }
@@ -5489,15 +5498,15 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Spiced rum 50 ml; Ginger beer 120 ml; Lime juice 15 ml; Angostura bitters 2 dash",
+       "ingredients": "Spiced rum 50 ml; Ginger beer 120 ml; Lime juice 15 ml; Angostura bitters 2 dashes",
        "difference": "An unofficial bar version with spiced rum, lime and bitters: more spice, less sweetness.",
        "garnish": "lime wedge"
       }
      },
      "id": "dark_n_stormy_spiced",
      "name_ru": "Дарк-н-Сторми с пряным ромом",
-     "name_en": "Dark 'n' Stormy (с пряным ромом и лаймом)",
-     "ingredients": "Пряный ром 50 мл; Имбирное пиво 120 мл; Сок лайма 15 мл; Ангостура 2 дэш",
+     "name_en": "Dark 'n' Stormy (spiced rum and lime)",
+     "ingredients": "Пряный ром 50 мл; Имбирное пиво 120 мл; Сок лайма 15 мл; Ангостура 2 дэша",
      "method": "билд",
      "glass": "хайбол",
      "garnish": "долька лайма",
@@ -5508,7 +5517,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the ginger beer over ice, then carefully float the rum on top.",
-     "description": "Bermuda's national drink: the Gosling family's dark rum and spicy ginger beer brewed at the local British naval base. According to legend, the name came from a sailor who said the drink looked like \"a cloud you wouldn't want to meet at sea\". Gosling's trademarked the Dark 'n Stormy, so \"officially\" it can only be made with their rum.",
+     "description": "Bermuda's national drink: the Gosling family's dark rum and spicy ginger beer brewed at the local British naval base. According to legend, the name came from a sailor who said the drink looked like “a cloud you wouldn't want to meet at sea”. Gosling's trademarked the Dark 'n Stormy, so “officially” it can only be made with their rum.",
      "garnish": "lime wedge",
      "origin": "Bermuda",
      "creator": "The Gosling family"
@@ -5624,7 +5633,7 @@ window.BAR_DATA = {
      "id": "mai_tai_royal_hawaiian",
      "name_ru": "Май Тай (гавайская версия)",
      "name_en": "Mai Tai (Royal Hawaiian, 1953)",
-     "ingredients": "Белый ром 30 мл; Тёмный ром (флоат) 30 мл; Апельсиновый кюрасао 15 мл; Оршад 15 мл; Сок лайма 22.5 мл; Ананасовый сок 60 мл; Апельсиновый сок 30 мл",
+     "ingredients": "Белый ром 30 мл; Тёмный ром (флоат) 30 мл; Апельсиновый кюрасао 15 мл; Оршад 15 мл; Сок лайма 22,5 мл; Ананасовый сок 60 мл; Апельсиновый сок 30 мл",
      "method": "шейк",
      "glass": "харрикейн",
      "garnish": "ананас, вишня, орхидея",
@@ -5635,10 +5644,10 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and pour over crushed ice; garnish with mint and a spent lime half.",
-     "description": "Trader Vic claimed he invented the Mai Tai in 1944 at his Oakland restaurant; Tahitian guests who tried it exclaimed \"Maita'i roa ae!\" — \"excellent!\". His rival Donn Beach (Don the Beachcomber) laid claim to an earlier, similar recipe. A true Mai Tai is not a sweet fruit punch but a complex rum sour with almond and orange, and an icon of tiki culture.",
+     "description": "Trader Vic claimed he invented the Mai Tai in 1944 at his Oakland restaurant; Tahitian guests who tried it exclaimed “Maita'i roa ae!” — “excellent!”. His rival Donn Beach (Don the Beachcomber) laid claim to an earlier, similar recipe. A true Mai Tai is not a sweet fruit punch but a complex rum sour with almond and orange, and an icon of tiki culture.",
      "garnish": "mint sprig, spent lime half",
      "origin": "USA, Oakland",
-     "creator": "Victor \"Trader Vic\" Bergeron"
+     "creator": "Victor “Trader Vic” Bergeron"
     }
    }
   },
@@ -5674,7 +5683,7 @@ window.BAR_DATA = {
    "origin": "США, Голливуд",
    "year": "1934",
    "creator": "Донн Бич (Don the Beachcomber)",
-   "description": "Донн Бич создал Зомби в 1934 году в своём голливудском баре — по легенде, для клиента, которому нужно было пережить деловую встречу после похмелья. Коктейль на трёх видах рома был настолько крепким, что в баре продавали не больше двух на человека. Донн держал рецепт в секрете, шифруя ингредиенты, и точная формула была восстановлена историком тики Джеффом Берри лишь в 2007 году.",
+   "description": "Донн Бич создал Зомби в 1934 году в своём голливудском баре — по легенде, для клиента, которому нужно было пережить деловую встречу с похмелья. Коктейль на трёх видах рома был настолько крепким, что в баре продавали не больше двух на человека. Донн держал рецепт в секрете, шифруя ингредиенты, и точная формула была восстановлена историком тики Джеффом Берри лишь в 2007 году.",
    "image": null,
    "ingredients": [
     {
@@ -6044,7 +6053,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into an ice-filled glass.",
-     "description": "A Jamaican punch known for its rhyming rule \"one of sour, two of sweet, three of strong, four of weak\" (sour, sweet, strong and weak in a 1:2:3:4 ratio). The link to planters and to the Planter's Hotel in St. Louis is more legend than fact, but the punch appears in print as early as the 1870s. Myers's rum long promoted it as its signature drink. There are countless recipes; what they share is dark rum, citrus, sugar and spice.",
+     "description": "A Jamaican punch known for its rhyming rule “one of sour, two of sweet, three of strong, four of weak” (sour, sweet, strong and weak in a 1:2:3:4 ratio). The link to planters and to the Planter's Hotel in St. Louis is more legend than fact, but the punch appears in print as early as the 1870s. Myers's rum long promoted it as its signature drink. There are countless recipes; what they share is dark rum, citrus, sugar and spice.",
      "garnish": "orange slice, cocktail cherry",
      "origin": "Jamaica"
     }
@@ -6259,7 +6268,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice, pour over crushed ice and dust with nutmeg.",
-     "description": "The Painkiller was born in the 1970s at the Soggy Dollar Bar on Jost Van Dyke, a bar guests swam to from their yachts and paid with \"wet dollars.\" It was created by Daphne Henderson; Pusser's rum later trademarked the name. It's a creamy tropical punch, a relative of the Piña Colada but with darker rum and the spice of nutmeg.",
+     "description": "The Painkiller was born in the 1970s at the Soggy Dollar Bar on Jost Van Dyke, a bar that guests swam to from their yachts, paying with “wet dollars.” It was created by Daphne Henderson; Pusser's rum later trademarked the name. It's a creamy tropical punch, a relative of the Piña Colada but with darker rum and the spice of nutmeg.",
      "garnish": "grated nutmeg, pineapple wedge",
      "origin": "British Virgin Islands",
      "creator": "Daphne Henderson (Soggy Dollar Bar)"
@@ -6672,7 +6681,7 @@ window.BAR_DATA = {
      "id": "caipiroska",
      "name_ru": "Кайпироска",
      "name_en": "Caipiroska",
-     "ingredients": "Водка 60 мл; Лайм 0.5 шт; Тростниковый сахар 2 ч.л.",
+     "ingredients": "Водка 60 мл; Лайм 0,5 шт; Тростниковый сахар 2 ч.л.",
      "method": "билд (мадл)",
      "glass": "олд фэшн",
      "garnish": "дольки лайма",
@@ -6690,7 +6699,7 @@ window.BAR_DATA = {
      "id": "caipirissima",
      "name_ru": "Кайпириссима",
      "name_en": "Caipirissima",
-     "ingredients": "Белый ром 60 мл; Лайм 0.5 шт; Тростниковый сахар 2 ч.л.",
+     "ingredients": "Белый ром 60 мл; Лайм 0,5 шт; Тростниковый сахар 2 ч.л.",
      "method": "билд (мадл)",
      "glass": "олд фэшн",
      "garnish": "дольки лайма",
@@ -6708,7 +6717,7 @@ window.BAR_DATA = {
      "id": "caipirinha_fruit",
      "name_ru": "Фруктовая кайпиринья",
      "name_en": "Caipirinha de frutas",
-     "ingredients": "Кашаса 60 мл; Лайм 0.25 шт; Фрукты (маракуйя, клубника, киви) — по вкусу; Тростниковый сахар 2 ч.л.",
+     "ingredients": "Кашаса 60 мл; Лайм 0,25 шт; Фрукты (маракуйя, клубника, киви) — по вкусу; Тростниковый сахар 2 ч.л.",
      "method": "билд (мадл)",
      "glass": "олд фэшн",
      "garnish": "фрукты",
@@ -6801,7 +6810,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Squeeze a lime disc into the glass, add syrup and rum, stir; ice optional.",
-     "description": "Ti' Punch (from the Creole \"petit punch\", \"little punch\") is the everyday aperitif of the French Antilles, Martinique and Guadeloupe. It's built on rhum agricole, distilled from fresh sugarcane juice, with a vivid grassy, vegetal character. Traditionally guests mix their own: the host sets out rum, lime and syrup, and everyone follows the rule \"chacun prépare sa propre mort\", \"each prepares their own death\".",
+     "description": "Ti' Punch (from the Creole “petit punch”, “little punch”) is the everyday aperitif of the French Antilles, Martinique and Guadeloupe. It's built on rhum agricole, distilled from fresh sugarcane juice, with a vivid grassy, vegetal character. Traditionally guests mix their own: the host sets out rum, lime and syrup, and everyone follows the rule “chacun prépare sa propre mort”, “each prepares their own death”.",
      "garnish": "—",
      "origin": "Martinique"
     }
@@ -6934,7 +6943,7 @@ window.BAR_DATA = {
    "origin": "Тринидад и Тобаго",
    "year": "1920",
    "creator": "Отель Queen's Park",
-   "description": "Свизлы — карибская традиция взбивать напиток с дроблёным льдом специальной палочкой из ветки дерева. Эта версия появилась в 1920-х в отеле Queen's Park в Порт-оф-Спейне на Тринидаде, родине Ангостуры. Торговец Трейдер Вик называл его «самым восхитительным опиатом, который можно сейчас купить». Слои — зелёная мята внизу и красный биттер сверху — делают его очень эффектным.",
+   "description": "Свизлы — карибская традиция взбивать напиток с дроблёным льдом специальной палочкой из ветки дерева. Эта версия появилась в 1920-х в отеле Queen's Park в Порт-оф-Спейне на Тринидаде, родине Ангостуры. Трейдер Вик называл его «самым восхитительным опиатом, который можно сейчас купить». Слои — зелёная мята внизу и красный биттер сверху — делают его очень эффектным.",
    "image": null,
    "ingredients": [
     {
@@ -7002,7 +7011,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Muddle the mint in the bottom of the glass, add the rum, juice and syrup, fill with crushed ice and churn with a swizzle stick; top with Angostura.",
-     "description": "Swizzles are a Caribbean tradition of churning a drink with crushed ice using a special stick cut from a tree branch. This version appeared in the 1920s at the Queen's Park Hotel in Port of Spain, Trinidad, the home of Angostura. Trader Vic called it \"the most delightful form of anesthesia given out today.\" The layers, green mint below and red bitters on top, make it very striking.",
+     "description": "Swizzles are a Caribbean tradition of churning a drink with crushed ice using a special stick cut from a tree branch. This version appeared in the 1920s at the Queen's Park Hotel in Port of Spain, Trinidad, the home of Angostura. Trader Vic called it “the most delightful form of anesthesia given out today.” The layers, green mint below and red bitters on top, make it very striking.",
      "garnish": "mint sprig",
      "origin": "Trinidad and Tobago",
      "creator": "Queen's Park Hotel"
@@ -7086,7 +7095,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Cognac 45 ml; Peach brandy (liqueur) 15 ml; Simple syrup 10 ml; Mint leaves 8 pc",
+       "ingredients": "Cognac 45 ml; Peach brandy (liqueur) 15 ml; Simple syrup 10 ml; Mint leaves 8 pcs",
        "difference": "Antebellum 19th-century version: bourbon is replaced with cognac and peach brandy, making it fruitier and softer.",
        "garnish": "mint bouquet"
       }
@@ -7479,7 +7488,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Blanco tequila 45 ml; Tomato juice 90 ml; Lime juice 15 ml; Worcestershire sauce 2 dash; Hot sauce 2 dash; Salt, pepper — to taste",
+       "ingredients": "Blanco tequila 45 ml; Tomato juice 90 ml; Lime juice 15 ml; Worcestershire sauce 2 dashes; Hot sauce 2 dashes; Salt, pepper — to taste",
        "difference": "Tequila instead of vodka and lime instead of lemon: more herbal and spicier.",
        "garnish": "lime, cucumber, pepper"
       }
@@ -7487,7 +7496,7 @@ window.BAR_DATA = {
      "id": "bloody_maria",
      "name_ru": "Кровавая Мария",
      "name_en": "Bloody Maria",
-     "ingredients": "Текила бланко 45 мл; Томатный сок 90 мл; Сок лайма 15 мл; Вустерширский соус 2 дэш; Острый соус 2 дэш; Соль, перец — по вкусу",
+     "ingredients": "Текила бланко 45 мл; Томатный сок 90 мл; Сок лайма 15 мл; Вустерширский соус 2 дэша; Острый соус 2 дэша; Соль, перец — по вкусу",
      "method": "роллинг (переливание)",
      "glass": "хайбол",
      "garnish": "лайм, огурец, перец",
@@ -7497,15 +7506,15 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "London Dry gin 45 ml; Tomato juice 90 ml; Lemon juice 15 ml; Worcestershire sauce 2 dash; Tabasco 1 dash; Salt, pepper — to taste",
-       "difference": "Made with gin. In the 1930s at the St. Regis, Petiot's drink was for a time served as the Red Snapper because \"Bloody Mary\" seemed indecent; today the name refers specifically to the gin version.",
+       "ingredients": "London Dry gin 45 ml; Tomato juice 90 ml; Lemon juice 15 ml; Worcestershire sauce 2 dashes; Tabasco 1 dash; Salt, pepper — to taste",
+       "difference": "Made with gin. In the 1930s at the St. Regis, Petiot's drink was for a time served as the Red Snapper because “Bloody Mary” seemed indecent; today the name refers specifically to the gin version.",
        "garnish": "celery, lemon"
       }
      },
      "id": "red_snapper",
      "name_ru": "Красный люциан",
      "name_en": "Red Snapper",
-     "ingredients": "Джин (London Dry) 45 мл; Томатный сок 90 мл; Сок лимона 15 мл; Вустерширский соус 2 дэш; Табаско 1 дэш; Соль, перец — по вкусу",
+     "ingredients": "Джин (London Dry) 45 мл; Томатный сок 90 мл; Сок лимона 15 мл; Вустерширский соус 2 дэша; Табаско 1 дэш; Соль, перец — по вкусу",
      "method": "роллинг (переливание)",
      "glass": "хайбол",
      "garnish": "сельдерей, лимон",
@@ -7515,7 +7524,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Vodka 45 ml; Clamato (tomato and clam juice) 120 ml; Worcestershire sauce 2 dash; Tabasco 2 dash; Lime juice 10 ml; Celery salt (rim) — to taste",
+       "ingredients": "Vodka 45 ml; Clamato (tomato and clam juice) 120 ml; Worcestershire sauce 2 dashes; Tabasco 2 dashes; Lime juice 10 ml; Celery salt (rim) — to taste",
        "difference": "Canada's national version (Walter Chell, Calgary, 1969), made with Clamato tomato-clam juice.",
        "garnish": "celery, lime, celery salt rim"
       }
@@ -7523,7 +7532,7 @@ window.BAR_DATA = {
      "id": "bloody_caesar",
      "name_ru": "Кровавый Цезарь",
      "name_en": "Bloody Caesar",
-     "ingredients": "Водка 45 мл; Clamato (томатный сок с соком моллюсков) 120 мл; Вустерширский соус 2 дэш; Табаско 2 дэш; Сок лайма 10 мл; Сельдереевая соль (ободок) — по вкусу",
+     "ingredients": "Водка 45 мл; Clamato (томатный сок с соком моллюсков) 120 мл; Вустерширский соус 2 дэша; Табаско 2 дэша; Сок лайма 10 мл; Сельдереевая соль (ободок) — по вкусу",
      "method": "билд",
      "glass": "хайбол",
      "garnish": "сельдерей, лайм, ободок из сельдереевой соли",
@@ -7533,7 +7542,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Tomato juice 150 ml; Lemon juice 15 ml; Worcestershire sauce 2 dash; Tabasco 1 dash; Salt, pepper — to taste",
+       "ingredients": "Tomato juice 150 ml; Lemon juice 15 ml; Worcestershire sauce 2 dashes; Tabasco 1 dash; Salt, pepper — to taste",
        "difference": "No vodka: a non-alcoholic brunch classic.",
        "garnish": "celery"
       }
@@ -7541,7 +7550,7 @@ window.BAR_DATA = {
      "id": "virgin_mary",
      "name_ru": "Девственная Мэри",
      "name_en": "Virgin Mary",
-     "ingredients": "Томатный сок 150 мл; Сок лимона 15 мл; Вустерширский соус 2 дэш; Табаско 1 дэш; Соль, перец — по вкусу",
+     "ingredients": "Томатный сок 150 мл; Сок лимона 15 мл; Вустерширский соус 2 дэша; Табаско 1 дэш; Соль, перец — по вкусу",
      "method": "роллинг (переливание)",
      "glass": "хайбол",
      "garnish": "сельдерей",
@@ -7621,7 +7630,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Build in an ice-filled glass and stir.",
-     "description": "Gustave Tops, bartender at the Hotel Metropole in Brussels, created the drink in 1949 for Perle Mesta, the US ambassador to Luxembourg. The name nods to the dawning Cold War: \"Russian\" vodka and dark coffee liqueur. It's a simple, sweet digestif that spawned a whole family, including the White Russian and the Mudslide.",
+     "description": "Gustave Tops, bartender at the Hotel Metropole in Brussels, created the drink in 1949 for Perle Mesta, the US ambassador to Luxembourg. The name nods to the dawning Cold War: “Russian” vodka and dark coffee liqueur. It's a simple, sweet digestif that spawned a whole family, including the White Russian and the Mudslide.",
      "garnish": "—",
      "origin": "Belgium, Brussels",
      "creator": "Gustave Tops (Hotel Metropole)"
@@ -7728,7 +7737,7 @@ window.BAR_DATA = {
      },
      "id": "white_russian_oat",
      "name_ru": "Белый русский на растительном молоке",
-     "name_en": "White Russian (на овсяном молоке)",
+     "name_en": "White Russian (oat milk)",
      "ingredients": "Водка 50 мл; Кофейный ликёр 20 мл; Овсяное молоко (бариста) 40 мл",
      "method": "билд",
      "glass": "олд фэшн",
@@ -7740,7 +7749,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the vodka and liqueur over ice, then gently float the cream on top (or stir lightly).",
-     "description": "The White Russian is a Black Russian with cream; the first mentions date to the mid-1960s. It became a cult drink thanks to the Coen brothers' film The Big Lebowski (1998), where the Dude drinks \"Caucasians\" in almost every scene. It is a creamy coffee dessert cocktail that many think of as a boozy latte.",
+     "description": "The White Russian is a Black Russian with cream; the first mentions date to the mid-1960s. It became a cult drink thanks to the Coen brothers' film The Big Lebowski (1998), where the Dude drinks “Caucasians” in almost every scene. It is a creamy coffee dessert cocktail that many think of as a boozy latte.",
      "garnish": "—",
      "origin": "USA"
     }
@@ -7841,7 +7850,7 @@ window.BAR_DATA = {
      },
      "id": "espresso_martini_tequila",
      "name_ru": "Эспрессо мартини на текиле или роме",
-     "name_en": "Espresso Martini (текила/ром)",
+     "name_en": "Espresso Martini (tequila/rum)",
      "ingredients": "Текила репосадо или выдержанный ром 45 мл; Кофейный ликёр 15 мл; Свежий эспрессо 30 мл; Сахарный сироп 10 мл",
      "method": "шейк",
      "glass": "мартини или купе",
@@ -7853,7 +7862,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake hard with ice and double strain into a chilled glass for a thick crema.",
-     "description": "According to legend, Dick Bradsell came up with the cocktail in the 1980s for a model who asked for \"something to wake me up and then mess me up\" (the original phrase was cruder). The drink was first called the Vodka Espresso, later the Pharmaceutical Stimulant, and in a martini glass it became the Espresso Martini. In the 2020s it enjoyed a new wave of popularity and once again became one of the most-ordered cocktails in the world. The keys are fresh espresso and a hard shake for a creamy foam.",
+     "description": "According to legend, Dick Bradsell came up with the cocktail in the 1980s for a model who asked for “something to wake me up and then mess me up” (the original phrase was cruder). The drink was first called the Vodka Espresso, later the Pharmaceutical Stimulant, and in a martini glass it became the Espresso Martini. In the 2020s it enjoyed a new wave of popularity and once again became one of the most-ordered cocktails in the world. The keys are fresh espresso and a hard shake for a creamy foam.",
      "garnish": "three coffee beans",
      "origin": "UK, London",
      "creator": "Dick Bradsell"
@@ -8056,7 +8065,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake hard with ice and strain into a chilled glass.",
-     "description": "The French Martini appeared in the late 1980s at restaurateur Keith McNally's New York venues and became one of the symbols of the \"-tini\" era of sweet drinks served in a martini glass. It is called French because of the Chambord raspberry liqueur. Pineapple juice gives it a pleasant velvety foam when shaken.",
+     "description": "The French Martini appeared in the late 1980s at restaurateur Keith McNally's New York venues and became one of the symbols of the “-tini” era of sweet drinks served in a martini glass. It is called French because of the Chambord raspberry liqueur. Pineapple juice gives it a pleasant velvety foam when shaken.",
      "garnish": "raspberry or pineapple wedge",
      "origin": "USA, New York",
      "creator": "Keith McNally's bars"
@@ -8152,7 +8161,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Build in a glass over ice and stir (or shake and strain over ice).",
-     "description": "According to the common story, the drink was born in Florida in 1987: a peach schnapps producer held a bartender competition, and one Ted Pizio named his recipe after the main pleasures of spring break. It is a sweet, fruity long drink, related to the Sea Breeze and the Woo Woo. One of the great symbols of '80s cocktails'.",
+     "description": "According to the common story, the drink was born in Florida in 1987: a peach schnapps producer held a bartender competition, and one Ted Pizio named his recipe after the main pleasures of spring break. It is a sweet, fruity long drink, related to the Sea Breeze and the Woo Woo. One of the great symbols of ’80s cocktails.",
      "garnish": "orange slice",
      "origin": "USA, Florida"
     }
@@ -8334,7 +8343,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into shot glasses or a cocktail glass.",
-     "description": "The Kamikaze became popular in American bars in the 1970s; one legend ties it to a US military base in postwar Japan. Essentially it's a vodka Margarita without the salt, or a \"Cosmopolitan without the cranberry\". It's most often served as a party shooter, though it's also good as a sour in a glass.",
+     "description": "The Kamikaze became popular in American bars in the 1970s; one legend ties it to a US military base in postwar Japan. Essentially it's a vodka Margarita without the salt, or a “Cosmopolitan without the cranberry”. It's most often served as a party shooter, though it's also good as a sour in a glass.",
      "garnish": "lime wedge",
      "origin": "USA / Japan"
     }
@@ -8427,7 +8436,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Sugar-rim the glass; shake with ice and strain.",
-     "description": "The Lemon Drop appeared in the 1970s at Norman Hobday's Henry Africa's in San Francisco, considered one of the first fern-and-Tiffany-lamp \"singles bars\". The name refers to the popular lemon hard candies. It is a sweet-and-sour cocktail with a sugar rim, much like a grown-up lemonade.",
+     "description": "The Lemon Drop appeared in the 1970s at Norman Hobday's Henry Africa's in San Francisco, considered one of the first fern-and-Tiffany-lamp “singles bars”. The name refers to the popular lemon hard candies. It is a sweet-and-sour cocktail with a sugar rim, much like a grown-up lemonade.",
      "garnish": "sugar rim, lemon peel",
      "origin": "USA, San Francisco",
      "creator": "Norman Jay Hobday (Henry Africa's)"
@@ -8509,7 +8518,7 @@ window.BAR_DATA = {
    "variations": [],
    "i18n": {
     "en": {
-     "instructions": "Pour the vodka and liqueur into a glass with ice, top up with lemonade and stir.",
+     "instructions": "Pour the vodka and liqueur into a glass with ice, top up with the lemon-lime soda and stir.",
      "description": "The Blue Lagoon is usually credited to Andy MacElhone, son of the founder of Harry's New York Bar in Paris, around 1960, shortly after blue curaçao came on the market. Its vivid blue color made it a favorite of resort bars and parties. The flavor is simple: orange liqueur, lemon soda and vodka.",
      "garnish": "lemon wheel, cocktail cherry",
      "origin": "France, Paris",
@@ -8688,11 +8697,11 @@ window.BAR_DATA = {
    ],
    "i18n": {
     "en": {
-     "instructions": "Pour everything except the cola into an ice-filled glass, stir and top up with cola (for the tea colour).",
+     "instructions": "Pour everything except the cola into an ice-filled glass, stir and top up with cola (for the tea color).",
      "description": "Robert Butt claimed he invented the drink in 1972 at the Oak Beach Inn on Long Island for a triple sec contest. Another story dates it to Prohibition, when a mix of spirits was disguised as iced tea. Five spirits with lemon and cola really do look like tea, and the sweetness masks the alcohol, which makes the drink deceptively strong.",
      "garnish": "lemon wedge",
      "origin": "USA, Long Island",
-     "creator": "Robert \"Rosebud\" Butt (Oak Beach Inn, by his own account)"
+     "creator": "Robert “Rosebud” Butt (Oak Beach Inn, by his own account)"
     }
    }
   },
@@ -8779,7 +8788,7 @@ window.BAR_DATA = {
      },
      "id": "tequila_sunrise_biltmore",
      "name_ru": "Текила санрайз (оригинал)",
-     "name_en": "Tequila Sunrise (Biltmore, 1930-е)",
+     "name_en": "Tequila Sunrise (Biltmore, 1930s)",
      "ingredients": "Текила бланко 45 мл; Ликёр кассис (crème de cassis) 15 мл; Сок лайма 15 мл; Содовая 90 мл",
      "method": "билд",
      "glass": "хайбол",
@@ -8791,7 +8800,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the tequila and juice into a glass with ice, then gently pour in the grenadine so it sinks to the bottom.",
-     "description": "The original 1930s Tequila Sunrise from the Arizona Biltmore hotel was made with crème de cassis and soda. The modern version with orange juice and grenadine was created in the early 1970s by bartenders Bobby Lozoff and Billy Rice at The Trident in Sausalito. It was made famous by the Rolling Stones, who drank it on their 1972 tour, and by the Eagles song. As the grenadine sinks, it creates the \"sunrise\" gradient.",
+     "description": "The original 1930s Tequila Sunrise from the Arizona Biltmore hotel was made with crème de cassis and soda. The modern version with orange juice and grenadine was created in the early 1970s by bartenders Bobby Lozoff and Billy Rice at The Trident in Sausalito. It was made famous by the Rolling Stones, who drank it on their 1972 tour, and by the Eagles song. As the grenadine sinks, it creates the “sunrise” gradient.",
      "garnish": "orange slice, cocktail cherry",
      "origin": "USA, Sausalito",
      "creator": "Bobby Lozoff and Billy Rice (The Trident)"
@@ -8832,7 +8841,7 @@ window.BAR_DATA = {
    "origin": "Мексика",
    "year": "1950",
    "creator": "",
-   "description": "В самой Мексике Палома популярнее Маргариты. Её изобретение часто приписывают дону Хавьеру Делгадо Короне, хозяину бара La Capilla в городе Текила, но достоверных свидетельств нет; распространению помогла грейпфрутовая газировка Squirt, появившаяся в Мексике в 1950-х. Название означает «голубка». Это лёгкий, горьковато-кислый и очень освежающий лонг с щепоткой соли.",
+   "description": "В самой Мексике Палома популярнее Маргариты. Её изобретение часто приписывают дону Хавьеру Дельгадо Короне, хозяину бара La Capilla в городе Текила, но достоверных свидетельств нет; распространению помогла грейпфрутовая газировка Squirt, появившаяся в Мексике в 1950-х. Название означает «голубка». Это лёгкий, горьковато-кислый и очень освежающий лонг с щепоткой соли.",
    "image": null,
    "ingredients": [
     {
@@ -8895,7 +8904,7 @@ window.BAR_DATA = {
      },
      "id": "paloma_fresh",
      "name_ru": "Палома на свежем соке",
-     "name_en": "Paloma (свежий грейпфрут)",
+     "name_en": "Paloma (fresh grapefruit)",
      "ingredients": "Текила бланко 50 мл; Свежий грейпфрутовый сок 60 мл; Сок лайма 15 мл; Сироп агавы 10 мл; Содовая 60 мл; Соль 1 щепотка",
      "method": "билд",
      "glass": "хайбол",
@@ -9219,7 +9228,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Light beer (lager) 330 ml; Lime juice 30 ml; Salt for the rim — to taste",
+       "ingredients": "Pale lager 330 ml; Lime juice 30 ml; Salt for the rim — to taste",
        "difference": "The simplest version: just beer, lime and salt, no sauces.",
        "garnish": "salt rim, lime"
       }
@@ -9237,7 +9246,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Light beer (lager) 250 ml; Clamato 90 ml; Lime juice 30 ml; Worcestershire and hot sauce 2 dash; Chili salt for the rim — to taste",
+       "ingredients": "Pale lager 250 ml; Clamato 90 ml; Lime juice 30 ml; Worcestershire and hot sauce 2 dashes; Chili salt for the rim — to taste",
        "difference": "With Clamato tomato-clam juice: popular in northern Mexico and the US; closer to a Bloody Mary.",
        "garnish": "chili salt, lime"
       }
@@ -9245,7 +9254,7 @@ window.BAR_DATA = {
      "id": "michelada_clamato",
      "name_ru": "Мичелада с кламато",
      "name_en": "Michelada con Clamato",
-     "ingredients": "Светлое пиво (лагер) 250 мл; Clamato 90 мл; Сок лайма 30 мл; Вустерширский и острый соусы 2 дэш; Соль с чили для ободка — по вкусу",
+     "ingredients": "Светлое пиво (лагер) 250 мл; Clamato 90 мл; Сок лайма 30 мл; Вустерширский и острый соусы 2 дэша; Соль с чили для ободка — по вкусу",
      "method": "билд",
      "glass": "пивной бокал",
      "garnish": "соль с чили, лайм",
@@ -9256,7 +9265,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Rim the glass with chili salt; combine the lime juice and sauces in the glass, add ice and top up with cold beer.",
-     "description": "The Michelada is a Mexican beer cocktail known in many regional variations, from a simple chelada with lime and salt to versions with tomato juice or Clamato. The name is explained in various ways, for example from \"mi chela helada\", \"my cold beer\". It is a favourite hot-day drink and a famous hangover cure, a kind of beer Bloody Mary.",
+     "description": "The Michelada is a Mexican beer cocktail known in many regional variations, from a simple chelada with lime and salt to versions with tomato juice or Clamato. The name is explained in various ways, for example from “mi chela helada”, “my cold beer”. It is a favorite hot-day drink and a famous hangover cure, a kind of beer Bloody Mary.",
      "garnish": "chili salt rim, lime wedge",
      "origin": "Mexico"
     }
@@ -9395,7 +9404,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Fill a glass with ice, pour in the prosecco, then the Aperol, top up with soda and stir gently.",
-     "description": "The spritz tradition goes back to 19th-century Austrian soldiers in the Veneto who diluted the local wine with water (spritzen means \"to splash\"). Aperol was created by the Barbieri brothers in Padua in 1919, and the modern 3-2-1 recipe was heavily promoted by the brand from the 1950s onward, especially in the 2000s, when the Aperol Spritz became a summer symbol across Europe. Bright orange, bittersweet and low in alcohol, it's the perfect aperitif.",
+     "description": "The spritz tradition goes back to 19th-century Austrian soldiers in the Veneto who diluted the local wine with water (spritzen means “to splash”). Aperol was created by the Barbieri brothers in Padua in 1919, and the modern 3-2-1 recipe was heavily promoted by the brand from the 1950s onward, especially in the 2000s, when the Aperol Spritz became a summer symbol across Europe. Bright orange, bittersweet and low in alcohol, it's the perfect aperitif.",
      "garnish": "orange slice",
      "origin": "Italy, Veneto"
     }
@@ -9605,7 +9614,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the Campari and vermouth over ice, top up with prosecco and stir gently.",
-     "description": "The name translates as \"mistaken Negroni\": according to legend, in 1972 Mirko Stocchetto at Milan's Bar Basso grabbed sparkling wine instead of gin by mistake. The mistake was a happy one, producing a light, bubbly take on the Negroni. A global wave of interest followed a viral 2022 video in which actress Emma D'Arcy named it her favorite drink.",
+     "description": "The name translates as “mistaken Negroni”: according to legend, in 1972 Mirko Stocchetto at Milan's Bar Basso grabbed sparkling wine instead of gin by mistake. The mistake was a happy one, producing a light, bubbly take on the Negroni. A global wave of interest followed a viral 2022 video in which actress Emma D'Arcy named it her favorite drink.",
      "garnish": "orange slice",
      "origin": "Italy, Milan",
      "creator": "Mirko Stocchetto (Bar Basso)"
@@ -10018,7 +10027,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the liqueur into a flute and top up with chilled champagne.",
-     "description": "The classic Kir, white Burgundy Aligoté with blackcurrant liqueur, is named after Félix Kir, a priest, Resistance hero and mayor of Dijon who served it to guests to promote local products. The Kir Royale is the festive version made with champagne. A simple, elegant aperitif with a deep ruby colour.",
+     "description": "The classic Kir, white Burgundy Aligoté with blackcurrant liqueur, is named after Félix Kir, a priest, Resistance hero and mayor of Dijon who served it to guests to promote local products. The Kir Royale is the festive version made with champagne. A simple, elegant aperitif with a deep ruby color.",
      "garnish": "—",
      "origin": "France, Dijon",
      "creator": "Félix Kir"
@@ -10183,7 +10192,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour absinthe into a glass and slowly top up with chilled Champagne until the drink turns cloudy.",
-     "description": "Ernest Hemingway contributed this recipe to the celebrity collection So Red the Nose (1935), naming it after his book on bullfighting. He advised pouring Champagne into absinthe \"until it attains the proper opalescent milkiness\" and drinking three to five of them slowly. Anise-laden absinthe and dry Champagne make an unusual, sharp and invigorating combination.",
+     "description": "Ernest Hemingway contributed this recipe to the celebrity collection So Red the Nose (1935), naming it after his book on bullfighting. He advised pouring Champagne into absinthe “until it attains the proper opalescent milkiness” and drinking three to five of them slowly. Anise-laden absinthe and dry Champagne make an unusual, sharp and invigorating combination.",
      "garnish": "—",
      "origin": "USA",
      "creator": "Ernest Hemingway"
@@ -10278,7 +10287,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake the rum, lime and honey with ice, strain into the glass and top up with champagne.",
-     "description": "The Air Mail was first described in \"Esquire's Handbook for Hosts\" (1949), though its roots are probably Cuban. It can be described as a rum French 75 with honey or as a sparkling Canchánchara. The name nods to airmail, fashionable at the time; some bars serve it garnished with an envelope or a stamp.",
+     "description": "The Air Mail was first described in “Esquire's Handbook for Hosts” (1949), though its roots are probably Cuban. It can be described as a rum French 75 with honey or as a sparkling Canchánchara. The name nods to airmail, fashionable at the time; some bars serve it garnished with an envelope or a stamp.",
      "garnish": "lime wedge",
      "origin": "USA / Cuba"
     }
@@ -10488,7 +10497,7 @@ window.BAR_DATA = {
      },
      "id": "alexander_gin",
      "name_ru": "Александр на джине",
-     "name_en": "Alexander (на джине)",
+     "name_en": "Alexander (gin)",
      "ingredients": "Джин (London Dry) 30 мл; Белый ликёр какао (crème de cacao) 30 мл; Сливки 30 мл",
      "method": "шейк",
      "glass": "коктейльный (купе)",
@@ -10590,7 +10599,7 @@ window.BAR_DATA = {
      "id": "frozen_grasshopper",
      "name_ru": "Кузнечик с мороженым",
      "name_en": "Frozen Grasshopper",
-     "ingredients": "Зелёный мятный ликёр 30 мл; Белый ликёр какао 30 мл; Ванильное мороженое 2 шарик",
+     "ingredients": "Зелёный мятный ликёр 30 мл; Белый ликёр какао 30 мл; Ванильное мороженое 2 шарика",
      "method": "бленд",
      "glass": "харрикейн или купе",
      "garnish": "тёртый шоколад",
@@ -10601,7 +10610,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "New Orleans restaurant Tujague's claims its owner Philibert Guichet invented the Grasshopper in 1918 for a competition in New York. It peaked in the 1950s and '60s, especially in the American Midwest, where a \"grown-up\" ice cream version was common. It's a pale green dessert in a glass that tastes like mint chocolate.",
+     "description": "New Orleans restaurant Tujague's claims its owner Philibert Guichet invented the Grasshopper in 1918 for a competition in New York. It peaked in the 1950s and '60s, especially in the American Midwest, where a “grown-up” ice cream version was common. It's a pale green dessert in a glass that tastes like mint chocolate.",
      "garnish": "mint leaf (optional)",
      "origin": "USA, New Orleans",
      "creator": "Philibert Guichet (Tujague's)"
@@ -10734,7 +10743,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Warm the glass, dissolve the sugar in hot coffee, add the whiskey and gently float the cream over a spoon. Do not stir.",
-     "description": "Chef Joe Sheridan created the drink in 1943 at the Foynes flying-boat terminal to warm up frozen transatlantic passengers; asked whether it was Brazilian coffee, he replied, \"No, it's Irish.\" In 1952 journalist Stanton Delaplane brought the recipe to the Buena Vista in San Francisco, which still makes thousands a day. The key is to sip the hot coffee and whiskey through a layer of cool cream.",
+     "description": "Chef Joe Sheridan created the drink in 1943 at the Foynes flying-boat terminal to warm up frozen transatlantic passengers; asked whether it was Brazilian coffee, he replied, “No, it's Irish.” In 1952 journalist Stanton Delaplane brought the recipe to the Buena Vista in San Francisco, which still makes thousands a day. The key is to sip the hot coffee and whiskey through a layer of cool cream.",
      "garnish": "—",
      "origin": "Ireland, Foynes",
      "creator": "Joe Sheridan"
@@ -10787,6 +10796,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Скотч"
+     ],
+     "alt": [
+      "Бурбон"
      ]
     },
     {
@@ -10834,7 +10846,9 @@ window.BAR_DATA = {
      "unit": "по вкусу",
      "optional": false,
      "canon": [
-      "Гвоздика",
+      "Гвоздика"
+     ],
+     "alt": [
       "Корица"
      ]
     }
@@ -10850,7 +10864,7 @@ window.BAR_DATA = {
      },
      "id": "hot_toddy_tea",
      "name_ru": "Тодди на чае",
-     "name_en": "Hot Toddy (на чае)",
+     "name_en": "Hot Toddy (with tea)",
      "ingredients": "Виски 50 мл; Мёд 15 мл; Сок лимона 15 мл; Горячий чёрный чай 120 мл",
      "method": "билд",
      "glass": "кружка",
@@ -10862,7 +10876,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Dissolve the honey in hot water, add the whisky and lemon juice, and garnish with spices.",
-     "description": "The toddy has been known since the 18th century; the name probably came from India, where \"toddy\" meant fermented palm sap. In Britain and Ireland, hot whisky with honey, lemon and water became the classic folk remedy for colds. It's a warming, aromatic drink, and the spices can be varied to taste.",
+     "description": "The toddy has been known since the 18th century; the name probably came from India, where “toddy” meant fermented palm sap. In Britain and Ireland, hot whisky with honey, lemon and water became the classic folk remedy for colds. It's a warming, aromatic drink, and the spices can be varied to taste.",
      "garnish": "lemon wheel studded with cloves, cinnamon stick",
      "origin": "Scotland / Ireland"
     }
@@ -10914,6 +10928,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Коньяк / бренди"
+     ],
+     "alt": [
+      "Тёмный ром"
      ]
     },
     {
@@ -10982,7 +10999,7 @@ window.BAR_DATA = {
      "i18n": {
       "en": {
        "ingredients": "Dark rum 30 ml; Cognac 30 ml; Egg batter (eggs beaten with sugar and spices) 2 tbsp; Hot milk 120 ml",
-       "difference": "A hot 19th-century eggnog (Pierce Egan, 1820s): the whipped egg \"batter\" is topped with hot milk and spirits.",
+       "difference": "A hot 19th-century eggnog (Pierce Egan, 1820s): the whipped egg “batter” is topped with hot milk and spirits.",
        "garnish": "nutmeg"
       }
      },
@@ -11065,6 +11082,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Медовый сироп"
+     ],
+     "alt": [
+      "Сахар"
      ]
     },
     {
@@ -11120,7 +11140,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Dry white wine 200 ml; Honey 15 ml; Orange and lemon (slices) 2 pc; Cinnamon, cardamom, star anise — to taste; Ginger (slices) 2 pc",
+       "ingredients": "Dry white wine 200 ml; Honey 15 ml; Orange and lemon (slices) 2 pcs; Cinnamon, cardamom, star anise — to taste; Ginger (slices) 2 pcs",
        "difference": "With white wine: lighter, paler and more citrusy; cardamom and ginger work best.",
        "garnish": "citrus slice"
       }
@@ -11138,7 +11158,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Red grape or cherry juice 200 ml; Orange (slices) 2 pc; Cinnamon, cloves, star anise — to taste; Lemon juice 10 ml",
+       "ingredients": "Red grape or cherry juice 200 ml; Orange (slices) 2 pcs; Cinnamon, cloves, star anise — to taste; Lemon juice 10 ml",
        "difference": "Made with grape (or cherry/cranberry) juice; honey usually isn't needed since the juice is already sweet.",
        "garnish": "orange slice"
       }
@@ -11175,7 +11195,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Heat the wine with the spices, orange and honey until almost boiling (do not boil), steep for 10 minutes and serve.",
-     "description": "Hot spiced wine was drunk as far back as ancient Rome, and medieval Europe knew it as hippocras. The German name Glühwein (\"glowing wine\") comes from the tradition of heating wine with red-hot iron. Today it is a symbol of the Christmas markets of Germany, Austria and Scandinavia (where its relative is called glögg) and a favorite winter drink in Russia. The main rule is never to let it boil, so the aroma doesn't evaporate.",
+     "description": "Hot spiced wine was drunk as far back as ancient Rome, and medieval Europe knew it as hippocras. The German name Glühwein (“glowing wine”) comes from the tradition of heating wine with red-hot iron. Today it is a symbol of the Christmas markets of Germany, Austria and Scandinavia (where its relative is called glögg) and a favorite winter drink in Russia. The main rule is never to let it boil, so the aroma doesn't evaporate.",
      "garnish": "orange slice, cinnamon stick",
      "origin": "Germany / Europe"
     }
@@ -11458,7 +11478,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The Jack Rose is made with applejack, the American apple brandy (Laird's is the oldest licensed distillery in the US), and was hugely fashionable in the early 20th century. The name is usually explained as \"jack\" from applejack plus the rose color from grenadine, though there are also legends about a gangster named Jack Rose. Hemingway mentions it in The Sun Also Rises. Today it's often made with Calvados.",
+     "description": "The Jack Rose is made with applejack, the American apple brandy (Laird's is the oldest licensed distillery in the US), and was hugely fashionable in the early 20th century. The name is usually explained as “jack” from applejack plus the rose color from grenadine, though there are also legends about a gangster named Jack Rose. Hemingway mentions it in The Sun Also Rises. Today it's often made with Calvados.",
      "garnish": "apple slice",
      "origin": "USA, New Jersey"
     }
@@ -11552,7 +11572,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "A drink of the 1920s–30s attributed to Harry MacElhone of Harry's New York Bar in Paris; another version says it originated at the Berkeley Hotel in London. It is a Sidecar with half the cognac replaced by white rum. The provocative name was once a nod to its use as an \"aperitif\" in certain notorious Parisian establishments.",
+     "description": "A drink of the 1920s–30s attributed to Harry MacElhone of Harry's New York Bar in Paris; another version says it originated at the Berkeley Hotel in London. It is a Sidecar with half the cognac replaced by white rum. The provocative name was once a nod to its use as an “aperitif” in certain notorious Parisian establishments.",
      "garnish": "lemon peel",
      "origin": "France, Paris",
      "creator": "Harry MacElhone (according to one version)"
@@ -11752,7 +11772,7 @@ window.BAR_DATA = {
   {
    "id": "brandy_crusta",
    "name_en": "Brandy Crusta",
-   "name_ru": "Брэнди краста",
+   "name_ru": "Бренди краста",
    "base_spirit": "коньяк/бренди",
    "method": "шейк",
    "glass": "небольшой винный бокал",
@@ -11862,7 +11882,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Rim the glass with sugar and line the inside with a spiral of peel; shake the ingredients with ice and strain.",
-     "description": "Italian bartender Joseph Santini created the Crusta in the 1850s at his New Orleans bar, the Jewel of the South. It was one of the first cocktails to use citrus and is considered a direct ancestor of the Sidecar and the Margarita. The name means \"crust\", after the sugar rim, and the long spiral of lemon peel inside the glass makes for a striking presentation.",
+     "description": "Italian bartender Joseph Santini created the Crusta in the 1850s at his New Orleans bar, the Jewel of the South. It was one of the first cocktails to use citrus and is considered a direct ancestor of the Sidecar and the Margarita. The name means “crust”, after the sugar rim, and the long spiral of lemon peel inside the glass makes for a striking presentation.",
      "garnish": "sugar rim, long lemon peel inside the glass",
      "origin": "USA, New Orleans",
      "creator": "Joseph Santini (Jewel of the South)"
@@ -12185,7 +12205,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Combine wine, brandy, juice, syrup and fruit and let steep in the fridge for a few hours; serve over ice, topped with soda.",
-     "description": "Sangria is a Spanish and Portuguese wine punch whose name comes from sangre, \"blood\", for its color. Mixtures of wine with fruit and spices have long existed, but sangria won worldwide fame after the 1964 World's Fair in New York. In the EU the name is protected: only a drink from Spain or Portugal can be called sangria. It's made by the pitcher for a crowd, and the recipe varies widely from home to home.",
+     "description": "Sangria is a Spanish and Portuguese wine punch whose name comes from sangre, “blood”, for its color. Mixtures of wine with fruit and spices have long existed, but sangria won worldwide fame after the 1964 World's Fair in New York. In the EU the name is protected: only a drink from Spain or Portugal can be called sangria. It's made by the pitcher for a crowd, and the recipe varies widely from home to home.",
      "garnish": "fruit from the pitcher",
      "origin": "Spain / Portugal"
     }
@@ -12363,7 +12383,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "A recipe from Harry Craddock's \"The Savoy Cocktail Book\" (1930) with three equal parts: gin, apricot liqueur and calvados. Despite the lack of citrus, the cocktail isn't cloying: the apple brandy and gin provide a dry backbone, while the apricot adds soft fruitiness. A good autumn digestif and an example of the spirit-forward cocktails of the interwar era.",
+     "description": "A recipe from Harry Craddock's “The Savoy Cocktail Book” (1930) with three equal parts: gin, apricot liqueur and calvados. Despite the lack of citrus, the cocktail isn't cloying: the apple brandy and gin provide a dry backbone, while the apricot adds soft fruitiness. A good autumn digestif and an example of the spirit-forward cocktails of the interwar era.",
      "garnish": "—",
      "origin": "UK, London",
      "creator": "Harry Craddock"
@@ -12540,7 +12560,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The Paradise first appears in American bartending books of the 1910s and made it into \"The Savoy Cocktail Book\" of 1930. Apricot liqueur and orange juice make it soft, sunny and fruity, while the gin holds the backbone. A simple cocktail that appeals to those just getting to know the classics.",
+     "description": "The Paradise first appears in American bartending books of the 1910s and made it into “The Savoy Cocktail Book” of 1930. Apricot liqueur and orange juice make it soft, sunny and fruity, while the gin holds the backbone. A simple cocktail that appeals to those just getting to know the classics.",
      "garnish": "orange peel",
      "origin": "USA / UK"
     }
@@ -12811,7 +12831,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The Golden Dream is credited to Raimundo Alvarez of the Old King Cole Lounge in Hialeah, Florida, who reportedly made it for Joan Crawford around 1960. Vanilla-anise Galliano, orange and cream give it a dessert-like flavor reminiscent of an orange creamsicle. A typical example of the mid-century \"cream\" cocktails.",
+     "description": "The Golden Dream is credited to Raimundo Alvarez of the Old King Cole Lounge in Hialeah, Florida, who reportedly made it for Joan Crawford around 1960. Vanilla-anise Galliano, orange and cream give it a dessert-like flavor reminiscent of an orange creamsicle. A typical example of the mid-century “cream” cocktails.",
      "garnish": "—",
      "origin": "USA, Florida",
      "creator": "Raimundo Alvarez (Old King Cole Lounge)"
@@ -12893,7 +12913,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "A popular story says the Cardinale appeared in Rome in the 1950s for a cardinal who wanted a drier Negroni. Dry vermouth and less Campari make it resemble a Dry Martini with a bitter edge. The deep red colour lives up to the name, like a cardinal's robes.",
+     "description": "A popular story says the Cardinale appeared in Rome in the 1950s for a cardinal who wanted a drier Negroni. Dry vermouth and less Campari make it resemble a Dry Martini with a bitter edge. The deep red color lives up to the name, like a cardinal's robes.",
      "garnish": "lemon peel",
      "origin": "Italy, Rome"
     }
@@ -13227,7 +13247,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice (if using egg white, dry shake first) and strain into a chilled glass.",
-     "description": "The cocktail was created around 2011 by New York bartenders Lynnette Marrero and Jim Meehan for Ilegal mezcal. It combines smoky mezcal with overproof rum and spicy falernum — a hybrid of the Daiquiri and tiki culture. The name plays on both the brand and the \"contraband\" past of mezcal, which for a long time was smuggled across the border unofficially.",
+     "description": "The cocktail was created around 2011 by New York bartenders Lynnette Marrero and Jim Meehan for Ilegal mezcal. It combines smoky mezcal with overproof rum and spicy falernum — a hybrid of the Daiquiri and tiki culture. The name plays on both the brand and the “contraband” past of mezcal, which for a long time was smuggled across the border unofficially.",
      "garnish": "—",
      "origin": "USA, New York",
      "creator": "Lynnette Marrero and Jim Meehan"
@@ -13279,6 +13299,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Бурбон"
+     ],
+     "alt": [
+      "Ржаной виски"
      ]
     },
     {
@@ -13762,7 +13785,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "The recipe was published by Hugo Ensslin in 1916 and named after the Irish county; the song \"It's a Long Way to Tipperary\" was popular at the time. It's a relative of the Bijou, but made with Irish whiskey: a smooth malty spirit, sweet vermouth and herbal Chartreuse. One of the few classic stirred cocktails built on Irish whiskey.",
+     "description": "The recipe was published by Hugo Ensslin in 1916 and named after the Irish county; the song “It's a Long Way to Tipperary” was popular at the time. It's a relative of the Bijou, but made with Irish whiskey: a smooth malty spirit, sweet vermouth and herbal Chartreuse. One of the few classic stirred cocktails built on Irish whiskey.",
      "garnish": "orange zest",
      "origin": "USA, New York",
      "creator": "Hugo Ensslin"
@@ -13951,7 +13974,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The Yellow Bird is a mid-20th-century Caribbean cocktail whose name is linked to the popular Haitian song \"Yellow Bird\". Vanilla-anise Galliano and orange liqueur turn a rum sour bright yellow and aromatic. It exists in many versions, often with added juices.",
+     "description": "The Yellow Bird is a mid-20th-century Caribbean cocktail whose name is linked to the popular Haitian song “Yellow Bird”. Vanilla-anise Galliano and orange liqueur turn a rum sour bright yellow and aromatic. It exists in many versions, often with added juices.",
      "garnish": "—",
      "origin": "Caribbean"
     }
@@ -14413,7 +14436,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The cocktail is named after the silent film Blood and Sand (1922), starring Rudolph Valentino as a bullfighter, and was first printed in \"The Savoy Cocktail Book.\" The red cherry liqueur and orange juice symbolize the blood and sand of the arena. One of the few classic cocktails pairing Scotch with orange; sweet, fruity and smooth.",
+     "description": "The cocktail is named after the silent film Blood and Sand (1922), starring Rudolph Valentino as a bullfighter, and was first printed in “The Savoy Cocktail Book.” The red cherry liqueur and orange juice symbolize the blood and sand of the arena. One of the few classic cocktails pairing Scotch with orange; sweet, fruity and smooth.",
      "garnish": "orange zest",
      "origin": "UK, London"
     }
@@ -14589,7 +14612,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Rinse the glass with absinthe; stir the rest with ice and strain.",
-     "description": "The recipe was described by gourmet and traveler Charles Baker in \"The Gentleman's Companion\" (1939), recalling an evening in Havana in 1933. The name refers to the rallying cry of the Spanish–American War after the battleship Maine exploded in Havana harbor in 1898. It is a Manhattan with cherry liqueur and absinthe: dark, aromatic and complex.",
+     "description": "The recipe was described by gourmet and traveler Charles Baker in “The Gentleman's Companion” (1939), recalling an evening in Havana in 1933. The name refers to the rallying cry of the Spanish–American War after the battleship Maine exploded in Havana harbor in 1898. It is a Manhattan with cherry liqueur and absinthe: dark, aromatic and complex.",
      "garnish": "cocktail cherry",
      "origin": "Cuba, Havana",
      "creator": "Charles H. Baker"
@@ -14874,7 +14897,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour Scotch and juice into an ice-filled glass and top up with ginger beer.",
-     "description": "The drink is named after Broadway opera singer Mamie Taylor, who, according to legend, asked for \"something light\" after a boat trip in 1899. In the early 20th century the Mamie Taylor was hugely popular in America, long before the Moscow Mule came along. Scotch, lime and ginger make a simple, refreshing, slightly smoky highball.",
+     "description": "The drink is named after Broadway opera singer Mamie Taylor, who, according to legend, asked for “something light” after a boat trip in 1899. In the early 20th century the Mamie Taylor was hugely popular in America, long before the Moscow Mule came along. Scotch, lime and ginger make a simple, refreshing, slightly smoky highball.",
      "garnish": "lime wedge",
      "origin": "USA"
     }
@@ -15216,7 +15239,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The recipe was printed in London's \"Café Royal Cocktail Book\" (1937); the name is probably linked to the expression \"twisting the lion's tail\" — provoking the British. Jamaican allspice liqueur gives the bourbon sour spicy notes of clove, cinnamon and nutmeg. It was revived in the 2000s along with the return of allspice dram to the market.",
+     "description": "The recipe was printed in London's “Café Royal Cocktail Book” (1937); the name is probably linked to the expression “twisting the lion's tail” — provoking the British. Jamaican allspice liqueur gives the bourbon sour spicy notes of clove, cinnamon and nutmeg. It was revived in the 2000s along with the return of allspice dram to the market.",
      "garnish": "—",
      "origin": "UK, London"
     }
@@ -15436,6 +15459,7 @@ window.BAR_DATA = {
     "бар"
    ],
    "extra": [
+    "шот",
     "пиво",
     "рабочий класс",
     "пара"
@@ -15475,7 +15499,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Serve a shot of whiskey alongside a beer, or drop the shot into the beer and drink.",
-     "description": "The Boilermaker is an American working-class tradition: a shot of whiskey with a beer chaser. The name is linked to boilermakers, workers who stopped by the bar after a shift for a quick, cheap drink. Today many bars offer \"boilermakers\" as thoughtful pairings of a specific whiskey and beer style.",
+     "description": "The Boilermaker is an American working-class tradition: a shot of whiskey with a beer chaser. The name is linked to boilermakers, workers who stopped by the bar after a shift for a quick, cheap drink. Today many bars offer “boilermakers” as thoughtful pairings of a specific whiskey and beer style.",
      "garnish": "—",
      "origin": "USA"
     }
@@ -15581,7 +15605,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the bourbon, Cointreau and bitters into a flute, stir and top up with champagne.",
-     "description": "The cocktail is named after the Seelbach Hotel in Louisville. In 1995 bartender Adam Seger presented it as a \"lost 1917 recipe\", and the story was repeated for decades until he admitted he had made it up. Legend aside, it is an excellent celebratory drink: bourbon, orange liqueur, a generous dose of bitters and champagne.",
+     "description": "The cocktail is named after the Seelbach Hotel in Louisville. In 1995 bartender Adam Seger presented it as a “lost 1917 recipe”, and the story was repeated for decades until he admitted he had made it up. Legend aside, it is an excellent celebratory drink: bourbon, orange liqueur, a generous dose of bitters and champagne.",
      "garnish": "orange peel",
      "origin": "USA, Louisville",
      "creator": "Adam Seger"
@@ -15746,7 +15770,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The Blinker appeared in Patrick Gavin Duffy's The Official Mixer's Manual (1934), where it was made with grenadine. Cocktail historian Ted Haigh, studying the recipe, suggested swapping the grenadine for raspberry syrup, and that is how it became popular. Rye whiskey, grapefruit and raspberry give it a tart, berry-driven and slightly bitter flavour.",
+     "description": "The Blinker appeared in Patrick Gavin Duffy's The Official Mixer's Manual (1934), where it was made with grenadine. Cocktail historian Ted Haigh, studying the recipe, suggested swapping the grenadine for raspberry syrup, and that is how it became popular. Rye whiskey, grapefruit and raspberry give it a tart, berry-driven and slightly bitter flavor.",
      "garnish": "grapefruit twist",
      "origin": "USA"
     }
@@ -16123,7 +16147,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Rinse the glass with Angostura (or add it), then pour in chilled gin or stir with ice.",
-     "description": "Pink Gin was the drink of 19th-century Royal Navy officers: Angostura was used as a remedy for seasickness and stomach troubles, and gin made it more pleasant. A few drops of bitters tint the gin pale pink. Today \"pink gin\" also refers to sweet pink berry gins, but the classic is this dry, spicy mix.",
+     "description": "Pink Gin was the drink of 19th-century Royal Navy officers: Angostura was used as a remedy for seasickness and stomach troubles, and gin made it more pleasant. A few drops of bitters tint the gin pale pink. Today “pink gin” also refers to sweet pink berry gins, but the classic is this dry, spicy mix.",
      "garnish": "lemon twist (optional)",
      "origin": "UK"
     }
@@ -16301,7 +16325,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The cocktail was published in the \"Café Royal Cocktail Book\" (1937) and named after the luxury 20th Century Limited train between New York and Chicago. Gin, Lillet and crème de cacao sounds like an odd combination, but with lemon it achieves a remarkable balance: fresh and citrusy with a light chocolate finish.",
+     "description": "The cocktail was published in the “Café Royal Cocktail Book” (1937) and named after the luxury 20th Century Limited train between New York and Chicago. Gin, Lillet and crème de cacao sounds like an odd combination, but with lemon it achieves a remarkable balance: fresh and citrusy with a light chocolate finish.",
      "garnish": "lemon zest",
      "origin": "UK, London",
      "creator": "C. A. Tuck"
@@ -16395,7 +16419,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "Paul Harrington created the Jasmine around 1990 in California and later included it in his book Cocktail: The Drinks Bible for the 21st Century. Despite the name, there is no jasmine in it: the drink tastes like grapefruit juice, although it is made from gin, Campari, Cointreau and lemon. It was one of the early \"new classics\".",
+     "description": "Paul Harrington created the Jasmine around 1990 in California and later included it in his book Cocktail: The Drinks Bible for the 21st Century. Despite the name, there is no jasmine in it: the drink tastes like grapefruit juice, although it is made from gin, Campari, Cointreau and lemon. It was one of the early “new classics”.",
      "garnish": "lemon twist",
      "origin": "USA, Berkeley",
      "creator": "Paul Harrington"
@@ -16952,7 +16976,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain over fresh ice.",
-     "description": "British bartender Wayne Collins came up with the White Negroni in 2001 at the VinExpo wine fair in Bordeaux, when he had no Campari or vermouth on hand. He used French Lillet Blanc and Suze, a bitter gentian-root aperitif. The result was a pale, floral, bitter cocktail, the most popular of the \"Negronis without the Negroni.\"",
+     "description": "British bartender Wayne Collins came up with the White Negroni in 2001 at the VinExpo wine fair in Bordeaux, when he had no Campari or vermouth on hand. He used French Lillet Blanc and Suze, a bitter gentian-root aperitif. The result was a pale, floral, bitter cocktail, the most popular of the “Negronis without the Negroni.”",
      "garnish": "lemon zest",
      "origin": "France, Bordeaux",
      "creator": "Wayne Collins"
@@ -17047,7 +17071,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake the gin, lime and syrup with ice, strain into an ice-filled glass and top up with ginger ale.",
-     "description": "The cocktail is named after the Broadway musical Florodora (1900), famous for its sextet of chorus girls. Legend has it that it was created at the Imperial Hotel bar at the request of one of the \"Florodora girls\". A pink, berry-and-ginger long drink that came back into fashion in the 2000s.",
+     "description": "The cocktail is named after the Broadway musical Florodora (1900), famous for its sextet of chorus girls. Legend has it that it was created at the Imperial Hotel bar at the request of one of the “Florodora girls”. A pink, berry-and-ginger long drink that came back into fashion in the 2000s.",
      "garnish": "raspberry, lime wedge",
      "origin": "USA, New York"
     }
@@ -17141,7 +17165,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake the liqueur, juice and syrup with ice, strain into the glass and top up with soda.",
-     "description": "Sloe gin is a British liqueur made from sloe berries steeped in gin with sugar. A fizz based on it was hugely popular in America in the early 20th century, and later, in the era of cheap imitations, came to be seen as a \"girly\" drink. With the return of quality sloe gins, the cocktail is back: tart, berry-driven, ruby-red and light.",
+     "description": "Sloe gin is a British liqueur made from sloe berries steeped in gin with sugar. A fizz based on it was hugely popular in America in the early 20th century, and later, in the era of cheap imitations, came to be seen as a “girly” drink. With the return of quality sloe gins, the cocktail is back: tart, berry-driven, ruby-red and light.",
      "garnish": "lemon wedge",
      "origin": "USA / UK"
     }
@@ -17519,7 +17543,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Flash blend with crushed ice and pour into a glass.",
-     "description": "Another Donn Beach creation from the World War II era: \"three dots and a dash\" is the letter V (for Victory) in Morse code. The garnish echoes the symbol: three cherries and a pineapple chunk on a pick. Rhum agricole, falernum and allspice create a spicy, complex tropical flavor; a well-known Chicago tiki bar is named after it.",
+     "description": "Another Donn Beach creation from the World War II era: “three dots and a dash” is the letter V (for Victory) in Morse code. The garnish echoes the symbol: three cherries and a pineapple chunk on a pick. Rhum agricole, falernum and allspice create a spicy, complex tropical flavor; a well-known Chicago tiki bar is named after it.",
      "garnish": "three cherries and a pineapple chunk on a pick",
      "origin": "USA, Hollywood",
      "creator": "Donn Beach (Don the Beachcomber)"
@@ -17626,7 +17650,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Flash-blend with crushed ice and pour into a glass (or a communal bowl for a group).",
-     "description": "Trader Vic popularised the Scorpion in the 1940s; he recalled being inspired by a drink he had tried in Hawaii. The Scorpion Bowl, a huge communal bowl with long straws, became especially famous. Rum, brandy, orange and almond orgeat make a fruity but deceptively strong punch.",
+     "description": "Trader Vic popularized the Scorpion in the 1940s; he recalled being inspired by a drink he had tried in Hawaii. The Scorpion Bowl, a huge communal bowl with long straws, became especially famous. Rum, brandy, orange and almond orgeat make a fruity but deceptively strong punch.",
      "garnish": "gardenia or orange slice",
      "origin": "USA, Oakland",
      "creator": "Trader Vic"
@@ -17756,7 +17780,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake everything except the sherry with ice, pour over crushed ice and float the sherry on top.",
-     "description": "Trader Vic joked about his Fog Cutter: \"After two of these, you won't even see the stuff.\" Three spirits (rum, brandy and gin) plus orange, lemon, orgeat and a sherry float. It's one of the major tiki classics, known for its strength and complex nutty aroma.",
+     "description": "Trader Vic joked about his Fog Cutter: “After two of these, you won't even see the stuff.” Three spirits (rum, brandy and gin) plus orange, lemon, orgeat and a sherry float. It's one of the major tiki classics, known for its strength and complex nutty aroma.",
      "garnish": "mint sprig",
      "origin": "USA, Oakland",
      "creator": "Trader Vic"
@@ -17795,7 +17819,7 @@ window.BAR_DATA = {
    "origin": "США, Голливуд",
    "year": "1940",
    "creator": "Донн Бич (Don the Beachcomber)",
-   "description": "Ранний коктейль Донна Бича 1940-х: замороженный «смузи» из рома, ананаса, мяты, лайма и мёда с каплей персикового ликёра. Название — типичная для тики ирония о том, что даже миссионер не устоит. Это одно из самых освежающих тики-блюд, ярко-зелёное от мяты.",
+   "description": "Ранний коктейль Донна Бича 1940-х: замороженный «смузи» из рома, ананаса, мяты, лайма и мёда с каплей персикового ликёра. Название — типичная для тики ирония о том, что даже миссионер не устоит. Это один из самых освежающих тики-напитков, ярко-зелёный от мяты.",
    "image": null,
    "ingredients": [
     {
@@ -17875,7 +17899,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Blend everything with a small scoop of crushed ice and pour into a glass.",
-     "description": "An early Donn Beach cocktail from the 1940s: a frozen \"smoothie\" of rum, pineapple, mint, lime and honey with a touch of peach liqueur. The name is classic tiki irony: even a missionary couldn't resist. It is one of the most refreshing tiki drinks, bright green from the mint.",
+     "description": "An early Donn Beach cocktail from the 1940s: a frozen “smoothie” of rum, pineapple, mint, lime and honey with a touch of peach liqueur. The name is classic tiki irony: even a missionary couldn't resist. It is one of the most refreshing tiki drinks, bright green from the mint.",
      "garnish": "mint sprig",
      "origin": "USA, Hollywood",
      "creator": "Donn Beach (Don the Beachcomber)"
@@ -18303,7 +18327,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "Gregor de Gruyther created the Nuclear Daiquiri in the mid-2000s at LAB bar in London. Overproof Jamaican white rum and green Chartreuse, both over 55% ABV, make it very potent, while falernum and lime keep it balanced. The vivid green color hints at the \"radioactive\" name.",
+     "description": "Gregor de Gruyther created the Nuclear Daiquiri in the mid-2000s at LAB bar in London. Overproof Jamaican white rum and green Chartreuse, both over 55% ABV, make it very potent, while falernum and lime keep it balanced. The vivid green color hints at the “radioactive” name.",
      "garnish": "—",
      "origin": "UK, London",
      "creator": "Gregor de Gruyther (LAB)"
@@ -18398,7 +18422,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the falernum, juice and rum over ice, stir and add Angostura on top.",
-     "description": "Corn 'n' Oil is an old Barbadian drink of rum and falernum, a local spiced syrup (or liqueur) with lime, clove and almond. The name is explained in various ways: either the dark rum over the falernum looks like crude oil over corn oil, or it is a nod to the biblical \"corn and oil\". Today it is made with black blackstrap rum.",
+     "description": "Corn 'n' Oil is an old Barbadian drink of rum and falernum, a local spiced syrup (or liqueur) with lime, clove and almond. The name is explained in various ways: either the dark rum over the falernum looks like crude oil over corn oil, or it is a nod to the biblical “corn and oil”. Today it is made with black blackstrap rum.",
      "garnish": "lime wedge",
      "origin": "Barbados"
     }
@@ -18731,7 +18755,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Blend with ice until smooth.",
-     "description": "The Batida (from the Portuguese for \"beaten\") is a Brazilian cocktail of cachaça, fruit and condensed milk. The most popular versions are passion fruit (batida de maracujá) and coconut (batida de coco). It is a creamy, sweet and very tropical drink sold on the beaches and in the bars of Rio.",
+     "description": "The Batida (from the Portuguese for “beaten”) is a Brazilian cocktail of cachaça, fruit and condensed milk. The most popular versions are passion fruit (batida de maracujá) and coconut (batida de coco). It is a creamy, sweet and very tropical drink sold on the beaches and in the bars of Rio.",
      "garnish": "—",
      "origin": "Brazil"
     }
@@ -19173,7 +19197,7 @@ window.BAR_DATA = {
    "origin": "Мексика, Текила",
    "year": "1961",
    "creator": "Дон Хавьер Дельгадо Корона (La Capilla)",
-   "description": "Батангу придумал дон Хавьер Дельгадо Корона в 1961 году в баре La Capilla в городе Текила, одном из старейших баров Мексики. Название — прозвище его друга. Особенность подачи: дон Хавьер размешивал напиток длинным ножом, которым до этого резал лаймы и прочие продукты. По сути это мексиканская Куба Либре с солёным ободком.",
+   "description": "Батангу придумал дон Хавьер Дельгадо Корона в 1961 году в баре La Capilla в городе Текила, одном из старейших баров Мексики. Название — прозвище его друга. Особенность подачи: дон Хавьер размешивал напиток длинным ножом, которым до этого резал лаймы и прочие продукты. По сути это мексиканская Куба Либре с соляным ободком.",
    "image": null,
    "ingredients": [
     {
@@ -19577,7 +19601,7 @@ window.BAR_DATA = {
    "origin": "Мексика, Халиско",
    "year": "1950",
    "creator": "",
-   "description": "Вампиро — мексиканский коктейль из штата Халиско, по сути смесь текилы со «сангритой» — пряным томатно-цитрусовым соком, который традиционно подают отдельно к текиле. Название — по кроваво-красному цвету. Острый, кисло-сладкий и солёный одновременно, это мексиканский ответ Кровавой Мэри.",
+   "description": "Вампиро — мексиканский коктейль из штата Халиско, по сути смесь текилы с «сангритой» — пряным томатно-цитрусовым соком, который традиционно подают отдельно к текиле. Название — по кроваво-красному цвету. Острый, кисло-сладкий и солёный одновременно, это мексиканский ответ Кровавой Мэри.",
    "image": null,
    "ingredients": [
     {
@@ -19750,7 +19774,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Build in an ice-filled glass and stir.",
-     "description": "The Brave Bull is the tequila sibling of the Black Russian, dating from the mid-20th century; the name plays on Mexican bullfighting. Tequila and coffee liqueur make a simple, sweet digestif in which agave's herbal notes set off the coffee. With cream it's called a Toro Bravo or \"White Bull\".",
+     "description": "The Brave Bull is the tequila sibling of the Black Russian, dating from the mid-20th century; the name plays on Mexican bullfighting. Tequila and coffee liqueur make a simple, sweet digestif in which agave's herbal notes set off the coffee. With cream it's called a Toro Bravo or “White Bull”.",
      "garnish": "lemon twist (optional)",
      "origin": "Mexico / USA"
     }
@@ -19856,7 +19880,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice, strain over fresh ice and top with a splash of soda if desired.",
-     "description": "Charles Baker described this cocktail in The Gentleman's Companion (1939), recalling a 1937 visit to La Cucaracha bar in Mexico City. Tequila, lime, pomegranate grenadine and a generous dose of Angostura give a sweet-and-sour, spicy and very balanced flavour. One of the oldest documented tequila cocktails.",
+     "description": "Charles Baker described this cocktail in The Gentleman's Companion (1939), recalling a 1937 visit to La Cucaracha bar in Mexico City. Tequila, lime, pomegranate grenadine and a generous dose of Angostura give a sweet-and-sour, spicy and very balanced flavor. One of the oldest documented tequila cocktails.",
      "garnish": "lime wedge",
      "origin": "Mexico, Mexico City",
      "creator": "La Cucaracha bar"
@@ -20080,7 +20104,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Rim the glass with salt and pour the vodka and juice into the glass with ice.",
-     "description": "The Salty Dog is a Greyhound with a salt rim that became popular in the 1950s; \"salty dog\" was slang for a sailor. The salt softens the bitterness of the grapefruit and brings out its sweetness. A simple, refreshing, very beachy highball. Made with gin, it is closer to the 1930s original and more herbal.",
+     "description": "The Salty Dog is a Greyhound with a salt rim that became popular in the 1950s; “salty dog” was slang for a sailor. The salt softens the bitterness of the grapefruit and brings out its sweetness. A simple, refreshing, very beachy highball. Made with gin, it is closer to the 1930s original and more herbal.",
      "garnish": "salt rim, grapefruit wedge",
      "origin": "USA"
     }
@@ -20135,7 +20159,7 @@ window.BAR_DATA = {
     {
      "name": "Клюквенный сок (морс)",
      "i18n": {
-      "en": "Cranberry juice (mors)"
+      "en": "Cranberry juice drink"
      },
      "amount": "120",
      "unit": "мл",
@@ -20458,7 +20482,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "The Appletini (or Apple Martini) appeared in 1996 at Lola's in West Hollywood, where bartender Adam Karsten was experimenting with apple schnapps. Bright green and sweet-and-sour, it became a symbol of the late-'90s and 2000s \"-tini\" craze; J.D. often drinks it on the TV series Scrubs.",
+     "description": "The Appletini (or Apple Martini) appeared in 1996 at Lola's in West Hollywood, where bartender Adam Karsten was experimenting with apple schnapps. Bright green and sweet-and-sour, it became a symbol of the late-'90s and 2000s “-tini” craze; J.D. often drinks it on the TV series Scrubs.",
      "garnish": "thin slice of green apple",
      "origin": "USA, West Hollywood",
      "creator": "Adam Karsten (Lola's)"
@@ -20975,7 +20999,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour pisco and juice into an ice-filled glass, top up with ginger ale and add a dash of bitters.",
-     "description": "The Chilcano is Peru's most popular highball, essentially a Pisco Buck with ginger ale. It's linked to Italian immigrants in Peru, who made a similar drink with grappa. By one account, the name comes from chilcano, a Peruvian fish soup also known as a \"reviving\" dish. Light, refreshing and floral.",
+     "description": "The Chilcano is Peru's most popular highball, essentially a Pisco Buck with ginger ale. It's linked to Italian immigrants in Peru, who made a similar drink with grappa. By one account, the name comes from chilcano, a Peruvian fish soup also known as a “reviving” dish. Light, refreshing and floral.",
      "garnish": "lime wedge",
      "origin": "Peru"
     }
@@ -21057,7 +21081,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "The first version of the Corpse Reviver from Harry Craddock's The Savoy Cocktail Book, meant for the morning or \"when steam and energy are needed\". Unlike the citrusy No. 2, this is a spirit-forward stirred drink: cognac, calvados and sweet vermouth. Warm, fruity and woody, it is closer to a brandy Manhattan.",
+     "description": "The first version of the Corpse Reviver from Harry Craddock's The Savoy Cocktail Book, meant for the morning or “when steam and energy are needed”. Unlike the citrusy No. 2, this is a spirit-forward stirred drink: cognac, calvados and sweet vermouth. Warm, fruity and woody, it is closer to a brandy Manhattan.",
      "garnish": "—",
      "origin": "UK, London",
      "creator": "Harry Craddock"
@@ -21352,7 +21376,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "Named after Paris's grand avenue, the cocktail was published in the 1920s–30s, including in \"The Savoy Cocktail Book\". It is a cognac sour with Chartreuse — essentially a Sidecar where the orange liqueur gives way to an herbal one. Elegant, French in spirit and highly aromatic.",
+     "description": "Named after Paris's grand avenue, the cocktail was published in the 1920s–30s, including in “The Savoy Cocktail Book”. It is a cognac sour with Chartreuse — essentially a Sidecar where the orange liqueur gives way to an herbal one. Elegant, French in spirit and highly aromatic.",
      "garnish": "lemon peel",
      "origin": "France, Paris"
     }
@@ -21717,7 +21741,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "The Adonis was created in New York in 1884 in honour of the Broadway musical Adonis, the first show to run more than 500 performances. Fino sherry and sweet vermouth make it a softer, sweeter sibling of the Bamboo. It is one of the best low-ABV aperitifs of the 19th century and a great match for olives and jamón.",
+     "description": "The Adonis was created in New York in 1884 in honor of the Broadway musical Adonis, the first show to run more than 500 performances. Fino sherry and sweet vermouth make it a softer, sweeter sibling of the Bamboo. It is one of the best low-ABV aperitifs of the 19th century and a great match for olives and jamón.",
      "garnish": "orange peel",
      "origin": "USA, New York",
      "creator": "Waldorf Hotel bar"
@@ -21878,7 +21902,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the wine and lemonade into an ice-filled glass.",
-     "description": "\"Summer red\" is an everyday Spanish drink that many Spaniards drink more often than sangria. It is associated with the Venta de Vargas in Córdoba in the early 20th century. Red wine with sparkling lemonade (or soda) makes a light, refreshing drink for hot days and tapas.",
+     "description": "“Summer red” is an everyday Spanish drink that many Spaniards drink more often than sangria. It is associated with the Venta de Vargas in Córdoba in the early 20th century. Red wine with sparkling lemonade (or soda) makes a light, refreshing drink for hot days and tapas.",
      "garnish": "lemon slice",
      "origin": "Spain, Córdoba",
      "creator": "Venta de Vargas (according to legend)"
@@ -21949,7 +21973,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Fill the glass halfway with stout and slowly top up with champagne over a bar spoon.",
-     "description": "The Black Velvet was created at Brooks's club in London in 1861, during the mourning for Prince Albert, when it was felt that even champagne should \"wear mourning\". Stout and champagne form a velvety mix with coffee and bready notes and a sparkling freshness. In Ireland it is often drunk at celebrations alongside oysters.",
+     "description": "The Black Velvet was created at Brooks's club in London in 1861, during the mourning for Prince Albert, when it was felt that even champagne should “wear mourning”. Stout and champagne form a velvety mix with coffee and bready notes and a sparkling freshness. In Ireland it is often drunk at celebrations alongside oysters.",
      "garnish": "—",
      "origin": "UK, London",
      "creator": "Bartender at Brooks's Club"
@@ -22174,7 +22198,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Light beer 250 ml; Lemonade (British, carbonated) 250 ml",
+       "ingredients": "Pale lager 250 ml; Lemonade (British, carbonated) 250 ml",
        "difference": "The British and French sibling of the radler; in Britain it's often made with ginger beer (ginger shandy).",
        "garnish": "—"
       }
@@ -22193,7 +22217,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour equal parts beer and lemonade into a glass.",
-     "description": "The Radler (German for \"cyclist\") is linked to Bavarian innkeeper Franz Kugler, who, according to legend, stretched his dwindling beer with lemonade for a crowd of cyclists in 1922. In Britain a similar drink is called a shandy. It's a light, refreshing and very low-alcohol beer cocktail.",
+     "description": "The Radler (German for “cyclist”) is linked to Bavarian innkeeper Franz Kugler, who, according to legend, stretched his dwindling beer with lemonade for a crowd of cyclists in 1922. In Britain a similar drink is called a shandy. It's a light, refreshing and very low-alcohol beer cocktail.",
      "garnish": "lemon wedge",
      "origin": "Germany, Bavaria",
      "creator": "Franz Xaver Kugler"
@@ -22232,7 +22256,7 @@ window.BAR_DATA = {
    "origin": "Великобритания",
    "year": "1980",
    "creator": "",
-   "description": "Снейкбайт — британская смесь лагера и сидра, популярная в студенческих барах с 1980-х; с чёрносмородиновым сиропом он называется Snakebite & Black. У него репутация коварного напитка, и некоторые пабы отказывались его наливать. Сладковатый, яблочно-солодовый и шипучий.",
+   "description": "Снейкбайт — британская смесь лагера и сидра, популярная в студенческих барах с 1980-х; с черносмородиновым сиропом он называется Snakebite & Black. У него репутация коварного напитка, и некоторые пабы отказывались его наливать. Сладковатый, яблочно-солодовый и шипучий.",
    "image": null,
    "ingredients": [
     {
@@ -22464,7 +22488,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a chilled glass.",
-     "description": "Jean-Paul Bourguignon created the cocktail in 1984 at Mietta's restaurant in Melbourne. Equal parts Midori, Cointreau and lemon make a sweet-and-sour drink the colour of pale jade. It became one of the calling cards of 1980s Australian bartending and one of the few classics in which Midori tastes genuinely balanced.",
+     "description": "Jean-Paul Bourguignon created the cocktail in 1984 at Mietta's restaurant in Melbourne. Equal parts Midori, Cointreau and lemon make a sweet-and-sour drink the color of pale jade. It became one of the calling cards of 1980s Australian bartending and one of the few classics in which Midori tastes genuinely balanced.",
      "garnish": "melon slice",
      "origin": "Australia, Melbourne",
      "creator": "Jean-Paul Bourguignon (Mietta's)"
@@ -22530,6 +22554,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Имбирный эль"
+     ],
+     "alt": [
+      "Лимонад"
      ]
     },
     {
@@ -22573,8 +22600,8 @@ window.BAR_DATA = {
    "variations": [],
    "i18n": {
     "en": {
-     "instructions": "Fill the glass with ice and fruit, add the Pimm's and top up with lemonade or ginger ale.",
-     "description": "James Pimm, owner of a London oyster bar, created a gin-based herbal and spiced \"cup\" in the 1820s–40s that was served with fruit. Today Pimm's is Britain's quintessential summer drink and an integral part of Wimbledon, where it is served by the hundreds of thousands of glasses. Cucumber, strawberries and mint are the obligatory \"salad\" in the glass.",
+     "instructions": "Fill the glass with ice and fruit, add the Pimm's and top up with the lemon-lime soda or ginger ale.",
+     "description": "James Pimm, owner of a London oyster bar, created a gin-based herbal and spiced “cup” in the 1820s–40s that was served with fruit. Today Pimm's is Britain's quintessential summer drink and an integral part of Wimbledon, where it is served by the hundreds of thousands of glasses. Cucumber, strawberries and mint are the obligatory “salad” in the glass.",
      "garnish": "cucumber, strawberry, mint, orange",
      "origin": "UK, London",
      "creator": "James Pimm"
@@ -22945,7 +22972,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour into a glass with ice and stir.",
-     "description": "The Fuzzy Navel appeared in the 1980s, when DeKuyper Peachtree schnapps became a best-seller in the US. \"Fuzzy\" comes from the peach's velvety skin, \"navel\" from the navel orange. A very sweet, simple highball; with vodka it's called a Hairy Navel, and with Champagne a Fuzzy Navel Royale.",
+     "description": "The Fuzzy Navel appeared in the 1980s, when DeKuyper Peachtree schnapps became a best-seller in the US. “Fuzzy” comes from the peach's velvety skin, “navel” from the navel orange. A very sweet, simple highball; with vodka it's called a Hairy Navel, and with Champagne a Fuzzy Navel Royale.",
      "garnish": "orange slice",
      "origin": "USA"
     }
@@ -23028,7 +23055,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Whisk the sorbet with the vodka until creamy, slowly add the prosecco and pour.",
-     "description": "The Sgroppino is a Venetian dessert drink of lemon sorbet, vodka and prosecco, served between courses or at the end of a meal. The name is linked to the dialect word sgropar, \"to untie (a knot)\", meaning to settle the stomach after eating. It is creamy, citrusy and sparkling all at once.",
+     "description": "The Sgroppino is a Venetian dessert drink of lemon sorbet, vodka and prosecco, served between courses or at the end of a meal. The name is linked to the dialect word sgropar, “to untie (a knot)”, meaning to settle the stomach after eating. It is creamy, citrusy and sparkling all at once.",
      "garnish": "lemon zest, mint",
      "origin": "Italy, Venice"
     }
@@ -23243,7 +23270,7 @@ window.BAR_DATA = {
    "origin": "США, Беверли-Хиллз",
    "year": "1930",
    "creator": "",
-   "description": "Самый известный безалкогольный коктейль назван в честь юной звезды кино 1930-х Ширли Темпл. Его происхождение приписывают ресторанам Chasen's в Беверли-Хиллз или гонолулскому Royal Hawaiian; сама актриса говорила, что напиток кажется ей слишком сладким. Вариант с колой называют Roy Rogers.",
+   "description": "Самый известный безалкогольный коктейль назван в честь юной звезды кино 1930-х Ширли Темпл. Его происхождение приписывают ресторану Chasen's в Беверли-Хиллз или гонолулскому Royal Hawaiian; сама актриса говорила, что напиток кажется ей слишком сладким. Вариант с колой называют Roy Rogers.",
    "image": null,
    "ingredients": [
     {
@@ -23411,6 +23438,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Медовый сироп"
+     ],
+     "alt": [
+      "Сахар"
      ]
     },
     {
@@ -23430,7 +23460,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Dissolve honey in hot water, add rum and lemon juice, and garnish with spices.",
-     "description": "In 1740, Admiral Edward Vernon ordered that sailors' daily rum ration be diluted with water to curb drunkenness. The admiral was nicknamed Old Grog after his coat of coarse grogram cloth, and the drink became \"grog\". Lemon juice against scurvy and sugar were added later; in modern Europe, grog means hot rum with water, honey and spices.",
+     "description": "In 1740, Admiral Edward Vernon ordered that sailors' daily rum ration be diluted with water to curb drunkenness. The admiral was nicknamed Old Grog after his coat of coarse grogram cloth, and the drink became “grog”. Lemon juice against scurvy and sugar were added later; in modern Europe, grog means hot rum with water, honey and spices.",
      "garnish": "lemon wheel, cinnamon",
      "origin": "Royal Navy",
      "creator": "Admiral Edward Vernon"
@@ -23583,7 +23613,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Warm the liqueur with the brandy (do not boil), pour into a mug and top with whipped cream.",
-     "description": "The Bombardino is a hot drink from Italian ski resorts, said to come from Livigno in Lombardy. Its creator, warming up frozen skiers, mixed hot egg liqueur with brandy, and one guest exclaimed, \"It's a bomb!\" Creamy, warming and very rich, it's Italy's quintessential après-ski.",
+     "description": "The Bombardino is a hot drink from Italian ski resorts, said to come from Livigno in Lombardy. Its creator, warming up frozen skiers, mixed hot egg liqueur with brandy, and one guest exclaimed, “It's a bomb!” Creamy, warming and very rich, it's Italy's quintessential après-ski.",
      "garnish": "whipped cream, cinnamon",
      "origin": "Italy, Livigno"
     }
@@ -23665,7 +23695,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Drink a little beer from the bottle, then pour the Aperol and lemon juice straight into the neck.",
-     "description": "The Spaghett is a tongue-in-cheek \"poor man's Aperol Spritz\" that took off on the American internet in the late 2010s: Aperol and lemon poured straight into a bottle of light lager. The name plays on Aperol's Italian character. A bittersweet, citrusy beer that by the 2020s had even made it onto the menus of serious cocktail bars.",
+     "description": "The Spaghett is a tongue-in-cheek “poor man's Aperol Spritz” that took off on the American internet in the late 2010s: Aperol and lemon poured straight into a bottle of light lager. The name plays on Aperol's Italian character. A bittersweet, citrusy beer that by the 2020s had even made it onto the menus of serious cocktail bars.",
      "garnish": "—",
      "origin": "USA"
     }
@@ -24015,7 +24045,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "Vincenzo Errico created the Red Hook in 2004 at Milk & Honey, naming it after the Brooklyn neighborhood. Bittersweet Punt e Mes vermouth and maraschino turn the Manhattan into a darker, cherry-tinged and spicier drink; it's the best known of the \"Brooklyn neighborhood\" cocktails.",
+     "description": "Vincenzo Errico created the Red Hook in 2004 at Milk & Honey, naming it after the Brooklyn neighborhood. Bittersweet Punt e Mes vermouth and maraschino turn the Manhattan into a darker, cherry-tinged and spicier drink; it's the best known of the “Brooklyn neighborhood” cocktails.",
      "garnish": "cocktail cherry",
      "origin": "USA, New York",
      "creator": "Vincenzo Errico (Milk & Honey)"
@@ -24122,7 +24152,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "Another Brooklyn-neighbourhood Manhattan, from Michael McIlroy of Milk & Honey (2006). Yellow Chartreuse brings a honeyed, herbal sweetness, making the drink softer and more aromatic than the original.",
+     "description": "Another Brooklyn-neighborhood Manhattan, from Michael McIlroy of Milk & Honey (2006). Yellow Chartreuse brings a honeyed, herbal sweetness, making the drink softer and more aromatic than the original.",
      "garnish": "lemon peel",
      "origin": "USA, New York",
      "creator": "Michael McIlroy (Milk & Honey)"
@@ -24216,7 +24246,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "Chad Solomon's 2006 twist on the Brooklyn cocktail, with Amer Picon swapped for the artichoke amaro Cynar. Dry, slightly bitter and herbal, it belongs to the renaissance-era series of New York \"neighborhood\" cocktails.",
+     "description": "Chad Solomon's 2006 twist on the Brooklyn cocktail, with Amer Picon swapped for the artichoke amaro Cynar. Dry, slightly bitter and herbal, it belongs to the renaissance-era series of New York “neighborhood” cocktails.",
      "garnish": "lemon zest",
      "origin": "USA, New York",
      "creator": "Chad Solomon"
@@ -24299,7 +24329,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain into a chilled glass.",
-     "description": "Audrey Saunders named this Manhattan with the artichoke amaro Cynar after New York's Italian neighbourhood. Cynar adds earthy bitterness and herbal depth, making the drink an excellent digestif.",
+     "description": "Audrey Saunders named this Manhattan with the artichoke amaro Cynar after New York's Italian neighborhood. Cynar adds earthy bitterness and herbal depth, making the drink an excellent digestif.",
      "garnish": "cocktail cherry",
      "origin": "USA, New York",
      "creator": "Audrey Saunders (Pegu Club)"
@@ -24713,7 +24743,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Dry shake, then shake with ice, strain and top up with soda.",
-     "description": "A morning fizz from 1880s American bartending manuals, intended to \"restore\" the drinker after a party. Scotch, citrus, egg white and a drop of absinthe with soda make a frothy, refreshing and surprisingly complex drink.",
+     "description": "A morning fizz from 1880s American bartending manuals, intended to “restore” the drinker after a party. Scotch, citrus, egg white and a drop of absinthe with soda make a frothy, refreshing and surprisingly complex drink.",
      "garnish": "—",
      "origin": "USA"
     }
@@ -24818,7 +24848,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Dry shake, then shake with ice and strain.",
-     "description": "A recipe from The Savoy Cocktail Book: Craddock joked that it would \"either cure rattlesnake bite, or kill rattlesnakes, or make you see them\". In essence it is a rye Whiskey Sour with a dash of absinthe.",
+     "description": "A recipe from The Savoy Cocktail Book: Craddock joked that it would “either cure rattlesnake bite, or kill rattlesnakes, or make you see them”. In essence it is a rye Whiskey Sour with a dash of absinthe.",
      "garnish": "—",
      "origin": "UK, London"
     }
@@ -25006,7 +25036,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain over a large cube.",
-     "description": "At the New York speakeasy PDT, Don Lee infused bourbon with the fat of Benton's smoked bacon and sweetened it with maple syrup. This cocktail is what made fat-washing popular: a smoky, salty \"breakfast\" Old Fashioned.",
+     "description": "At the New York speakeasy PDT, Don Lee infused bourbon with the fat of Benton's smoked bacon and sweetened it with maple syrup. This cocktail is what made fat-washing popular: a smoky, salty “breakfast” Old Fashioned.",
      "garnish": "orange twist",
      "origin": "USA, New York",
      "creator": "Don Lee (PDT)"
@@ -25234,7 +25264,7 @@ window.BAR_DATA = {
    "origin": "США, Нью-Йорк",
    "year": "2007",
    "creator": "Шон Малдун (Dead Rabbit)",
-   "description": "Коктейль из семьи «Maid» сауэров с огурцом, созданных барменами нью-йоркских Milk & Honey/Little Branch и популяризированных Шоном Малдуном. Ирландский виски, бузина и огурец дают светлый, цветочный и очень свежий сауэр.",
+   "description": "Коктейль из семьи сауэров «Maid» с огурцом, созданных барменами нью-йоркских Milk & Honey/Little Branch и популяризированных Шоном Малдуном. Ирландский виски, бузина и огурец дают светлый, цветочный и очень свежий сауэр.",
    "image": null,
    "ingredients": [
     {
@@ -25516,6 +25546,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Ржаной виски"
+     ],
+     "alt": [
+      "Канадский виски"
      ]
     },
     {
@@ -25727,6 +25760,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Апельсиновый кюрасао"
+     ],
+     "alt": [
+      "Шартрез"
      ]
     },
     {
@@ -26062,7 +26098,7 @@ window.BAR_DATA = {
    "variations": [],
    "i18n": {
     "en": {
-     "instructions": "Shake whiskey, liqueur, juice and syrup, strain over ice and top up with lemonade.",
+     "instructions": "Shake whiskey, liqueur, juice and syrup, strain over ice and top up with the lemon-lime soda.",
      "description": "The drink was created around 1980 by Tony Mason, a restaurant owner in Huntsville, Alabama; the name refers to Lynchburg, the town where Jack Daniel's is made. Mason later sued Jack Daniel's for using the recipe in its advertising. Sweet, citrusy and very summery.",
      "garnish": "lemon wedge",
      "origin": "USA, Alabama",
@@ -26146,7 +26182,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the whiskey into an ice-filled glass and top up with cola.",
-     "description": "Whiskey and cola is one of the most ordered highballs in the world; bars often call it by the whiskey brand, as in \"Jack and Coke\". The caramel notes of cola pair easily with vanilla-rich bourbon, and a lemon or lime wedge freshens it up.",
+     "description": "Whiskey and cola is one of the most ordered highballs in the world; bars often call it by the whiskey brand, as in “Jack and Coke”. The caramel notes of cola pair easily with vanilla-rich bourbon, and a lemon or lime wedge freshens it up.",
      "garnish": "lemon or lime wedge",
      "origin": "USA"
     }
@@ -26266,6 +26302,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Ирландский виски"
+     ],
+     "alt": [
+      "Бурбон"
      ]
     },
     {
@@ -26391,7 +26430,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain.",
-     "description": "The Abbey is a cocktail from \"The Savoy Cocktail Book\": gin, Lillet, orange juice and a dash of bitters. Pale, citrusy and very much an aperitif, it is a relative of the Bronx but softer thanks to the wine.",
+     "description": "The Abbey is a cocktail from “The Savoy Cocktail Book”: gin, Lillet, orange juice and a dash of bitters. Pale, citrusy and very much an aperitif, it is a relative of the Bronx but softer thanks to the wine.",
      "garnish": "cocktail cherry",
      "origin": "UK, London"
     }
@@ -26426,7 +26465,7 @@ window.BAR_DATA = {
    "origin": "Великобритания",
    "year": "1900",
    "creator": "",
-   "description": "«It» — сокращение от Italian, итальянского сладкого вермута. Джин и ит пили в британских пабах начала XX века, часто комнатной температуры. Это упрощённый Мартинез без мараскино и биттера — сладкий, травяной и простой.",
+   "description": "«It» — сокращение от Italian, итальянского сладкого вермута. Джин и ит пили в британских пабах начала XX века, часто комнатной температуры. Это упрощённый Мартинес без мараскино и биттера — сладкий, травяной и простой.",
    "image": null,
    "ingredients": [
     {
@@ -26694,7 +26733,7 @@ window.BAR_DATA = {
    "origin": "США, Нью-Йорк",
    "year": "1895",
    "creator": "Джордж Капплер",
-   "description": "Рецепт Джорджа Капплера 1895 года: мартини 50/50 на старом томе с ложкой Бенедиктина. Медово-травяной оттенок ликёра делает напиток мягче и ароматнее классического мартини той эпохи.",
+   "description": "Рецепт Джорджа Капплера 1895 года: мартини 50/50 на джине Old Tom с ложкой Бенедиктина. Медово-травяной оттенок ликёра делает напиток мягче и ароматнее классического мартини той эпохи.",
    "image": null,
    "ingredients": [
     {
@@ -27613,7 +27652,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice (the jam will dissolve) and double strain.",
-     "description": "Sasha Petraske created the Cosmonaut for Milk & Honey: a gin sour sweetened not with syrup but with a spoonful of raspberry jam. It is a simple recipe that is easy to make at home, and the jam gives rich berry flavour and texture.",
+     "description": "Sasha Petraske created the Cosmonaut for Milk & Honey: a gin sour sweetened not with syrup but with a spoonful of raspberry jam. It is a simple recipe that is easy to make at home, and the jam gives rich berry flavor and texture.",
      "garnish": "—",
      "origin": "USA, New York",
      "creator": "Sasha Petraske"
@@ -27720,7 +27759,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Muddle the cucumber, add the rest, shake with ice and double strain.",
-     "description": "The Eastside is a Southside with cucumber, credited to George Delgado of New York's Libation (mid-2000s). Cucumber and mint make the gin sour even cooler and \"greener\"; it is one of the best summer cocktails.",
+     "description": "The Eastside is a Southside with cucumber, credited to George Delgado of New York's Libation (mid-2000s). Cucumber and mint make the gin sour even cooler and “greener”; it is one of the best summer cocktails.",
      "garnish": "cucumber slice",
      "origin": "USA, New York",
      "creator": "George Delgado"
@@ -27940,6 +27979,18 @@ window.BAR_DATA = {
      "canon": [
       "Ангостура"
      ]
+    },
+    {
+     "name": "Соль",
+     "i18n": {
+      "en": "Salt"
+     },
+     "amount": "1",
+     "unit": "щепотка",
+     "optional": false,
+     "canon": [
+      "Соль"
+     ]
     }
    ],
    "variations": [],
@@ -28064,7 +28115,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain.",
-     "description": "Dick Bradsell created the Wibble in 1999 for Plymouth Gin. Two gins, regular and sloe, with grapefruit and blackberry make a berry-forward, bittersweet citrus cocktail; the name is British slang for \"to wobble\".",
+     "description": "Dick Bradsell created the Wibble in 1999 for Plymouth Gin. Two gins, regular and sloe, with grapefruit and blackberry make a berry-forward, bittersweet citrus cocktail; the name is British slang for “to wobble”.",
      "garnish": "lemon twist",
      "origin": "UK, London",
      "creator": "Dick Bradsell"
@@ -28346,7 +28397,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour into an ice-filled glass and stir.",
-     "description": "This most basic highball of gin and citrus juice became famous thanks to Snoop Dogg's song \"Gin and Juice\" (1994). There is no strict recipe: most often it is orange juice, grapefruit juice or a mix. Refreshing and very easy to make.",
+     "description": "This most basic highball of gin and citrus juice became famous thanks to Snoop Dogg's song “Gin and Juice” (1994). There is no strict recipe: most often it is orange juice, grapefruit juice or a mix. Refreshing and very easy to make.",
      "garnish": "orange slice",
      "origin": "USA"
     }
@@ -28440,7 +28491,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain over fresh ice.",
-     "description": "Stephen Cole created the Bitter Giuseppe at The Violet Hour in Chicago, making artichoke amaro Cynar the base of the cocktail. It is an \"inverted\" Manhattan where the liqueur matters more than the spirit: bitter, herbal and yet low in alcohol.",
+     "description": "Stephen Cole created the Bitter Giuseppe at The Violet Hour in Chicago, making artichoke amaro Cynar the base of the cocktail. It is an “inverted” Manhattan where the liqueur matters more than the spirit: bitter, herbal and yet low in alcohol.",
      "garnish": "lemon peel",
      "origin": "USA, Chicago",
      "creator": "Stephen Cole (The Violet Hour)"
@@ -28910,7 +28961,7 @@ window.BAR_DATA = {
      "description": "Jeff Berry, tiki's foremost historian, created the Ancient Mariner in 1994, inspired by old Donn Beach recipes. Two rums, lime, grapefruit and allspice dram make a spiced, balanced tiki drink. The name comes from Coleridge's poem.",
      "garnish": "mint sprig, lime wheel",
      "origin": "USA",
-     "creator": "Jeff \"Beachbum\" Berry"
+     "creator": "Jeff “Beachbum” Berry"
     }
    }
   },
@@ -29731,7 +29782,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain.",
-     "description": "The Periodista (\"journalist\") is a cocktail of Cuban origin that was especially embraced in Boston, where it became a local classic. Rum, orange and apricot liqueurs with lime make a fruity, lively sour.",
+     "description": "The Periodista (“journalist”) is a cocktail of Cuban origin that was especially embraced in Boston, where it became a local classic. Rum, orange and apricot liqueurs with lime make a fruity, lively sour.",
      "garnish": "—",
      "origin": "Cuba / USA, Boston"
     }
@@ -29955,7 +30006,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Blend with crushed ice and pour into the glass.",
-     "description": "A famous 1930s tiki drink by Donn Beach that long remained a mystery because of its secret \"gardenia mix\" of honey, butter and spices. The result is a velvety, honeyed and spiced rum drink, traditionally served in a tall glass of a distinctive shape.",
+     "description": "A famous 1930s tiki drink by Donn Beach that long remained a mystery because of its secret “gardenia mix” of honey, butter and spices. The result is a velvety, honeyed and spiced rum drink, traditionally served in a tall glass of a distinctive shape.",
      "garnish": "orchid flower",
      "origin": "USA, Hollywood",
      "creator": "Donn Beach (Don the Beachcomber)"
@@ -30067,6 +30118,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Чай"
+     ],
+     "alt": [
+      "Вода"
      ]
     }
    ],
@@ -30207,7 +30261,7 @@ window.BAR_DATA = {
    "origin": "Куба, Сантьяго",
    "year": "1939",
    "creator": "",
-   "description": "Описан Чарльзом Бейкером в «The Gentleman's Companion» (1939), который пробовал его на Кубе, в Сантьяго. Дайкири на дроблёном льду с флоатом жёлтого шартреза — медово-травяной и очень свежий.",
+   "description": "Описан в «The Gentleman's Companion» (1939) Чарльзом Бейкером, который пробовал его на Кубе, в Сантьяго. Дайкири на дроблёном льду с флоатом жёлтого шартреза — медово-травяной и очень свежий.",
    "image": null,
    "ingredients": [
     {
@@ -30642,7 +30696,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice (or mix in a bowl) and dust with nutmeg.",
-     "description": "Rum punch is one of the oldest mixed drinks: British sailors probably brought the word \"punch\" itself back from India in the 17th century. In Jamaica it is made by the rule \"one of sour, two of sweet, three of strong, four of weak\". Every bar and every family has its own recipe.",
+     "description": "Rum punch is one of the oldest mixed drinks: British sailors probably brought the word “punch” itself back from India in the 17th century. In Jamaica it is made by the rule “one of sour, two of sweet, three of strong, four of weak”. Every bar and every family has its own recipe.",
      "garnish": "nutmeg, lime",
      "origin": "Jamaica"
     }
@@ -30869,6 +30923,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Белый ром"
+     ],
+     "alt": [
+      "Золотой ром"
      ]
     },
     {
@@ -31149,7 +31206,7 @@ window.BAR_DATA = {
    "variations": [],
    "i18n": {
     "en": {
-     "instructions": "Muddle the strawberries in the bottom of the glass; separately blend the rest with ice and pour on top so the strawberry \"flows\" up like lava.",
+     "instructions": "Muddle the strawberries in the bottom of the glass; separately blend the rest with ice and pour on top so the strawberry “flows” up like lava.",
      "description": "The Lava Flow is a Hawaiian resort cocktail: strawberry purée at the bottom rises through the white coconut-banana mix like volcanic lava. A creamy, sweet and very showy alternative to the Piña Colada.",
      "garnish": "pineapple wedge",
      "origin": "USA, Hawaii"
@@ -31361,7 +31418,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and pour over crushed ice.",
-     "description": "Jeremy Oertel made Campari the main spirit of the Mai Tai, with only half a measure of Jamaican rum. The result is a bright red, bitter and nutty tiki drink that became an example of the \"bitter as base\" idea popular in the 2010s.",
+     "description": "Jeremy Oertel made Campari the main spirit of the Mai Tai, with only half a measure of Jamaican rum. The result is a bright red, bitter and nutty tiki drink that became an example of the “bitter as base” idea popular in the 2010s.",
      "garnish": "mint sprig, lime",
      "origin": "USA, New York",
      "creator": "Jeremy Oertel (Dutch Kills)"
@@ -32690,7 +32747,7 @@ window.BAR_DATA = {
    "variations": [],
    "i18n": {
     "en": {
-     "instructions": "Shake the vodka, liqueur, juice and syrup, strain over ice and top up with lemonade.",
+     "instructions": "Shake the vodka, liqueur, juice and syrup, strain over ice and top up with the lemon-lime soda.",
      "description": "Electric Lemonade is a bright blue party cocktail: vodka, blue curaçao, lemon and soda. A relative of the Blue Lagoon but with fresh lemon juice; sweet, tart and very eye-catching in the glass.",
      "garnish": "lemon wedge",
      "origin": "USA"
@@ -33296,7 +33353,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain.",
-     "description": "The Metropolitan is a 19th-century \"brandy Manhattan\" known from the books of George Kappeler and others. Cognac instead of rye makes the drink softer, fruitier and rounder.",
+     "description": "The Metropolitan is a 19th-century “brandy Manhattan” known from the books of George Kappeler and others. Cognac instead of rye makes the drink softer, fruitier and rounder.",
      "garnish": "lemon twist",
      "origin": "USA, New York"
     }
@@ -33789,7 +33846,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Dry shake, then shake with ice and strain.",
-     "description": "A curiosity of cocktail history: Jerry Thomas's Coffee Cocktail (1887) contains neither coffee nor bitters. It is named for its colour and foam, which look like coffee with milk. Port, cognac and egg make a creamy dessert flip.",
+     "description": "A curiosity of cocktail history: Jerry Thomas's Coffee Cocktail (1887) contains neither coffee nor bitters. It is named for its color and foam, which look like coffee with milk. Port, cognac and egg make a creamy dessert flip.",
      "garnish": "grated nutmeg",
      "origin": "USA",
      "creator": "Jerry Thomas"
@@ -33963,7 +34020,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain.",
-     "description": "El Capitán is a Peruvian \"pisco Manhattan\", invented according to legend by army captains in the Andes who warmed themselves with a mix of pisco and vermouth. Floral pisco with vermouth makes a light, aromatic stirred cocktail.",
+     "description": "El Capitán is a Peruvian “pisco Manhattan”, invented according to legend by army captains in the Andes who warmed themselves with a mix of pisco and vermouth. Floral pisco with vermouth makes a light, aromatic stirred cocktail.",
      "garnish": "olive or twist",
      "origin": "Peru"
     }
@@ -34028,7 +34085,7 @@ window.BAR_DATA = {
      ]
     },
     {
-     "name": "Молоко или сгущённое молоко",
+     "name": "Молоко или концентрированное молоко",
      "i18n": {
       "en": "Milk or evaporated milk"
      },
@@ -34336,7 +34393,7 @@ window.BAR_DATA = {
    "origin": "Франция / Великобритания",
    "year": "1910",
    "creator": "",
-   "description": "Дюбонне — французский ароматизированный вино-аперитив с хиной. Смесь его с джином называют Zaza; в Британии это был любимый аперитив королевы-матери, а затем и королевы Елизаветы II. Фруктовый, слегка горький и элегантный.",
+   "description": "Дюбонне — французский ароматизированный винный аперитив с хиной. Смесь его с джином называют Zaza; в Британии это был любимый аперитив королевы-матери, а затем и королевы Елизаветы II. Фруктовый, слегка горький и элегантный.",
    "image": null,
    "ingredients": [
     {
@@ -34380,7 +34437,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain (or serve on the rocks).",
-     "description": "Dubonnet is a French aromatised wine aperitif with quinine. Mixed with gin it is called a Zaza; in Britain it was the favourite aperitif of the Queen Mother and later of Queen Elizabeth II. Fruity, slightly bitter and elegant.",
+     "description": "Dubonnet is a French aromatised wine aperitif with quinine. Mixed with gin it is called a Zaza; in Britain it was the favorite aperitif of the Queen Mother and later of Queen Elizabeth II. Fruity, slightly bitter and elegant.",
      "garnish": "lemon peel",
      "origin": "France / UK"
     }
@@ -34462,7 +34519,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the wine and Campari over ice and top up with soda.",
-     "description": "The Bicicletta (\"bicycle\") is a Lombard aperitif of white wine, Campari and soda. According to legend, the name comes from old men who drank at the bar and then wobbled home on their bicycles. It's the great-grandfather of today's popular spritz.",
+     "description": "The Bicicletta (“bicycle”) is a Lombard aperitif of white wine, Campari and soda. According to legend, the name comes from old men who drank at the bar and then wobbled home on their bicycles. It's the great-grandfather of today's popular spritz.",
      "garnish": "lemon or orange slice",
      "origin": "Italy, Lombardy"
     }
@@ -34500,7 +34557,7 @@ window.BAR_DATA = {
    "origin": "Франция, Бордо",
    "year": "2011",
    "creator": "Компания Lillet",
-   "description": "Лилле-тоник стал популярен в 2010-х благодаря кампании бренда Lillet. Белый вино-аперитив из Бордо с цитрусово-цветочным характером и горький тоник — лёгкая альтернатива джин-тонику с меньшей крепостью.",
+   "description": "Лилле-тоник стал популярен в 2010-х благодаря кампании бренда Lillet. Белый винный аперитив из Бордо с цитрусово-цветочным характером и горький тоник — лёгкая альтернатива джин-тонику с меньшей крепостью.",
    "image": null,
    "ingredients": [
     {
@@ -34878,6 +34935,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Лимонад"
+     ],
+     "alt": [
+      "Содовая"
      ]
     },
     {
@@ -35709,6 +35769,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Молоко"
+     ],
+     "alt": [
+      "Сливки"
      ]
     }
    ],
@@ -35779,6 +35842,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Шампанское"
+     ],
+     "alt": [
+      "Игристое вино"
      ]
     },
     {
@@ -35798,7 +35864,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the liqueur over ice, top up with sparkling wine and soda, and stir gently.",
-     "description": "St-Germain elderflower liqueur, launched by Robert Cooper in 2007, was used so often by bartenders that it earned the nickname \"bartender's ketchup\". The brand's signature drink, a spritz with sparkling wine and soda, is floral, light and very summery.",
+     "description": "St-Germain elderflower liqueur, launched by Robert Cooper in 2007, was used so often by bartenders that it earned the nickname “bartender's ketchup”. The brand's signature drink, a spritz with sparkling wine and soda, is floral, light and very summery.",
      "garnish": "lemon twist",
      "origin": "France / USA",
      "creator": "Robert Cooper (St-Germain)"
@@ -36264,7 +36330,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain over ice.",
-     "description": "The Orange Whip became famous thanks to The Blues Brothers (1980), where John Candy asks for \"three orange whips\". Vodka and rum with orange juice and cream taste like orange ice cream.",
+     "description": "The Orange Whip became famous thanks to The Blues Brothers (1980), where John Candy asks for “three orange whips”. Vodka and rum with orange juice and cream taste like orange ice cream.",
      "garnish": "orange slice",
      "origin": "USA"
     }
@@ -36481,7 +36547,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Heat the cognac with the liqueur, spices, zest and sugar, flame it and douse with hot coffee.",
-     "description": "Café brûlot (\"burnt coffee\") is a New Orleans tradition associated with Antoine's restaurant in the late 19th century. Spiced cognac is set alight in a silver bowl and then extinguished with hot coffee: a showy digestif with aromas of citrus and spice.",
+     "description": "Café brûlot (“burnt coffee”) is a New Orleans tradition associated with Antoine's restaurant in the late 19th century. Spiced cognac is set alight in a silver bowl and then extinguished with hot coffee: a showy digestif with aromas of citrus and spice.",
      "garnish": "citrus peel",
      "origin": "USA, New Orleans",
      "creator": "Antoine's restaurant"
@@ -36624,6 +36690,10 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Граппа"
+     ],
+     "alt": [
+      "Самбука",
+      "Коньяк / бренди"
      ]
     }
    ],
@@ -36695,6 +36765,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Херес"
+     ],
+     "alt": [
+      "Коньяк / бренди"
      ]
     },
     {
@@ -36890,6 +36963,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Лимонад"
+     ],
+     "alt": [
+      "Тоник"
      ]
     }
    ],
@@ -36998,7 +37074,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Serve three shot glasses (green: lime, white: tequila, red: sangrita) and sip from each in turn.",
-     "description": "The Bandera (\"flag\") is a Mexican way of serving tequila in three shot glasses in the colors of the national flag: lime juice, tequila and spicy tomato-citrus sangrita. They're sipped in turn, alternating between them.",
+     "description": "The Bandera (“flag”) is a Mexican way of serving tequila in three shot glasses in the colors of the national flag: lime juice, tequila and spicy tomato-citrus sangrita. They're sipped in turn, alternating between them.",
      "garnish": "—",
      "origin": "Mexico"
     }
@@ -37146,8 +37222,8 @@ window.BAR_DATA = {
    "variations": [],
    "i18n": {
     "en": {
-     "instructions": "Pour the coffee liqueur and carefully float a \"head\" of cream liqueur on top.",
-     "description": "This shot looks like a miniature pint of Guinness: dark coffee liqueur below and a white creamy \"head\" on top. Popular in Irish pubs around the world, especially on St. Patrick's Day.",
+     "instructions": "Pour the coffee liqueur and carefully float a “head” of cream liqueur on top.",
+     "description": "This shot looks like a miniature pint of Guinness: dark coffee liqueur below and a white creamy “head” on top. Popular in Irish pubs around the world, especially on St. Patrick's Day.",
      "garnish": "—",
      "origin": "Ireland"
     }
@@ -37229,14 +37305,14 @@ window.BAR_DATA = {
      "i18n": {
       "en": {
        "ingredients": "Peach schnapps 20 ml; Irish cream liqueur (Baileys) 5 ml; Blue curaçao 3 drops; Grenadine 3 drops",
-       "difference": "A drop of blue curaçao turns the \"brain\" green-blue, like an alien's.",
+       "difference": "A drop of blue curaçao turns the “brain” green-blue, like an alien's.",
        "garnish": "—"
       }
      },
      "id": "alien_brain_hemorrhage",
      "name_ru": "Инопланетное кровоизлияние",
      "name_en": "Alien Brain Hemorrhage",
-     "ingredients": "Персиковый шнапс 20 мл; Сливочный ликёр (Baileys) 5 мл; Блю кюрасао 3 капля; Гренадин 3 капля",
+     "ingredients": "Персиковый шнапс 20 мл; Сливочный ликёр (Baileys) 5 мл; Блю кюрасао 3 капли; Гренадин 3 капли",
      "method": "лэйеринг (слои)",
      "glass": "шот",
      "garnish": "—",
@@ -37396,7 +37472,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour whiskey and cream liqueur into a shot glass, drop it into half a pint of stout and down it before the liqueur curdles.",
-     "description": "A \"bomb\" shot of Irish whiskey and cream liqueur dropped into stout. In the US it was long known by a name referencing the conflict in Northern Ireland, which many bars and the Irish themselves consider offensive, so today it's more often called the Irish Slammer.",
+     "description": "A “bomb” shot of Irish whiskey and cream liqueur dropped into stout. In the US it was long known by a name referencing the conflict in Northern Ireland, which many bars and the Irish themselves consider offensive, so today it's more often called the Irish Slammer.",
      "garnish": "—",
      "origin": "USA",
      "creator": "Charles Oberg (by one account)"
@@ -37655,7 +37731,7 @@ window.BAR_DATA = {
      },
      "id": "kalashnikov_mix",
      "name_ru": "Калашников смешанный",
-     "name_en": "Kalashnikov (смешанный)",
+     "name_en": "Kalashnikov (mixed)",
      "ingredients": "Водка-цитрон 30 мл; Сок лимона 10 мл; Кофейный ликёр 10 мл",
      "method": "шейк",
      "glass": "шот",
@@ -38105,7 +38181,7 @@ window.BAR_DATA = {
    "variations": [],
    "i18n": {
     "en": {
-     "instructions": "Layer over a spoon: coconut liqueur, Cointreau, blue curaçao; drip Baileys on top so it curdles into a \"jellyfish\".",
+     "instructions": "Layer over a spoon: coconut liqueur, Cointreau, blue curaçao; drip Baileys on top so it curdles into a “jellyfish”.",
      "description": "The Medusa is a showy shot from Russian bars: clear and blue layers of orange and coconut liqueurs into which cream liqueur is dripped, curdling into jellyfish tentacles. It is downed in one through a straw or straight from the glass.",
      "garnish": "—",
      "origin": "Russia"
@@ -38236,6 +38312,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Ирландский виски"
+     ],
+     "alt": [
+      "Бурбон"
      ]
     },
     {
@@ -38870,7 +38949,7 @@ window.BAR_DATA = {
    "origin": "США",
    "year": "1990",
    "creator": "",
-   "description": "Этот шот — вкусовая иллюзия: фундучный ликёр с ванильной водкой, закушенные лимоном с сахаром, во рту дают ощущение шоколадного торта, хотя шоколада в нём нет.",
+   "description": "Этот шот — вкусовая иллюзия: фундуковый ликёр с ванильной водкой, закушенные лимоном с сахаром, во рту дают ощущение шоколадного торта, хотя шоколада в нём нет.",
    "image": null,
    "ingredients": [
     {
@@ -39086,7 +39165,7 @@ window.BAR_DATA = {
    "variations": [],
    "i18n": {
     "en": {
-     "instructions": "Shake the whiskey, schnapps and juice, strain into a shot glass and drop it into a glass of energy drink.",
+     "instructions": "Shake the whisky, schnapps and juice, strain into a shot glass and drop it into a glass of energy drink.",
      "description": "A 'bomb' in the style of the Jägerbomb, but with a Royal Flush shot (Canadian whisky, peach schnapps, cranberry) dropped into an energy drink. Popular in Las Vegas bars and at parties.",
      "garnish": "—",
      "origin": "USA, Las Vegas"
@@ -39582,7 +39661,7 @@ window.BAR_DATA = {
      "i18n": {
       "en": {
        "ingredients": "Tennessee whiskey 10 ml; Scotch 10 ml; Bourbon 10 ml; Tequila (Jose Cuervo) 10 ml",
-       "difference": "Jose Cuervo tequila is added to the Three Wise Men as the fourth \"horseman\".",
+       "difference": "Jose Cuervo tequila is added to the Three Wise Men as the fourth “horseman”.",
        "garnish": "—"
       }
      },
@@ -39668,7 +39747,7 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Sambuca 40 ml; Coffee beans 3 pc",
+       "ingredients": "Sambuca 40 ml; Coffee beans 3 pcs",
        "difference": "The sambuca is lit in a snifter, which is then covered with a palm to put out the flame and create a vacuum; you drink it and inhale the vapors through a straw.",
        "garnish": "—"
       }
@@ -39767,7 +39846,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain into a small glass.",
-     "description": "The Snaquiri (snack + daiquiri) is a one-sip mini Daiquiri that bartenders around the world pour for each other as a greeting. Rum, lime and sugar in miniature: arguably the most \"industry\" shot there is.",
+     "description": "The Snaquiri (snack + daiquiri) is a one-sip mini Daiquiri that bartenders around the world pour for each other as a greeting. Rum, lime and sugar in miniature: arguably the most “industry” shot there is.",
      "garnish": "—",
      "origin": "USA / UK"
     }
@@ -39836,7 +39915,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Drink a shot of Fernet and chase it with ginger beer.",
-     "description": "In San Francisco bars, a shot of Fernet with a ginger beer chaser is the unofficial \"bartender's handshake\", poured for fellow bartenders and regulars. Bitter, minty and herbal, it is considered a good digestif.",
+     "description": "In San Francisco bars, a shot of Fernet with a ginger beer chaser is the unofficial “bartender's handshake”, poured for fellow bartenders and regulars. Bitter, minty and herbal, it is considered a good digestif.",
      "garnish": "—",
      "origin": "USA, San Francisco"
     }
@@ -39954,7 +40033,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Layer one bar spoon at a time, strictly in order of decreasing density: from grenadine to cognac.",
-     "description": "The Pousse-Café (\"coffee pusher\") is a 19th-century French digestif of several liqueurs layered in different colors. It's the forerunner of all layered shots, from the B-52 to the Hiroshima; recipes vary, but what matters is the order of density.",
+     "description": "The Pousse-Café (“coffee pusher”) is a 19th-century French digestif of several liqueurs layered in different colors. It's the forerunner of all layered shots, from the B-52 to the Hiroshima; recipes vary, but what matters is the order of density.",
      "garnish": "—",
      "origin": "France / USA"
     }
@@ -40035,7 +40114,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Layer: mint, cream, orange.",
-     "description": "A layered shot in the colours of the Irish flag: green, white and orange. Especially popular on St Patrick's Day. The order of the layers matters: the heavy crème de menthe goes at the bottom, the light orange liqueur on top.",
+     "description": "A layered shot in the colors of the Irish flag: green, white and orange. Especially popular on St. Patrick's Day. The order of the layers matters: the heavy crème de menthe goes at the bottom, the light orange liqueur on top.",
      "garnish": "—",
      "origin": "Ireland / USA"
     }
@@ -40495,7 +40574,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the Galliano, then hot coffee on top, then a layer of cream.",
-     "description": "A warm shot popular in Sweden since the 1980s: cold vanilla Galliano, hot coffee and a layer of cream. A contrast of temperatures and flavours, like a mini Irish Coffee.",
+     "description": "A warm shot popular in Sweden since the 1980s: cold vanilla Galliano, hot coffee and a layer of cream. A contrast of temperatures and flavors, like a mini Irish Coffee.",
      "garnish": "—",
      "origin": "Sweden"
     }
@@ -40562,8 +40641,8 @@ window.BAR_DATA = {
    "variations": [],
    "i18n": {
     "en": {
-     "instructions": "Pour the Licor 43 and carefully layer the cream \"foam\" on top.",
-     "description": "This shot looks like a tiny glass of beer: golden vanilla-citrus Licor 43 topped with a cream \"head.\" Popular in the Netherlands, Belgium and Spain, it's often ordered for photos, since from a distance it's almost indistinguishable from the real thing.",
+     "instructions": "Pour the Licor 43 and carefully layer the cream “foam” on top.",
+     "description": "This shot looks like a tiny glass of beer: golden vanilla-citrus Licor 43 topped with a cream “head.” Popular in the Netherlands, Belgium and Spain, it's often ordered for photos, since from a distance it's almost indistinguishable from the real thing.",
      "garnish": "—",
      "origin": "Spain / Netherlands"
     }
@@ -40632,7 +40711,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Lay two chopsticks across a glass of beer and rest a shot of sake on them; bang the table so the shot drops into the beer, then down it in one.",
-     "description": "The Sake Bomb is an American (not Japanese) sushi-bar tradition: a shot of sake balanced on chopsticks over beer drops in when the table is struck. It is often accompanied by a chorus of \"Ichi, ni, san — sake bomb!\".",
+     "description": "The Sake Bomb is an American (not Japanese) sushi-bar tradition: a shot of sake balanced on chopsticks over beer drops in when the table is struck. It is often accompanied by a chorus of “Ichi, ni, san — sake bomb!”.",
      "garnish": "—",
      "origin": "USA"
     }
@@ -40713,7 +40792,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Mix the beer with the orange juice, drop in a shot of amaretto and drink in one go.",
-     "description": "The Lunchbox is a \"bomb\" shot for people who don't like beer: orange juice softens it, and amaretto makes it taste like an orange cookie. Popular in American college bars.",
+     "description": "The Lunchbox is a “bomb” shot for people who don't like beer: orange juice softens it, and amaretto makes it taste like an orange cookie. Popular in American college bars.",
      "garnish": "—",
      "origin": "USA"
     }
@@ -40784,7 +40863,7 @@ window.BAR_DATA = {
      "i18n": {
       "en": {
        "ingredients": "Vodka 45 ml; Iced tea 90 ml; Lemonade 90 ml",
-       "difference": "A \"grown-up\" Arnold Palmer with vodka, named after golfer John Daly.",
+       "difference": "A “grown-up” Arnold Palmer with vodka, named after golfer John Daly.",
        "garnish": "lemon"
       }
      },
@@ -41107,7 +41186,7 @@ window.BAR_DATA = {
      "id": "raspberry_lime_rickey",
      "name_ru": "Малиновый лайм рики",
      "name_en": "Raspberry Lime Rickey",
-     "ingredients": "Сок лайма 30 мл; Малиновый сироп 22.5 мл; Содовая 150 мл",
+     "ingredients": "Сок лайма 30 мл; Малиновый сироп 22,5 мл; Содовая 150 мл",
      "method": "билд",
      "glass": "хайбол",
      "garnish": "малина, лайм",
@@ -41302,6 +41381,7 @@ window.BAR_DATA = {
     "ужин"
    ],
    "extra": [
+    "шот",
     "безалкогольный",
     "мексика",
     "к текиле"
@@ -41379,7 +41459,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Mix and chill; serve in a shot glass alongside tequila.",
-     "description": "Sangrita (\"little blood\") is a traditional Mexican chaser for tequila from Jalisco. It was originally made with Seville orange juice, pomegranate and chili; today it is usually made with tomato and orange juices. It is served in a separate shot glass — for example, as part of a Bandera.",
+     "description": "Sangrita (“little blood”) is a traditional Mexican chaser for tequila from Jalisco. It was originally made with Seville orange juice, pomegranate and chili; today it is usually made with tomato and orange juices. It is served in a separate shot glass — for example, as part of a Bandera.",
      "garnish": "—",
      "origin": "Mexico, Jalisco"
     }
@@ -41556,8 +41636,8 @@ window.BAR_DATA = {
     {
      "i18n": {
       "en": {
-       "ingredients": "Lemon juice 45 ml; Simple syrup 30 ml; Mint leaves 10 pc; Club soda 150 ml",
-       "difference": "With muddled mint; the basic \"lemonade\" at many Russian cafés.",
+       "ingredients": "Lemon juice 45 ml; Simple syrup 30 ml; Mint leaves 10 pcs; Club soda 150 ml",
+       "difference": "With muddled mint; the basic “lemonade” at many Russian cafés.",
        "garnish": "mint"
       }
      },
@@ -41770,19 +41850,19 @@ window.BAR_DATA = {
      },
      "id": "tarkhun_cocktail",
      "name_ru": "Тархун с джином",
-     "name_en": "Tarkhun cocktail (с водкой или джином)",
-     "ingredients": "Джин или водка 45 мл; Свежий эстрагон 4 веточка; Сок лимона 22.5 мл; Сахарный сироп 22.5 мл; Содовая 90 мл",
+     "name_en": "Tarkhun Cocktail (vodka or gin)",
+     "ingredients": "Джин или водка 45 мл; Свежий эстрагон 4 веточки; Сок лимона 22,5 мл; Сахарный сироп 22,5 мл; Содовая 90 мл",
      "method": "шейк (мадл)",
      "glass": "хайбол",
      "garnish": "эстрагон",
      "strength": "лёгкий",
-     "difference": "Алкогольная версия тархунного лимонада — по духу близка к Гин Базил Смэшу."
+     "difference": "Алкогольная версия тархунного лимонада — по духу близка к Джин Базил Смэшу."
     }
    ],
    "i18n": {
     "en": {
      "instructions": "Muddle the tarragon with the syrup and juice, shake with ice, strain over ice and top up with soda.",
-     "description": "Tarragon lemonade was invented by Tbilisi pharmacist Mitrofan Lagidze in 1887, and in the USSR the green Tarkhun became one of the most recognisable sodas. The homemade version with fresh tarragon is herbal, with light anise notes, and very refreshing.",
+     "description": "Tarragon lemonade was invented by Tbilisi pharmacist Mitrofan Lagidze in 1887, and in the USSR the green Tarkhun became one of the most recognizable sodas. The homemade version with fresh tarragon is herbal, with light anise notes, and very refreshing.",
      "garnish": "tarragon sprig",
      "origin": "Georgia, Tbilisi",
      "creator": "Mitrofan Lagidze"
@@ -41868,13 +41948,13 @@ window.BAR_DATA = {
      "i18n": {
       "en": {
        "ingredients": "Water 150 ml; Honey 30 ml; Spices — to taste; Red wine or mead 60 ml",
-       "difference": "The historical \"boozy\" version with wine or mead.",
+       "difference": "The historical “boozy” version with wine or mead.",
        "garnish": "cinnamon"
       }
      },
      "id": "sbiten_hmelnoy",
      "name_ru": "Хмельной сбитень",
-     "name_en": "Sbiten (с алкоголем)",
+     "name_en": "Sbiten (alcoholic)",
      "ingredients": "Вода 150 мл; Мёд 30 мл; Пряности — по вкусу; Красное вино или медовуха 60 мл",
      "method": "нагрев",
      "glass": "кружка",
@@ -41949,6 +42029,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Содовая"
+     ],
+     "alt": [
+      "Тоник"
      ]
     },
     {
@@ -41968,7 +42051,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the aperitif over ice, top up with soda and garnish with orange.",
-     "description": "Italian non-alcoholic bitters such as Crodino (launched in 1965) and Sanbittèr make a ready-made base for an alcohol-free spritz. The bittersweet orange flavour and bubbles make it a proper aperitif without the alcohol.",
+     "description": "Italian non-alcoholic bitters such as Crodino (launched in 1965) and Sanbittèr make a ready-made base for an alcohol-free spritz. The bittersweet orange flavor and bubbles make it a proper aperitif without the alcohol.",
      "garnish": "orange slice, olive",
      "origin": "Italy"
     }
@@ -42074,7 +42157,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Blend everything until it reaches a sorbet-like consistency.",
-     "description": "Limonana (limon + nana, \"lemon\" and \"mint\") is a frozen mint lemonade popular in the Middle East. Blended with ice to a slush, it is bright green and a lifesaver in the heat.",
+     "description": "Limonana (limon + nana, “lemon” and “mint”) is a frozen mint lemonade popular in the Middle East. Blended with ice to a slush, it is bright green and a lifesaver in the heat.",
      "garnish": "mint sprig",
      "origin": "Israel / Middle East"
     }
@@ -42477,7 +42560,7 @@ window.BAR_DATA = {
    "origin": "Великобритания",
    "year": "1950",
    "creator": "",
-   "description": "Название отсылает к английскому детскому стишку «Oranges and lemons, say the bells of St. Clement's». Апельсиновый сок с горьким лимонадом — британский безалкогольный классик для пабов и семейных праздников.",
+   "description": "Название отсылает к английскому детскому стишку «Oranges and lemons, say the bells of St. Clement's». Апельсиновый сок с горьким лимонадом — британская безалкогольная классика для пабов и семейных праздников.",
    "image": null,
    "ingredients": [
     {
@@ -42509,7 +42592,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Build over ice.",
-     "description": "The name refers to the English nursery rhyme \"Oranges and lemons, say the bells of St. Clement's.\" Orange juice with bitter lemon is a British non-alcoholic classic for pubs and family occasions.",
+     "description": "The name refers to the English nursery rhyme “Oranges and lemons, say the bells of St. Clement's.” Orange juice with bitter lemon is a British non-alcoholic classic for pubs and family occasions.",
      "garnish": "orange and lemon slices",
      "origin": "UK"
     }
@@ -42615,7 +42698,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Muddle the cucumber and mint with the juice and syrup, shake with ice, strain over ice and top up with soda.",
-     "description": "The Cucumber Cooler is a modern alcohol-free \"spa drink\": cucumber, mint, lime and soda. Very cooling and light, it is close in spirit to an alcohol-free Eastside.",
+     "description": "The Cucumber Cooler is a modern alcohol-free “spa drink”: cucumber, mint, lime and soda. Very cooling and light, it is close in spirit to an alcohol-free Eastside.",
      "garnish": "cucumber ribbon, mint",
      "origin": "USA / Europe"
     }
@@ -42678,6 +42761,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Медовый сироп"
+     ],
+     "alt": [
+      "Кленовый сироп"
      ]
     },
     {
@@ -42709,7 +42795,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Mix the vinegar, honey and ginger, top up with water and serve over ice.",
-     "description": "Switchel, or \"haymaker's punch\", was drunk by American farmers in the 18th and 19th centuries during haying: water with vinegar, honey or molasses and ginger quenches thirst well. In the 2010s it returned as a trendy functional drink.",
+     "description": "Switchel, or “haymaker's punch”, was drunk by American farmers in the 18th and 19th centuries during haying: water with vinegar, honey or molasses and ginger quenches thirst well. In the 2010s it returned as a trendy functional drink.",
      "garnish": "lemon wedge",
      "origin": "USA, New England"
     }
@@ -42873,7 +42959,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour hot water over the hibiscus, steep, strain, sweeten and chill.",
-     "description": "Agua de Jamaica is a Mexican agua fresca made from hibiscus flowers, bright ruby and tart, similar to cranberry mors. It is served in every taquería; in Russia a similar drink is known as cold karkade.",
+     "description": "Agua de Jamaica is a Mexican agua fresca made from hibiscus flowers, bright ruby and tart, similar to a cranberry juice drink. It is served in every taquería; in Russia a similar drink is known as cold hibiscus tea (karkade).",
      "garnish": "lime wedge",
      "origin": "Mexico"
     }
@@ -43238,7 +43324,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the lime juice over ice, top up with ginger beer and garnish with mint.",
-     "description": "An alcohol-free version of the Moscow Mule: spicy ginger beer, lime and mint in a copper mug. It keeps all the ritual and flavour of the original, just without the vodka, and is one of the most ordered mocktails.",
+     "description": "An alcohol-free version of the Moscow Mule: spicy ginger beer, lime and mint in a copper mug. It keeps all the ritual and flavor of the original, just without the vodka, and is one of the most ordered mocktails.",
      "garnish": "mint, lime wedge",
      "origin": "USA"
     }
@@ -43813,7 +43899,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Shake with ice and strain.",
-     "description": "The signature cocktail of Honolulu's \"Pink Palace,\" the Royal Hawaiian hotel, which opened in 1927. Gin with pineapple, lemon and almond orgeat: an early \"tiki before tiki\" that's light, tropical and smooth.",
+     "description": "The signature cocktail of Honolulu's “Pink Palace,” the Royal Hawaiian hotel, which opened in 1927. Gin with pineapple, lemon and almond orgeat: an early “tiki before tiki” that's light, tropical and smooth.",
      "garnish": "pineapple wedge",
      "origin": "USA, Hawaii",
      "creator": "Royal Hawaiian Hotel"
@@ -43851,7 +43937,7 @@ window.BAR_DATA = {
    "origin": "США",
    "year": "1930",
    "creator": "",
-   "description": "Боксикар — родственник Уайт Леди с ложкой гренадина и сахарным ободком, известный по американским справочникам (есть в TheCocktailDB). Розоватый, пенистый, цитрусовый.",
+   "description": "Бокскар — родственник Уайт Леди с ложкой гренадина и сахарным ободком, известный по американским справочникам (есть в TheCocktailDB). Розоватый, пенистый, цитрусовый.",
    "image": null,
    "ingredients": [
     {
@@ -44000,7 +44086,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain.",
-     "description": "The Chrysanthemum is a low-ABV cocktail of dry vermouth with Bénédictine and a dash of absinthe, known from books of the 1910s–30s, including \"The Savoy Cocktail Book\". An herbal, honeyed and elegant aperitif.",
+     "description": "The Chrysanthemum is a low-ABV cocktail of dry vermouth with Bénédictine and a dash of absinthe, known from books of the 1910s–30s, including “The Savoy Cocktail Book”. An herbal, honeyed and elegant aperitif.",
      "garnish": "orange peel",
      "origin": "UK"
     }
@@ -44680,7 +44766,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Flash blend with crushed ice and pour into a glass.",
-     "description": "The Nui Nui (\"big\" in Hawaiian) is a spiced Donn Beach tiki drink with cinnamon, vanilla and allspice. It is like a \"Christmas\" Daiquiri over crushed ice. The recipe long remained a secret and was reconstructed from the notes of Donn's bartenders.",
+     "description": "The Nui Nui (“big” in Hawaiian) is a spiced Donn Beach tiki drink with cinnamon, vanilla and allspice. It is like a “Christmas” Daiquiri over crushed ice. The recipe long remained a secret and was reconstructed from the notes of Donn's bartenders.",
      "garnish": "orange peel spiral",
      "origin": "USA, Hollywood",
      "creator": "Donn Beach (Don the Beachcomber)"
@@ -44760,7 +44846,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Stir with ice and strain.",
-     "description": "The Palmetto is a \"rum Manhattan\" from \"The Savoy Cocktail Book\": aged rum and sweet vermouth in equal parts with orange bitters. The name comes from the palmetto palm, the state tree of South Carolina.",
+     "description": "The Palmetto is a “rum Manhattan” from “The Savoy Cocktail Book”: aged rum and sweet vermouth in equal parts with orange bitters. The name comes from the palmetto palm, the state tree of South Carolina.",
      "garnish": "lemon peel",
      "origin": "USA"
     }
@@ -45141,7 +45227,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the vermouth over ice and top up with sparkling water; serve with an olive.",
-     "description": "The Spanish tradition of \"la hora del vermut\" means having a vermouth before lunch on the weekend. The classic of Madrid and Barcelona vermuterías is red vermouth on ice with an olive and a splash from the siphon.",
+     "description": "The Spanish tradition of “la hora del vermut” means having a vermouth before lunch on the weekend. The classic of Madrid and Barcelona vermuterías is red vermouth on ice with an olive and a splash from the siphon.",
      "garnish": "olive, orange slice",
      "origin": "Spain"
     }
@@ -45305,7 +45391,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Combine the wine with the fruit and sugar, let it infuse in the fridge and serve over ice.",
-     "description": "Clericó is South America's white-wine answer to sangria, a must on the New Year's table in Argentina and Uruguay (where the holiday falls in summer). The name probably comes from the British \"claret cup\".",
+     "description": "Clericó is South America's white-wine answer to sangria, a must on the New Year's table in Argentina and Uruguay (where the holiday falls in summer). The name probably comes from the British “claret cup”.",
      "garnish": "fruit",
      "origin": "Argentina / Uruguay"
     }
@@ -45598,7 +45684,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour whiskey and amaretto into a mug, top up with coffee and finish with cream.",
-     "description": "Hot coffee with Tennessee whiskey and amaretto under a cap of cream (listed on TheCocktailDB). Softer than Irish coffee thanks to amaretto's almond sweetness. The name is a joke about the drink's \"muddy\" color and the state of Tennessee.",
+     "description": "Hot coffee with Tennessee whiskey and amaretto under a cap of cream (listed on TheCocktailDB). Softer than Irish coffee thanks to amaretto's almond sweetness. The name is a joke about the drink's “muddy” color and the state of Tennessee.",
      "garnish": "whipped cream",
      "origin": "USA"
     }
@@ -45678,7 +45764,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Place a sugar cube on a spoon over the coffee, pour cognac over it, light it and, once the sugar has melted, lower it into the coffee.",
-     "description": "Café Royale is a French tradition: cognac and a sugar cube are set alight on a spoon over a cup of coffee and, once the sugar caramelises, lowered into the drink. According to legend, it was a favourite of Napoleon.",
+     "description": "Café Royale is a French tradition: cognac and a sugar cube are set alight on a spoon over a cup of coffee and, once the sugar caramelizes, lowered into the drink. According to legend, it was a favorite of Napoleon.",
      "garnish": "—",
      "origin": "France"
     }
@@ -45771,7 +45857,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Dissolve the sugar in the coffee, add the rum and spoon on a thick layer of cream; drink without stirring.",
-     "description": "A North Frisian legend: in the 19th century on the island of Nordstrand, christening guests secretly drank coffee with rum hidden under a thick layer of cream so the pastor wouldn't notice. When he found them out, the pastor exclaimed, \"Oh, you Pharisees!\", and that's how the drink got its name.",
+     "description": "A North Frisian legend: in the 19th century on the island of Nordstrand, christening guests secretly drank coffee with rum hidden under a thick layer of cream so the pastor wouldn't notice. When he found them out, the pastor exclaimed, “Oh, you Pharisees!”, and that's how the drink got its name.",
      "garnish": "whipped cream",
      "origin": "Germany, North Frisia"
     }
@@ -46291,6 +46377,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Джин"
+     ],
+     "alt": [
+      "Водка"
      ]
     },
     {
@@ -46411,7 +46500,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Fill a glass with ice, add the shochu and lemon, and top up with sparkling water.",
-     "description": "Chuhai (short for \"shochu highball\") is one of the most popular drinks in Japanese izakayas: shochu with soda and juice, most often lemon (\"lemon sour\"). It's also sold in cans at every konbini.",
+     "description": "Chuhai (short for “shochu highball”) is one of the most popular drinks in Japanese izakayas: shochu with soda and juice, most often lemon (“lemon sour”). It's also sold in cans at every konbini.",
      "garnish": "lemon wedge",
      "origin": "Japan"
     }
@@ -46610,7 +46699,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Mix everything in a large container with ice and fruit.",
-     "description": "Jungle Juice is an American college party punch made in huge containers from vodka, rum and fruit juices. The name, so the story goes, came from WWII soldiers who mixed alcohol with whatever they could find. There is no recipe — just the principle of \"lots of it, and sweet\".",
+     "description": "Jungle Juice is an American college party punch made in huge containers from vodka, rum and fruit juices. The name, so the story goes, came from WWII soldiers who mixed alcohol with whatever they could find. There is no recipe — just the principle of “lots of it, and sweet”.",
      "garnish": "fruit",
      "origin": "USA"
     }
@@ -46685,6 +46774,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Гренадин"
+     ],
+     "alt": [
+      "Фернет-Бранка"
      ]
     }
    ],
@@ -46813,6 +46905,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Агуардиенте"
+     ],
+     "alt": [
+      "Писко"
      ]
     },
     {
@@ -46870,7 +46965,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Simmer milk with coffee, sugar and spices, let cool, add the spirit and serve cold.",
-     "description": "Cola de Mono (\"monkey's tail\") is a Chilean Christmas drink of aguardiente, milk, coffee and spices, served cold. The origin of the name is disputed; one legend links it to President Pedro Montt and his Colt revolver (\"Colt de Montt\").",
+     "description": "Cola de Mono (“monkey's tail”) is a Chilean Christmas drink of aguardiente, milk, coffee and spices, served cold. The origin of the name is disputed; one legend links it to President Pedro Montt and his Colt revolver (“Colt de Montt”).",
      "garnish": "cinnamon",
      "origin": "Chile"
     }
@@ -46920,6 +47015,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Тёмный ром"
+     ],
+     "alt": [
+      "Коньяк / бренди"
      ]
     },
     {
@@ -47085,7 +47183,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Caramelize the sugar, add the water, ginger and spices, simmer, then add the cachaça and heat through.",
-     "description": "Quentão (\"hot\") is a Brazilian hot drink of cachaça, ginger and spices, a must at the June Festa Junina celebrations, which fall in the southern winter. Warming and very aromatic.",
+     "description": "Quentão (“hot”) is a Brazilian hot drink of cachaça, ginger and spices, a must at the June Festa Junina celebrations, which fall in the southern winter. Warming and very aromatic.",
      "garnish": "cinnamon stick",
      "origin": "Brazil"
     }
@@ -47276,7 +47374,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Fix a sugarloaf over a bowl of hot spiced wine, soak it with rum and set it alight until the sugar drips into the wine as caramel.",
-     "description": "\"Fire-tongs punch\" is a German tradition: a sugarloaf is set over a bowl of mulled wine, soaked with rum and set alight, and the caramel drips into the wine. It owes much of its popularity to the film \"Die Feuerzangenbowle\" (1944), which students watch at Christmas.",
+     "description": "“Fire-tongs punch” is a German tradition: a sugarloaf is set over a bowl of mulled wine, soaked with rum and set alight, and the caramel drips into the wine. It owes much of its popularity to the film “Die Feuerzangenbowle” (1944), which students watch at Christmas.",
      "garnish": "—",
      "origin": "Germany"
     }
@@ -47545,7 +47643,7 @@ window.BAR_DATA = {
      "i18n": {
       "en": {
        "ingredients": "Pastis 30 ml; Strawberry syrup 15 ml; Cold water 150 ml",
-       "difference": "Rourou is pastis with strawberry syrup, another member of the \"syrup\" family alongside the Mauresque, Perroquet and Tomate.",
+       "difference": "Rourou is pastis with strawberry syrup, another member of the “syrup” family alongside the Mauresque, Perroquet and Tomate.",
        "garnish": "—"
       }
      },
@@ -47563,7 +47661,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour the pastis, then ice-cold water (1:5), and only then add ice.",
-     "description": "Pastis is the anise aperitif of Provence, created after absinthe was banned; Paul Ricard launched the Ricard brand in 1932. With water it turns cloudy and yellow, hence the nickname \"le Jaune\". An essential part of Marseille cafés and games of pétanque.",
+     "description": "Pastis is the anise aperitif of Provence, created after absinthe was banned; Paul Ricard launched the Ricard brand in 1932. With water it turns cloudy and yellow, hence the nickname “le Jaune”. An essential part of Marseille cafés and games of pétanque.",
      "garnish": "—",
      "origin": "France, Marseille",
      "creator": "Paul Ricard"
@@ -47647,7 +47745,7 @@ window.BAR_DATA = {
      "i18n": {
       "en": {
        "ingredients": "Pastis 30 ml; Mint syrup 15 ml; Cold water 150 ml",
-       "difference": "With mint syrup: a bright green \"parrot\".",
+       "difference": "With mint syrup: a bright green “parrot”.",
        "garnish": "—"
       }
      },
@@ -48195,7 +48293,7 @@ window.BAR_DATA = {
    "origin": "Франция",
    "year": "1900",
    "creator": "",
-   "description": "Диаболо — французский кафе-классик: лимонад с фруктовым сиропом, самый известный вариант — ярко-зелёный с мятой. Его заказывают школьники и взрослые во всех кафе Франции; бывают версии с гренадином (diabolo grenadine) и клубникой.",
+   "description": "Диаболо — классика французских кафе: лимонад с фруктовым сиропом, самый известный вариант — ярко-зелёный с мятой. Его заказывают школьники и взрослые во всех кафе Франции; бывают версии с гренадином (diabolo grenadine) и клубникой.",
    "image": null,
    "ingredients": [
     {
@@ -48461,7 +48559,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Simmer the fruit with cinnamon, hibiscus and sugar for 30–40 minutes and serve hot with pieces of fruit.",
-     "description": "Ponche navideño is a hot Mexican Christmas punch made for the posadas festivities. Guava, tejocote, apples, cinnamon and cane sugar; for adults, rum or brandy is often added (\"con piquete\").",
+     "description": "Ponche navideño is a hot Mexican Christmas punch made for the posadas festivities. Guava, tejocote, apples, cinnamon and cane sugar; for adults, rum or brandy is often added (“con piquete”).",
      "garnish": "fruit from the punch",
      "origin": "Mexico"
     }
@@ -48786,7 +48884,7 @@ window.BAR_DATA = {
     "taste": "Мягкий, ваниль, карамель",
     "i18n": {
      "en": {
-      "made_from": "Molasses rum with a short barrel ageing",
+      "made_from": "Molasses rum with a short barrel aging",
       "taste": "Smooth, vanilla, caramel"
      }
     }
@@ -49109,7 +49207,7 @@ window.BAR_DATA = {
     "taste": "Патока, карамель, сухофрукты",
     "i18n": {
      "en": {
-      "made_from": "Molasses rum, long-aged or coloured with caramel",
+      "made_from": "Molasses rum, long-aged or colored with caramel",
       "taste": "Molasses, caramel, dried fruit"
      }
     }
@@ -49399,7 +49497,7 @@ window.BAR_DATA = {
     "i18n": {
      "en": {
       "made_from": "Italian anise liqueur",
-      "taste": "Sweet anise, liquorice"
+      "taste": "Sweet anise, licorice"
      }
     }
    }
@@ -49449,7 +49547,7 @@ window.BAR_DATA = {
     "taste": "Сладкий, гранат, ягоды",
     "i18n": {
      "en": {
-      "made_from": "Pomegranate syrup, often flavoured",
+      "made_from": "Pomegranate syrup, often flavored",
       "taste": "Sweet, pomegranate, berries"
      }
     }
@@ -49466,7 +49564,7 @@ window.BAR_DATA = {
     "taste": "Кокос, сладкий",
     "i18n": {
      "en": {
-      "made_from": "Coconut-flavoured rum (e.g. Malibu)",
+      "made_from": "Coconut-flavored rum (e.g. Malibu)",
       "taste": "Coconut, sweet"
      }
     }
@@ -49496,11 +49594,11 @@ window.BAR_DATA = {
    },
    "info": {
     "abv": "0%",
-    "made_from": "Мексиканский запивон к текиле: апельсин, томат, гранат и острота",
+    "made_from": "Мексиканская запивка к текиле: апельсин, томат, гранат и острота",
     "taste": "Кисло-острый, фруктовый",
     "i18n": {
      "en": {
-      "made_from": "Mexican tequila chaser: orange, tomato, pomegranate and chilli",
+      "made_from": "Mexican tequila chaser: orange, tomato, pomegranate and chili",
       "taste": "Tangy, spicy, fruity"
      }
     }
@@ -49535,7 +49633,7 @@ window.BAR_DATA = {
     "i18n": {
      "en": {
       "made_from": "Italian amaro made with 27 herbs",
-      "taste": "Very bitter, mint, liquorice"
+      "taste": "Very bitter, mint, licorice"
      }
     }
    }
@@ -49586,7 +49684,7 @@ window.BAR_DATA = {
     "i18n": {
      "en": {
       "made_from": "Table salt or salt flakes",
-      "taste": "Salty, lifts flavours"
+      "taste": "Salty, lifts flavors"
      }
     }
    }
@@ -49824,7 +49922,7 @@ window.BAR_DATA = {
     "i18n": {
      "en": {
       "made_from": "Tomato juice",
-      "taste": "Savoury, umami"
+      "taste": "Savory, umami"
      }
     }
    }
@@ -49874,7 +49972,7 @@ window.BAR_DATA = {
     "taste": "Жгучий, уксусный",
     "i18n": {
      "en": {
-      "made_from": "Chilli pepper sauce (e.g. Tabasco)",
+      "made_from": "Chili pepper sauce (e.g. Tabasco)",
       "taste": "Hot, vinegary"
      }
     }
@@ -49908,7 +50006,7 @@ window.BAR_DATA = {
     "taste": "Сладкий апельсин",
     "i18n": {
      "en": {
-      "made_from": "Orange liqueur coloured blue",
+      "made_from": "Orange liqueur colored blue",
       "taste": "Sweet orange"
      }
     }
@@ -50180,7 +50278,7 @@ window.BAR_DATA = {
     "taste": "Карамель, сливки, сладкий",
     "i18n": {
      "en": {
-      "made_from": "Butterscotch-flavoured schnapps",
+      "made_from": "Butterscotch-flavored schnapps",
       "taste": "Caramel, cream, sweet"
      }
     }
@@ -50197,7 +50295,7 @@ window.BAR_DATA = {
     "taste": "Сладкий, ваниль, пряности",
     "i18n": {
      "en": {
-      "made_from": "Rum flavoured with vanilla, cinnamon and other spices",
+      "made_from": "Rum flavored with vanilla, cinnamon and other spices",
       "taste": "Sweet, vanilla, spice"
      }
     }
@@ -50282,8 +50380,8 @@ window.BAR_DATA = {
     "taste": "Сладковатый анис, лакрица",
     "i18n": {
      "en": {
-      "made_from": "Colombian cane spirit flavoured with anise",
-      "taste": "Sweetish anise, liquorice"
+      "made_from": "Colombian cane spirit flavored with anise",
+      "taste": "Sweetish anise, licorice"
      }
     }
    }
@@ -50367,7 +50465,7 @@ window.BAR_DATA = {
     "taste": "Сладкий апельсин",
     "i18n": {
      "en": {
-      "made_from": "Orange-flavoured soda",
+      "made_from": "Orange-flavored soda",
       "taste": "Sweet orange"
      }
     }
@@ -50555,7 +50653,7 @@ window.BAR_DATA = {
     "i18n": {
      "en": {
       "made_from": "German liqueur made with 56 herbs",
-      "taste": "Herbs, liquorice, bittersweet"
+      "taste": "Herbs, licorice, bittersweet"
      }
     }
    }
@@ -50759,7 +50857,7 @@ window.BAR_DATA = {
     "i18n": {
      "en": {
       "made_from": "Star anise pods",
-      "taste": "Anise, liquorice"
+      "taste": "Anise, licorice"
      }
     }
    }
@@ -51115,8 +51213,8 @@ window.BAR_DATA = {
     "taste": "Анис, лакрица, травы",
     "i18n": {
      "en": {
-      "made_from": "French anise aperitif with liquorice",
-      "taste": "Anise, liquorice, herbs"
+      "made_from": "French anise aperitif with licorice",
+      "taste": "Anise, licorice, herbs"
      }
     }
    }
@@ -51132,7 +51230,7 @@ window.BAR_DATA = {
     "taste": "Сладкий, арбуз, конфетный",
     "i18n": {
      "en": {
-      "made_from": "Watermelon-flavoured liqueur",
+      "made_from": "Watermelon-flavored liqueur",
       "taste": "Sweet, watermelon, candy-like"
      }
     }
@@ -51149,7 +51247,7 @@ window.BAR_DATA = {
     "taste": "Жгучий",
     "i18n": {
      "en": {
-      "made_from": "Fresh or dried chilli pepper",
+      "made_from": "Fresh or dried chili pepper",
       "taste": "Hot"
      }
     }
@@ -51275,7 +51373,7 @@ window.BAR_DATA = {
    }
   },
   "Хрен": {
-   "category": "Соки и цитрусы",
+   "category": "Травы, специи, приправы",
    "i18n": {
     "en": "Horseradish"
    },
@@ -51557,8 +51655,8 @@ window.BAR_DATA = {
     "taste": "Сладкий анис, лакрица",
     "i18n": {
      "en": {
-      "made_from": "Anise-flavoured liqueur",
-      "taste": "Sweet anise, liquorice"
+      "made_from": "Anise-flavored liqueur",
+      "taste": "Sweet anise, licorice"
      }
     }
    }
@@ -51693,8 +51791,8 @@ window.BAR_DATA = {
     "taste": "Тмин, укроп, пряные травы",
     "i18n": {
      "en": {
-      "made_from": "Scandinavian spirit flavoured with caraway and dill",
-      "taste": "Caraway, dill, savoury herbs"
+      "made_from": "Scandinavian spirit flavored with caraway and dill",
+      "taste": "Caraway, dill, savory herbs"
      }
     }
    }
@@ -51772,7 +51870,7 @@ window.BAR_DATA = {
     "note": "Структура та же, но пропадают можжевельник и травы — коктейль станет проще и «чище»; можно добавить веточку розмарина или цедру.",
     "i18n": {
      "en": {
-      "note": "Same structure, but you lose the juniper and botanicals, so the drink gets simpler and \"cleaner\"; a sprig of rosemary or a citrus twist helps.",
+      "note": "Same structure, but you lose the juniper and botanicals, so the drink gets simpler and “cleaner”; a sprig of rosemary or a citrus twist helps.",
       "name": "Vodka"
      }
     }
@@ -51829,7 +51927,7 @@ window.BAR_DATA = {
     "note": "Агава даст землистую, перечную ноту — вкус заметно изменится, но баланс сохранится.",
     "i18n": {
      "en": {
-      "note": "Agave brings an earthy, peppery note — the flavour changes noticeably, but the balance holds.",
+      "note": "Agave brings an earthy, peppery note — the flavor changes noticeably, but the balance holds.",
       "name": "Tequila"
      }
     }
@@ -51853,7 +51951,7 @@ window.BAR_DATA = {
     "note": "Тот же класс, но травянистый и «зелёный», вкус ярче; сахар можно чуть увеличить.",
     "i18n": {
      "en": {
-      "note": "Same category, but grassy and \"green\", with a brighter flavour; you can add a touch more sugar.",
+      "note": "Same category, but grassy and “green”, with a brighter flavor; you can add a touch more sugar.",
       "name": "Rhum agricole"
      }
     }
@@ -51923,7 +52021,7 @@ window.BAR_DATA = {
     "note": "Сохранит карамель и ваниль, но уйдёт тропическая фруктовость — коктейль станет «американским».",
     "i18n": {
      "en": {
-      "note": "Keeps the caramel and vanilla, but loses the tropical fruitiness — the drink turns \"American\".",
+      "note": "Keeps the caramel and vanilla, but loses the tropical fruitiness — the drink turns “American”.",
       "name": "Bourbon"
      }
     }
@@ -51931,7 +52029,7 @@ window.BAR_DATA = {
    {
     "name": "Коньяк / бренди",
     "level": 2,
-    "note": "Фруктовая сухофруктовая глубина вместо патоки; в пуншах и флипах работает хорошо.",
+    "note": "Глубина сухофруктов вместо патоки; в пуншах и флипах работает хорошо.",
     "i18n": {
      "en": {
       "note": "Dried-fruit depth instead of molasses; works well in punches and flips.",
@@ -52285,7 +52383,7 @@ window.BAR_DATA = {
    {
     "name": "Белый ром",
     "level": 3,
-    "note": "Уйдёт виноград и цветы, станет мягче и слаще.",
+    "note": "Уйдут виноград и цветы, станет мягче и слаще.",
     "i18n": {
      "en": {
       "note": "You lose the grape and floral notes; it becomes softer and sweeter.",
@@ -52371,7 +52469,7 @@ window.BAR_DATA = {
     "note": "Вкус почти тот же, но коктейль станет синим.",
     "i18n": {
      "en": {
-      "note": "Almost the same flavour, but the drink turns blue.",
+      "note": "Almost the same flavor, but the drink turns blue.",
       "name": "Blue curaçao"
      }
     }
@@ -52384,7 +52482,7 @@ window.BAR_DATA = {
     "note": "Вкус тот же, теряется только цвет.",
     "i18n": {
      "en": {
-      "note": "Same flavour; you only lose the colour.",
+      "note": "Same flavor; you only lose the color.",
       "name": "Triple sec"
      }
     }
@@ -52395,7 +52493,7 @@ window.BAR_DATA = {
     "note": "Вкус почти тот же, без синего цвета.",
     "i18n": {
      "en": {
-      "note": "Almost the same flavour, without the blue colour.",
+      "note": "Almost the same flavor, without the blue color.",
       "name": "Orange curaçao"
      }
     }
@@ -52432,7 +52530,7 @@ window.BAR_DATA = {
     "note": "Суше и с ореховой нотой; цвет станет прозрачным.",
     "i18n": {
      "en": {
-      "note": "Drier, with a nutty note; the colour becomes clear.",
+      "note": "Drier, with a nutty note; the color becomes clear.",
       "name": "Maraschino liqueur"
      }
     }
@@ -52467,7 +52565,7 @@ window.BAR_DATA = {
     "note": "Даст цвет и сладость, но без ягодной глубины; меньше по объёму.",
     "i18n": {
      "en": {
-      "note": "Gives colour and sweetness, but no berry depth; use less.",
+      "note": "Gives color and sweetness, but no berry depth; use less.",
       "name": "Grenadine"
      }
     }
@@ -52528,7 +52626,7 @@ window.BAR_DATA = {
     "note": "Пюре или сироп маракуйи дадут тот же вкус, но без крепости; добавьте сиропа.",
     "i18n": {
      "en": {
-      "note": "Passion fruit purée or syrup gives the same flavour, but no alcohol; add some syrup.",
+      "note": "Passion fruit purée or syrup gives the same flavor, but no alcohol; add some syrup.",
       "name": "Passion fruit"
      }
     }
@@ -52576,7 +52674,7 @@ window.BAR_DATA = {
     "note": "Шоколад вместо кофе — десертность та же, вкус иной.",
     "i18n": {
      "en": {
-      "note": "Chocolate instead of coffee — just as dessert-like, but a different flavour.",
+      "note": "Chocolate instead of coffee — just as dessert-like, but a different flavor.",
       "name": "Crème de cacao"
      }
     }
@@ -52615,7 +52713,7 @@ window.BAR_DATA = {
     "note": "Помятые листья мяты + сироп: свежее, но без цвета и плотности.",
     "i18n": {
      "en": {
-      "note": "Muddled mint leaves + syrup: fresher, but without the colour and body.",
+      "note": "Muddled mint leaves + syrup: fresher, but without the color and body.",
       "name": "Mint"
      }
     }
@@ -52724,7 +52822,7 @@ window.BAR_DATA = {
     "note": "Цветочный, но другой цветок; цвет Авиации не получится.",
     "i18n": {
      "en": {
-      "note": "Floral, but a different flower; you won't get the Aviation's colour.",
+      "note": "Floral, but a different flower; you won't get the Aviation's color.",
       "name": "Elderflower syrup"
      }
     }
@@ -52759,7 +52857,7 @@ window.BAR_DATA = {
     "note": "Горечь будет, но травянистая и тёмная; цвет уйдёт.",
     "i18n": {
      "en": {
-      "note": "Still bitter, but herbal and dark; the colour goes.",
+      "note": "Still bitter, but herbal and dark; the color goes.",
       "name": "Amaro"
      }
     }
@@ -52855,7 +52953,7 @@ window.BAR_DATA = {
     "note": "Легче и цветочнее, цвет и глубина уйдут.",
     "i18n": {
      "en": {
-      "note": "Lighter and more floral; the colour and depth go.",
+      "note": "Lighter and more floral; the color and depth go.",
       "name": "Blanc vermouth"
      }
     }
@@ -53172,7 +53270,7 @@ window.BAR_DATA = {
    {
     "name": "Ликёр кассис",
     "level": 2,
-    "note": "Ягодная сладость близка, но без тёрпкости и джиновой основы; добавьте 10 мл джина.",
+    "note": "Ягодная сладость близка, но без терпкости и джиновой основы; добавьте 10 мл джина.",
     "i18n": {
      "en": {
       "note": "Similar berry sweetness, but without the tartness and gin base; add 10 ml of gin.",
@@ -53188,7 +53286,7 @@ window.BAR_DATA = {
     "note": "Сладкий фруктовый ликёр яркого цвета, но вкус яблока.",
     "i18n": {
      "en": {
-      "note": "A sweet, brightly coloured fruit liqueur, but it tastes of apple.",
+      "note": "A sweet, brightly colored fruit liqueur, but it tastes of apple.",
       "name": "Apple liqueur"
      }
     }
@@ -53227,7 +53325,7 @@ window.BAR_DATA = {
     "note": "Тот же миндально-косточковый вкус, чуть другой цвет.",
     "i18n": {
      "en": {
-      "note": "The same almond-pit flavour, slightly different colour.",
+      "note": "The same almond-pit flavor, slightly different color.",
       "name": "Amaretto"
      }
     }
@@ -53342,7 +53440,7 @@ window.BAR_DATA = {
     "note": "Плотность сохранится, яичного вкуса будет меньше.",
     "i18n": {
      "en": {
-      "note": "The body stays, with less egg flavour.",
+      "note": "The body stays, with less egg flavor.",
       "name": "Cream liqueur"
      }
     }
@@ -53473,7 +53571,7 @@ window.BAR_DATA = {
     "note": "Мягче и чище, меньше «дикого» тростникового характера.",
     "i18n": {
      "en": {
-      "note": "Softer and cleaner, with less of the \"wild\" cane character.",
+      "note": "Softer and cleaner, with less of the “wild” cane character.",
       "name": "White rum"
      }
     }
@@ -53569,7 +53667,7 @@ window.BAR_DATA = {
     "note": "Тот же горько-апельсиновый вкус, но с алкоголем — коктейль перестанет быть безалкогольным.",
     "i18n": {
      "en": {
-      "note": "The same bitter-orange flavour, but with alcohol — the drink is no longer non-alcoholic.",
+      "note": "The same bitter-orange flavor, but with alcohol — the drink is no longer non-alcoholic.",
       "name": "Campari"
      }
     }
@@ -53665,7 +53763,7 @@ window.BAR_DATA = {
     "note": "Цветочный вкус тот же, крепость уйдёт — используйте половину объёма.",
     "i18n": {
      "en": {
-      "note": "Same floral flavour, no alcohol — use half the amount.",
+      "note": "Same floral flavor, no alcohol — use half the amount.",
       "name": "Elderflower syrup"
      }
     }
@@ -53956,7 +54054,7 @@ window.BAR_DATA = {
    "Waldorf": "Waldorf",
    "XIX век": "19th century",
    "XVIII век": "18th century",
-   "cynar": "cynar",
+   "cynar": "Cynar",
    "fat-wash": "fat-wash",
    "Б-серия": "B-series",
    "Бак/Мул": "Buck/Mule",
@@ -54557,7 +54655,7 @@ window.BAR_DATA = {
    "чикаго": "Chicago",
    "чили": "chili",
    "шампанское": "champagne",
-   "шарик": "sphere",
+   "шарик": "scoop",
    "шартрез": "Chartreuse",
    "шведский пунш": "Swedish punsch",
    "швеция": "Sweden",

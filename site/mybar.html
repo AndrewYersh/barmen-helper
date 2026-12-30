@@ -35,9 +35,15 @@
       </div>
       <div id="barTabs" class="cab-tabs" role="tablist"></div>
       <div class="mode-wrap">
-        <div class="mode-switch" role="group">
-          <button data-mode="all" data-i18n="mybar.mode.all">Всё, что есть</button>
-          <button data-mode="alc" data-i18n="mybar.mode.alc">Только алкоголь</button>
+        <div class="mode-row">
+          <div class="mode-switch" role="group">
+            <button data-mode="all" data-i18n="mybar.mode.all">Всё, что есть</button>
+            <button data-mode="alc" data-i18n="mybar.mode.alc">Только алкоголь</button>
+          </div>
+          <div class="acc-menu-wrap scope-wrap" hidden>
+            <button type="button" id="scopeBtn" class="scope-btn"></button>
+            <div id="scopeMenu" class="acc-menu scope-menu" hidden></div>
+          </div>
         </div>
         <div id="modeHint" class="mode-hint"></div>
       </div>
@@ -61,7 +67,27 @@
         <div id="barList" class="ing-list"></div>
       </aside>
 
-      <section id="barResults" class="panel detail"></section>
+      <section class="panel detail">
+        <div id="barTop"></div>
+        <div id="barFind" class="bar-find" hidden>
+          <div class="find-row">
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="q" class="search" type="search" autocomplete="off" placeholder="Негрони, мята, освежающий, вечеринка…"
+                     aria-label="Поиск среди подобранных коктейлей" data-i18n-placeholder="search.placeholder" data-i18n-aria="mybar.find.aria">
+              <div id="suggest" class="suggest" role="listbox"></div>
+            </div>
+            <button type="button" id="tagToggle" class="tag-toggle" aria-expanded="false" aria-controls="tagPanel"></button>
+          </div>
+          <section id="tagPanel" class="tag-panel" aria-label="Теги" data-i18n-aria="tags.aria"></section>
+          <div id="barFindHead" class="results-head" hidden>
+            <span id="count" class="count"></span>
+            <div id="active" class="active-filters"></div>
+            <button type="button" id="clear" class="clear-btn" hidden data-i18n="results.clear">сбросить всё</button>
+          </div>
+        </div>
+        <div id="barResults"></div>
+      </section>
     </div>
   </main>
 
@@ -70,6 +96,7 @@
   <script src="js/common.js"></script>
   <script src="js/shelf.js"></script>
   <script src="js/account.js"></script>
+  <script src="js/finder.js"></script>
   <script src="js/mybar.js"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
       "favs.text": "Избранное и история просмотров хранятся только в этом браузере.",
       "favs.empty": "Здесь пока пусто", "favs.empty.text": "Нажмите сердечко на карточке коктейля или в его окне.",
       "favs.rm": "убрать",
-      "favs.recent.text": "Последние {n} открытых коктейлей.", "favs.recent.clear": "Очистить историю",
+      "favs.recent.text": "Недавно открытые коктейли: {n}.", "favs.recent.clear": "Очистить историю",
       "favs.recent.empty": "Вы ещё не открывали коктейли",
       "favs.recent.empty.text": "Откройте любой рецепт в поиске — он появится здесь.",
     },
@@ -24,7 +24,7 @@
       "favs.text": "Favorites and viewing history are stored in this browser only.",
       "favs.empty": "Nothing here yet", "favs.empty.text": "Tap the heart on a cocktail card or in its window.",
       "favs.rm": "remove",
-      "favs.recent.text": "The last {n} cocktails you opened.", "favs.recent.clear": "Clear history",
+      "favs.recent.text": "Recently opened cocktails: {n}.", "favs.recent.clear": "Clear history",
       "favs.recent.empty": "You haven't opened any cocktails yet",
       "favs.recent.empty.text": "Open any recipe in search — it will show up here.",
     },
@@ -53,7 +53,7 @@
   }
   const recent = () => known(LS.get(K.recent, []));
   function pushRecent(id) {
-    LS.set(K.recent, [id, ...LS.get(K.recent, []).filter(x => x !== id)].slice(0, RECENT_MAX));
+    LS.set(K.recent, [id, ...recent().filter(x => x !== id)].slice(0, RECENT_MAX));
   }
   // другая вкладка что-то поменяла — подхватываем
   window.addEventListener("storage", e => {
@@ -96,7 +96,7 @@
   function cardHTML(c, extra = "") {
     const short = (field(c, "description") || field(c, "instructions") || "").split(/(?<=[.!?])\s/)[0];
     const flavors = c.flavor.slice(0, 3).map(f => `<span class="tag sm static g-flavor">${esc(term(f))}</span>`).join("");
-    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(" · ");
+    const sub = [subtitle(c), term(c.base_spirit)].filter(Boolean).join(", ");
     return `<button class="card" data-id="${esc(c.id)}">
       ${thumbHTML(c, { badge: true, fav: true })}
       <div class="card-body">
