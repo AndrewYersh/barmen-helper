@@ -445,6 +445,38 @@
     a.removeAttribute("data-i18n");              // иначе повторный перевод страницы (I18N.add) сотрёт иконку
   });
 
+  /* ---------- подсказка к странице: «?» рядом с заголовком ----------
+     Мышью открывается по наведению, нажатие закрепляет её до следующего нажатия, клика мимо или Escape.
+     На сенсорном экране и с клавиатуры работает только нажатие. */
+  (function pageHelp() {
+    const btn = document.querySelector(".help-btn"), box = document.getElementById("pageHelp");
+    if (!btn || !box) return;
+    let pinned = false, timer = 0;
+    const show = on => {
+      clearTimeout(timer);
+      if (!on) pinned = false;
+      box.hidden = !on;
+      btn.setAttribute("aria-expanded", on);
+    };
+    btn.addEventListener("click", () => {
+      const on = !pinned;
+      show(on);
+      pinned = on;
+    });
+    for (const el of [btn, box]) {
+      el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") show(true); });
+      el.addEventListener("pointerleave", e => {      // пауза, чтобы успеть перевести курсор с кнопки на текст
+        if (e.pointerType === "mouse" && !pinned) timer = setTimeout(show, 200, false);
+      });
+    }
+    document.addEventListener("click", e => { if (!btn.contains(e.target) && !box.contains(e.target)) show(false); });
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || box.hidden) return;
+      if (box.contains(document.activeElement)) btn.focus();
+      show(false);
+    });
+  })();
+
   /* ---------- телефон: шторка снизу ----------
      sheet(panel, {anchor, title}) — на узком экране panel уезжает в выезжающую снизу шторку,
      перед anchor появляется кнопка-открывашка. На компьютере ничего не меняется

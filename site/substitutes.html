@@ -25,9 +25,14 @@
   <main class="page">
     <div class="builder-head">
       <div>
-        <h1 data-i18n="subs.title">Замены</h1>
-        <p data-i18n="subs.text">Нет нужной бутылки? Выберите основу или ликёр — подскажем, чем его заменить
-           и что при этом изменится во вкусе.</p>
+        <div class="help-title">
+          <h1 data-i18n="subs.title">Замены</h1>
+          <button type="button" class="help-btn" aria-expanded="false" aria-controls="pageHelp" data-i18n-aria="help.aria">?</button>
+          <div id="pageHelp" class="page-help" hidden>
+            <p data-i18n="subs.text">Нет нужной бутылки? Выберите основу или ликёр — подскажем, чем его заменить
+               и что при этом изменится во вкусе.</p>
+          </div>
+        </div>
       </div>
     </div>
 

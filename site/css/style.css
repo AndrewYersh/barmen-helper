@@ -819,6 +819,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } }
 
+/* подсказка к странице: «?» у заголовка */
+.help-title { position: relative; display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; }
+.hero .help-title { margin: 0 auto; }
+.hero .help-title h1 { margin: 0; }
+.help-btn {
+  position: relative; display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; padding: 0;
+  border: 1px solid var(--faint); border-radius: 50%; background: none; color: var(--muted);
+  font: 600 13px/1 var(--sans); cursor: pointer;
+}
+.help-btn::after { content: ""; position: absolute; inset: -10px; }      /* область нажатия под палец */
+.help-btn:hover, .help-btn[aria-expanded="true"] { border-color: var(--amber); color: var(--amber); }
+.page-help {
+  position: absolute; left: 0; top: calc(100% + 10px); z-index: 18; width: min(400px, calc(100vw - 28px));
+  padding: 14px 16px; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .6); animation: pop .14s ease-out;
+}
+.hero .page-help { left: 50%; margin-left: calc(min(400px, 100vw - 28px) / -2); }
+.page-help p { margin: 0; color: #d6c8b7; font-size: 14px; line-height: 1.5; }
+.page-help p + p { margin-top: 8px; }
+
 /* ================= отметки, подборки, кабинет ================= */
 .muted { color: var(--muted); }
 .count { color: var(--muted); font-size: 14px; }

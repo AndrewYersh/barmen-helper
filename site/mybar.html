@@ -25,8 +25,13 @@
   <main class="page">
     <div class="builder-head">
       <div>
-        <h1 data-i18n="mybar.title">Мой бар</h1>
-        <p data-i18n="mybar.text">Отметьте, что у вас есть, — покажем, что из этого можно сделать.</p>
+        <div class="help-title">
+          <h1 data-i18n="mybar.title">Мой бар</h1>
+          <button type="button" class="help-btn" aria-expanded="false" aria-controls="pageHelp" data-i18n-aria="help.aria">?</button>
+          <div id="pageHelp" class="page-help" hidden>
+            <p data-i18n="mybar.text">Отметьте, что у вас есть, — покажем, что из этого можно сделать.</p>
+          </div>
+        </div>
       </div>
       <div class="mode-wrap">
         <div class="mode-switch" role="group">
