@@ -29,6 +29,11 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, ch =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
+  /** Обрезать строку, не оставив на конце половинку эмодзи: такой текст сервер не примет. */
+  const cut = (s, n) => String(s ?? "").slice(0, n).replace(/[\uD800-\uDBFF]$/, "");
+  /** Крепость «37,5–47%»: в данных запятая, в остальных языках точка. */
+  const abvText = v => (RU ? v : String(v || "").replace(/,/g, "."));
+
   /* ---------- группы тегов ---------- */
   const GROUPS = {
     flavor:   { title: t("group.flavor"),   cls: "g-flavor",   get: c => c.flavor },
@@ -38,7 +43,7 @@
     extra:    { title: t("group.extra"),    cls: "g-extra",    get: c => c.extra },
   };
   const STRENGTH_ORDER = ["безалкогольный", "лёгкий", "средний", "крепкий"];
-  const STRENGTH_CLS = { "безалкогольный": "st-zero", "лёгкий": "st-light", "средний": "st-medium", "крепкий": "st-strong" };
+  const STRENGTH_CLS = plainMap({ "безалкогольный": "st-zero", "лёгкий": "st-light", "средний": "st-medium", "крепкий": "st-strong" });
   const tagClass = (g, v) => GROUPS[g].cls + (g === "strength" ? " " + (STRENGTH_CLS[v] || "") : "");
   const tagText = (g, v) => g === "strength" && v === "безалкогольный" ? t("strength.zero") : term(v);
 
@@ -329,13 +334,14 @@
     return `<span class="strength-badge ${cls}"><span class="dots">${dots}</span>${esc(term(str))}</span>`;
   }
 
-  const UNITS = {
+  const UNITS = plainMap({
+    "шт": [["шт", "шт", "шт"], ["pc", "pcs"]],
     "дэш": [["дэш", "дэша", "дэшей"], ["dash", "dashes"]], "капля": [["капля", "капли", "капель"], ["drop", "drops"]],
     "щепотка": [["щепотка", "щепотки", "щепоток"], ["pinch", "pinches"]], "веточка": [["веточка", "веточки", "веточек"], ["sprig", "sprigs"]],
-    "шарик": [["шарик", "шарика", "шариков"], ["sphere", "spheres"]], "стакан": [["стакан", "стакана", "стаканов"], ["glass", "glasses"]],
+    "шарик": [["шарик", "шарика", "шариков"], ["scoop", "scoops"]], "стакан": [["стакан", "стакана", "стаканов"], ["glass", "glasses"]],
     "ломтик": [["ломтик", "ломтика", "ломтиков"], ["slice", "slices"]], "кусок": [["кусок", "куска", "кусков"], ["piece", "pieces"]],
-  };
-  /** Единица рядом с числом: «3 дэша», «0.5 стакана». */
+  });
+  /** Единица рядом с числом: «3 дэша», «0,5 стакана». */
   function unitName(u, n) {
     const f = UNITS[u];
     if (!f || !(n > 0)) return term(u);
@@ -356,7 +362,7 @@
     if (!i.amount) return term(i.unit) || "";
     const a = scaleAmount(String(i.amount).trim(), k);
     const [x, y = 1] = a.split(/[-–]/).pop().trim().replace(",", ".").split("/");   // «3-4 дэша» склоняем по последнему числу
-    return `${a} ${unitName(i.unit, x / y)}`;
+    return `${RU ? a.replace(/\./g, ",") : a} ${unitName(i.unit, x / y)}`;
   }
 
   /* ---------- телефон: системная кнопка «Назад» закрывает верхнее окно, а не страницу ----------
@@ -397,7 +403,7 @@
   });
 
   /* ---------- модальное окно ---------- */
-  let back, releaseModal = null;
+  let back, releaseModal = null, opener = null;       // opener: что было в фокусе до открытия окна
   function ensureModal() {
     if (back) return back;
     back = document.createElement("div");
@@ -408,7 +414,18 @@
     let downOnBack = false;
     back.addEventListener("mousedown", e => { downOnBack = e.target === back; });
     back.addEventListener("click", e => { if (e.target === back && downOnBack) closeModal(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && back.classList.contains("open")) closeModal(); });
+    document.addEventListener("keydown", e => {
+      if (!back.classList.contains("open")) return;
+      if (e.key === "Escape") return closeModal();
+      if (e.key !== "Tab" || popFor) return;
+      // Tab ходит по кругу внутри окна и не уводит на страницу под ним
+      const list = [...back.querySelectorAll("button, a[href], input, select, textarea, [tabindex='0']")].filter(x => !x.disabled && x.offsetParent);
+      const first = list[0], last = list[list.length - 1], on = document.activeElement;
+      if (!first) return;
+      if (!back.contains(on)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && on === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && on === last) { e.preventDefault(); first.focus(); }
+    });
     back.addEventListener("click", e => {
       const t = e.target.closest("[data-tag]");
       if (t) {
@@ -495,6 +512,7 @@
     const c = byId[id];
     if (!c) return;
     const b = ensureModal();
+    if (!b.classList.contains("open")) opener = document.activeElement;
     window.SHELF.reset();
     b.querySelector(".modal").innerHTML = c.drink ? drinkHTML(c) : cocktailHTML(c);
     if (!releaseModal) releaseModal = onBack(() => { releaseModal = null; closeModal(); });
@@ -508,6 +526,8 @@
   }
   function closeModal(leave) {
     if (!back) return;
+    if (back.contains(document.activeElement) && opener && opener.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
     back.classList.remove("open");
     document.body.style.overflow = "";
     if (window.BAR.onModal) window.BAR.onModal(null);
@@ -527,7 +547,21 @@
     curUrl = location.href;
   }
 
-  const norm = s => String(s || "").toLowerCase().replace(/ё/g, "е");
+  /** Для поиска: без регистра, «ё» как «е», «curaçao» как «curacao», любой апостроф как прямой. Кириллицу не разбираем, иначе «й» станет «и». */
+  const norm = s => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[’‘ʼ`]/g, "'")
+    .replace(/[\u00c0-\u024f]/g, ch => ch.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+
+  /** Запоминает кнопку в фокусе по её data-атрибутам. Возвращает функцию, которая после перерисовки box вернёт фокус на такую же. */
+  function keepFocus(box) {
+    const a = document.activeElement;
+    if (!a || !box || !box.contains(a) || a.id) return () => {};
+    const sel = a.tagName.toLowerCase() + [...a.attributes].filter(x => x.name.startsWith("data-")).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join("");
+    return () => {
+      if (a.isConnected || !sel.includes("[")) return;
+      const b = box.querySelector(sel);
+      if (b) b.focus({ preventScroll: true });
+    };
+  }
 
   /* ---------- телефон: иконки нижнего меню ---------- */
   const NAV_ICONS = {
@@ -547,6 +581,7 @@
     if (!NAV_ICONS[icon] || a.querySelector("svg")) return;
     const label = a.textContent;
     a.innerHTML = `${navIcon(icon)}<span data-i18n="${esc(a.dataset.i18n)}">${esc(label)}</span>`;
+    if (a.classList.contains("active")) a.setAttribute("aria-current", "page");
     a.removeAttribute("data-i18n");              // иначе повторный перевод страницы (I18N.add) сотрёт иконку
   });
 
@@ -590,7 +625,6 @@
   function sheet(panel, opts = {}) {
     const wrap = document.createElement("div");
     wrap.className = "sheet-wrap " + (opts.cls || "");
-    wrap.setAttribute("role", "dialog");
     const head = document.createElement("div");
     head.className = "sheet-head";
     head.innerHTML = `<span class="sheet-grip"></span><b>${esc(opts.title || "")}</b>
@@ -618,12 +652,16 @@
         wrap.classList.add("open"); sheetBack.classList.add("open");
         document.body.classList.add("sheet-lock");
         sheetBack.onclick = api.close;
+        wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-label", opts.title || "");
+        head.querySelector(".sheet-done").focus({ preventScroll: true });
       },
       close() {
         if (!isOpen) return;
         isOpen = false;
         wrap.classList.remove("open"); sheetBack.classList.remove("open");
         document.body.classList.remove("sheet-lock");
+        wrap.removeAttribute("role"); wrap.removeAttribute("aria-label");
+        if (wrap.contains(document.activeElement)) btn.focus({ preventScroll: true });
         if (release) { const r = release; release = null; r(); }
       },
       /** закрыть, если открыта на телефоне (после выбора в списке с одним вариантом) */
@@ -663,13 +701,13 @@
     const links = opts.links === false ? "" : `<div class="ii-links">
         <a href="builder.html#ing=${encodeURIComponent(n)}">${t("info.pairs")}</a>
         ${(DATA.substitutions || {})[n] ? `<a href="substitutes.html#ing=${encodeURIComponent(n)}">${t("info.swap")}</a>` : ""}
-        ${window.SHELF.buyBtn([n])}
+        ${window.SHELF.BASICS.has(n) ? "" : window.SHELF.buyBtn([n])}
       </div>`;
     return `
       <div class="ii-head">
         <span class="cat-dot" style="background:${catColor(cat)}"></span>
         <b>${esc(ingName(n))}</b>
-        ${info ? `<span class="ii-abv ${abvClass(info.abv)}">${esc(info.abv)}</span>` : ""}
+        ${info ? `<span class="ii-abv ${abvClass(info.abv)}">${esc(abvText(info.abv))}</span>` : ""}
       </div>
       <div class="ii-meta">${esc(term(cat))}${k ? `, ${esc(inCocktails(k))}` : ""}</div>
       ${rows}${links}`;
@@ -682,13 +720,13 @@
       aria-label="${esc(t("info.aria", { name: ingName(n) }))}" title="${esc(t("info.aria", { name: ingName(n) }))}">i</span>`;
   }
   let pop, popBack, popFor = null, popAnchor = null, releasePop = null;
-  function closeIngInfo() {
+  function closeIngInfo(leave) {
     if (!pop || !popFor) return;
     pop.classList.remove("open"); popBack.classList.remove("open");
     popFor = null;
     if (popAnchor && popAnchor.focus) popAnchor.focus({ preventScroll: true });
     popAnchor = null;
-    if (releasePop) { const r = releasePop; releasePop = null; r(); }
+    if (releasePop) { const r = releasePop; releasePop = null; r(leave === true); }
   }
   function openIngInfo(n, anchor) {
     if (!DATA.ingredients[n]) return;
@@ -727,7 +765,13 @@
     if (!popFor) return;
     if (pop.contains(e.target)) {
       if (e.target.closest(".ii-close")) { e.preventDefault(); e.stopPropagation(); closeIngInfo(); }
-      return;   // ссылки внутри работают как обычно
+      // ссылка внутри работает как обычно, но если она ведёт на эту же страницу, окна поверх неё нужно убрать
+      const a = e.target.closest("a[href]");
+      if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        closeIngInfo(true);
+        if (a.pathname === location.pathname) closeModal(true);
+      }
+      return;
     }
     e.preventDefault(); e.stopPropagation();   // клик мимо — только закрыть плашку
     closeIngInfo();
@@ -741,7 +785,7 @@
   window.addEventListener("resize", () => closeIngInfo());
 
   window.BAR = {
-    DATA, byId, esc, norm, GROUPS, STRENGTH_ORDER, tagClass, tagText,
+    DATA, byId, esc, cut, norm, abvText, keepFocus, GROUPS, STRENGTH_ORDER, tagClass, tagText,
     t, L, term, ingName, rawName, field, title, subtitle, cmp, plural: I.plural,
     catColor, ingCategory, thumbHTML, recipeHTML, glassSVG, strengthBadge,
     fmtAmount, navIcon, onBack, openCocktail, closeModal, tagChip, readHash, writeHash, sheet,

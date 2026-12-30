@@ -55,6 +55,7 @@
   }
   function restore(text) {
     let d;
+    if (done) { done = false; render(); }
     try { d = JSON.parse(text); } catch (_) { d = null; }
     if (!d || d.format !== FORMAT || !d.state || typeof d.state !== "object") return alert(t("set.badcopy"));
     // в копиях прежних версий бар лежал отдельно от состояния
@@ -84,7 +85,7 @@
           <button type="button" class="btn ghost" data-restore>${esc(t("set.restore"))}</button>
           <button type="button" class="btn ghost" data-collfile>${esc(t("set.coll"))}</button></div></section>
       <section class="set-sec"><h2>${esc(t("set.lang"))}</h2>
-        <div class="mode-switch" role="group">${Object.entries(I.langs).map(([k, name]) =>
+        <div class="mode-switch" role="group" aria-label="${esc(t("set.lang"))}">${Object.entries(I.langs).map(([k, name]) =>
           `<button type="button" data-setlang="${k}" class="${k === I.lang ? "on" : ""}" aria-pressed="${k === I.lang}">${esc(name)}</button>`).join("")}</div></section>`;
     if (focus) box.querySelector("[name=net]:checked").focus();
   }

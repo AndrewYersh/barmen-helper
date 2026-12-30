@@ -1,6 +1,6 @@
 /* Конструктор: ингредиенты и их сочетания. */
 (function () {
-  const { DATA, esc, norm, catColor, ingCategory, glassSVG, openCocktail, closeModal, readHash, writeHash, sheet, infoBtn,
+  const { DATA, esc, norm, catColor, ingCategory, glassSVG, openCocktail, closeModal, readHash, writeHash, sheet, infoBtn, keepFocus,
           t, term, ingName, title, cmp, plural } = window.BAR;
   const $ = id => document.getElementById(id);
   const GRAPH_N = 12;   // соседей на схеме
@@ -28,7 +28,7 @@
 
   /* ---------- левая панель ---------- */
   function renderList() {
-    const f = norm(filter);
+    const f = norm(filter).trim();
     let html = "";
     for (const cat of DATA.categories) {
       const names = Object.keys(DATA.ingredients)
@@ -50,7 +50,7 @@
     const W = 740, C = W / 2, R = small ? 150 : 210, CR = small ? 56 : 62, FS = small ? 22 : 14;
     const top = ranked.slice(0, GRAPH_N);
     if (!top.length) {   // соседей нет — набор всё равно в центре, чтобы из него можно было убрать лишнее
-      return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="${t("builder.graph.aria")}">
+      return `<svg viewBox="0 0 ${W} ${W}" role="group" aria-label="${t("builder.graph.aria")}">
         ${centerSVG(C, CR, FS, C - 90)}
         <text x="${C}" y="${W - 40}" text-anchor="middle" fill="#a8988a" style="font-size:${FS + 2}px">${t("builder.graph.none")}</text></svg>`;
     }
@@ -59,6 +59,20 @@
       const a = -Math.PI / 2 + (i / top.length) * Math.PI * 2;
       return { name, n, a, x: C + R * Math.cos(a), y: C + R * Math.sin(a), r: 12 + 14 * (n / max) };
     });
+    // длинную подпись, которая не помещается до края, делим на две строки, а если и этого мало, уменьшаем
+    const LS = small ? 24 : 15;
+    function label(name, x, y, anchor) {
+      const room = (anchor === "start" ? W - x : anchor === "end" ? x : 2 * Math.min(x, W - x)) - 4, width = s => s.length * LS * .56;
+      const words = name.split(" ");
+      let ls = [name];
+      if (width(name) > room) for (let i = 1; i < words.length; i++) {
+        const two = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+        if (ls.length === 1 || Math.max(...two.map(width)) < Math.max(...ls.map(width))) ls = two;
+      }
+      const fs = Math.min(LS, LS * room / Math.max(...ls.map(width)));
+      const top = y - (ls.length - 1) * fs * (anchor === "middle" && y < C ? 1.1 : anchor === "middle" ? 0 : .55);
+      return ls.map((l, i) => `<text x="${x}" y="${top + i * fs * 1.1}" text-anchor="${anchor}" style="font-size:${fs.toFixed(1)}px">${esc(l)}</text>`).join("");
+    }
     // связи между соседями (внутри найденных коктейлей)
     let cross = "";
     for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
@@ -77,9 +91,9 @@
         <title>${esc(t("builder.node.tip", { name: ingName(p.name), n: p.n, word: inWord(p.n) }))}</title>
         <circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${catColor(ingCategory(p.name))}" fill-opacity=".9" stroke="#120f0d" stroke-width="3"/>
         <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" class="cnt" style="fill:#1a1310;font-weight:600">${p.n}</text>
-        <text x="${lx}" y="${ly}" text-anchor="${anchor}">${esc(ingName(p.name))}</text></g>`;
+        ${label(ingName(p.name), lx, ly, anchor)}</g>`;
     }).join("");
-    return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="${t("builder.graph.aria")}">
+    return `<svg viewBox="0 0 ${W} ${W}" role="group" aria-label="${t("builder.graph.aria")}">
       ${cross}${edges}${centerSVG(C, CR, FS, R - 44)}${nodes}</svg>`;
   }
 
@@ -181,8 +195,10 @@
 
   const picker = sheet(document.querySelector(".ing-panel"), { title: t("builder.ingredients"), anchor: $("builder") });
   function render() {
+    const back = keepFocus($("builder"));
     renderList();
     renderDetail();
+    back();
     picker.setLabel(`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">${sel.length || excl.length ? esc([sel.map(ingName).join(" + "), ...excl.map(n => "− " + ingName(n))].filter(Boolean).join("  ")) : t("builder.ingredients")}</span><span class="chev">▾</span>`);
     writeHash({ ing: sel.join(","), ex: excl.join(",") });
   }
@@ -244,8 +260,8 @@
 
   function fromHash() {
     const h = readHash();
-    sel = (h.ing || "").split(",").filter(n => DATA.ingredients[n]);
-    excl = (h.ex || "").split(",").filter(n => DATA.ingredients[n] && !sel.includes(n));
+    sel = [...new Set((h.ing || "").split(","))].filter(n => DATA.ingredients[n]);
+    excl = [...new Set((h.ex || "").split(","))].filter(n => DATA.ingredients[n] && !sel.includes(n));
     closeModal();
     render();
   }

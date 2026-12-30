@@ -13,7 +13,7 @@
       "net.nonet": "Нет подключения к интернету. Приложение работает с данными на устройстве.",
       "net.down": "Серверы пока недоступны. Приложение работает с данными на устройстве.",
       "net.up": "Сервер работает.",
-      "net.up.else": "Сервер работает. Войти в аккаунт и открыть общую ссылку можно на сайте {host}.",
+      "net.up.else": "Сервер работает. Войти в аккаунт и открыть общую ссылку можно на сайте",
       "net.retry": "Проверить ещё раз",
     },
     en: {
@@ -22,9 +22,9 @@
       "net.off": "Offline mode: the app does not contact the server.",
       "net.check": "Checking the server…",
       "net.nonet": "No internet connection. The app works with the data on this device.",
-      "net.down": "The servers are not available yet. The app works with the data on this device.",
+      "net.down": "The servers are currently unavailable. The app works with the data on this device.",
       "net.up": "The server is up.",
-      "net.up.else": "The server is up. You can sign in and open shared links on {host}.",
+      "net.up.else": "The server is up. You can sign in and open shared links on",
       "net.retry": "Check again",
     },
   });
@@ -33,7 +33,7 @@
   /* ---------- режим связи ---------- */
   const HOST = "bar-ideas.site", SERVER = "https://" + HOST, KEY = "bar.net";
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname) || location.hostname.endsWith(".localhost");
   const ls = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   /** Если режим не выбирали: офлайн. Исключения это сам сайт в браузере и те, кто вошёл в аккаунт (или чей сеанс закончился). */
   function mode() {
@@ -72,11 +72,11 @@
   }
   window.addEventListener("online", () => { if (state !== "idle") ping(); });
   window.addEventListener("storage", e => { if (e.key === KEY) ping(); });
-  const statusText = () => state === "up" && !here ? t("net.up.else", { host: HOST }) : t("net." + (state === "idle" ? "check" : state));
+  const statusText = () => state === "up" && !here ? t("net.up.else") : t("net." + (state === "idle" ? "check" : state));
   /** Строка состояния с кнопкой повторной проверки. */
   const statusHTML = () => `<p class="net-status ${state}" role="status"><i></i><span>${esc(statusText())}
     ${state === "down" || state === "nonet" ? `<button type="button" class="clear-btn" data-ping>${esc(t("net.retry"))}</button>` : ""}
-    ${state === "up" && !here ? `<a href="${SERVER}" target="_blank" rel="noopener">${HOST}</a>` : ""}</span></p>`;
+    ${state === "up" && !here ? `<a href="${SERVER}" target="_blank" rel="noopener">${HOST}</a>.` : ""}</span></p>`;
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-ping]")) ping(); });
 
   /* ---------- service worker, установка, обновление ---------- */
@@ -85,7 +85,9 @@
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; emit(); });
   window.addEventListener("appinstalled", () => { installEvent = null; emit(); });
 
+  let fresh = null;                                   // скачанная версия, которая ждёт включения. Пока висит уведомление, может прийти ещё одна
   function offerUpdate(worker) {
+    fresh = worker;
     if (document.getElementById("appUpdate")) return;
     const el = document.createElement("div");
     el.id = "appUpdate"; el.className = "app-toast"; el.setAttribute("role", "status");
@@ -95,7 +97,7 @@
     yes.onclick = () => {
       yes.disabled = true;
       navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true });
-      worker.postMessage("update");
+      fresh.postMessage("update");
     };
     no.onclick = () => el.remove();
     document.body.appendChild(el);

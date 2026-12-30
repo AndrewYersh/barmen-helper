@@ -59,7 +59,7 @@
   /* ---------- проверка чужой записи: файл или резервная копия могли быть испорчены ---------- */
   function clean(r) {
     if (!r || typeof r !== "object" || !ID_RE.test(r.id) || typeof r.c !== "string" || !Array.isArray(r.ing)) return null;
-    const str = (v, n) => (typeof v === "string" ? v.slice(0, n).trim() : "");
+    const str = (v, n) => (typeof v === "string" ? B.cut(v, n).trim() : "");
     const ing = r.ing.slice(0, LEN.rows).filter(x => x && str(x.n, LEN.ing)).map(x =>
       ({ n: str(x.n, LEN.ing), a: str(x.a, LEN.amount), u: str(x.u, LEN.unit), ...(x.o === true && { o: true }) }));
     if (!ing.length) return null;
@@ -202,7 +202,7 @@
   const draft = {
     get(key) { try { const d = JSON.parse(localStorage.getItem(DRAFT)); return d && d.key === key ? d.form : null; } catch (_) { return null; } },
     set(key, form) { try { localStorage.setItem(DRAFT, JSON.stringify({ key, form })); } catch (_) { /* приватный режим */ } },
-    del() { try { localStorage.removeItem(DRAFT); } catch (_) { /* ignore */ } },
+    del(key) { if (this.get(key)) try { localStorage.removeItem(DRAFT); } catch (_) { /* ignore */ } },
   };
 
   /* ---------- редактор ---------- */
@@ -254,14 +254,17 @@
         return { n: n === li.dataset.shown ? li.dataset.n : resolve(n).name, a: v("a"), u: v("u"), ...("o" in li.dataset && { o: true }) };
       }),
     });
-    const changed = () => { addBtn.disabled = rows.children.length >= LEN.rows; draft.set(key, read()); };
+    const changed = () => {
+      if ([...rows.querySelectorAll('[data-f="n"]')].some(x => x.value.trim())) f.querySelector(".form-err").hidden = true;
+      addBtn.disabled = rows.children.length >= LEN.rows; draft.set(key, read());
+    };
     function addRow() {
       if (rows.children.length >= LEN.rows) return;
       rows.insertAdjacentHTML("beforeend", rowHTML({ n: "", a: "", u: units[0] }));
       rows.lastElementChild.querySelector("input").focus();
       changed();
     }
-    const leave = id => { draft.del(); B.openCocktail(id); };
+    const leave = id => { draft.del(key); B.openCocktail(id); };
     f.addEventListener("input", changed);
     f.addEventListener("keydown", e => {               // Enter в составе ведёт к следующей строке, а не сохраняет
       const li = e.key === "Enter" && e.target.closest(".rc-row");

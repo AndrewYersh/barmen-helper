@@ -33,8 +33,27 @@ def fmt_amount(a):
     return str(int(a)) if float(a).is_integer() else str(a)
 
 
+# формы единиц после чисел: «1 дэш», «3 дэша», «5 дэшей» (остальные единицы не меняются)
+UNITS = {"дэш": ("дэш", "дэша", "дэшей"), "капля": ("капля", "капли", "капель"), "щепотка": ("щепотка", "щепотки", "щепоток"),
+         "веточка": ("веточка", "веточки", "веточек"), "шарик": ("шарик", "шарика", "шариков"),
+         "стакан": ("стакан", "стакана", "стаканов"), "ломтик": ("ломтик", "ломтика", "ломтиков"), "кусок": ("кусок", "куска", "кусков")}
+
+
+def unit_form(u, a):
+    if u not in UNITS:
+        return u
+    one, few, many = UNITS[u]
+    if not float(a).is_integer():
+        return few
+    n = int(a)
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    return few if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else many
+
+
 def ingr_text(ingr):
-    return "; ".join(f"{n} — {u}" if a is None else f"{n} {fmt_amount(a)} {u}" for n, a, u in ingr)
+    """Состав одной строкой для чтения, поэтому с запятой в дробях и склонением единиц."""
+    return "; ".join(f"{n} — {u}" if a is None else f"{n} {fmt_amount(a).replace('.', ',')} {unit_form(u, a)}" for n, a, u in ingr)
 
 
 # ---------- проверки ----------

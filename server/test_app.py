@@ -425,3 +425,43 @@ def test_all_dependencies_are_pinned():
     lines = (SITE.parent / "server/requirements.txt").read_text(encoding="utf-8").splitlines()
     names = {ln.split("==")[0] for ln in lines if ln and not ln.startswith("#")}
     assert all("==" in ln for ln in lines if ln and not ln.startswith("#")) and {"starlette", "pydantic", "anyio", "idna", "h11"} <= names
+
+
+def test_odd_strings_in_auth_are_not_server_errors(client):
+    reg(client)
+    bad = ["\\ud800" * 9, "я" * 8]
+    for c in ("1.000000000000." + "я" * 16, "1.000000000000.\\ud800", "a.b"):
+        r = client.post("/api/login", content='{"login":"andrew","password":"secret123","pow":{"c":"%s","n":"1"}}' % c,
+                        headers={**H, "Content-Type": "application/json"})
+        assert r.status_code == 400 and r.json()["error"] == "bad_pow"
+    p = solve(client)
+    r = client.post("/api/register", content='{"login":"ivan","password":"%s","pow":{"c":"%s","n":"%s"}}' % (bad[0], p["c"], p["n"]),
+                    headers={**H, "Content-Type": "application/json"})
+    assert r.status_code == 400
+    p = solve(client)
+    r = client.post("/api/login", content='{"login":"\\ud800aa","password":"secret123","pow":{"c":"%s","n":"%s"}}' % (p["c"], p["n"]),
+                    headers={**H, "Content-Type": "application/json"})
+    assert r.status_code in (400, 401)
+    r = client.post("/api/password", content='{"old":"secret123","new":"%s"}' % bad[0], headers={**H, "Content-Type": "application/json"})
+    assert r.status_code == 400
+    assert reg(client, "maria", bad[1]).status_code == 200              # обычный пароль не на латинице подходит
+
+
+def test_share_date_follows_collection(client, monkeypatch):
+    reg(client)
+    clock = [1_000_000_000]
+    monkeypatch.setattr(client.mod, "now", lambda: clock[0])
+    reg(client, "olga")
+    coll = {"id": "c_abcd", "title": "Летние", "desc": "", "items": ["mojito"], "created": 1}
+    data = {"lists": [], "colls": [coll]}
+    client.put("/api/state", json={"base": 0, "data": data}, headers=H)
+    slug = client.post("/api/share", json={"coll": "c_abcd"}, headers=H).json()["slug"]
+    date = lambda: client.get(f"/api/share/{slug}").json()["updated"]
+    first = date()
+    clock[0] += 100
+    data["log"] = [{"id": "d_aaaa", "c": "negroni", "d": "2026-12-20"}]
+    client.put("/api/state", json={"base": 1, "data": data}, headers=H)
+    assert date() == first                                              # дневник автора дату подборки не меняет
+    coll["items"].append("daiquiri")
+    client.put("/api/state", json={"base": 2, "data": data}, headers=H)
+    assert date() == first + 100

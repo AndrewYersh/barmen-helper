@@ -175,11 +175,10 @@ def pow_challenge() -> str:
 
 
 def pow_check(c: str, nonce: str) -> bool:
-    try:
-        ts36, rnd, sig = c.split(".")
-        ts = int(ts36, 36)
-    except ValueError:
+    if not re.fullmatch(r"[0-9a-z]{1,10}\.[0-9a-f]{12}\.[0-9a-f]{16}", c or ""):
         return False
+    ts36, rnd, sig = c.split(".")
+    ts = int(ts36, 36)
     if not re.fullmatch(r"\d{1,12}", nonce or ""):
         return False
     good = hmac.new(SECRET, f"{ts36}.{rnd}".encode(), hashlib.sha256).hexdigest()[:16]
@@ -200,18 +199,29 @@ def pow_check(c: str, nonce: str) -> bool:
 
 # ---------------------------------------------------------------- пароли (scrypt из стандартной библиотеки)
 SCRYPT = dict(n=2 ** 14, r=8, p=1, dklen=32, maxmem=64 * 1024 * 1024)
+_scrypt_slots = threading.BoundedSemaphore(3)           # один хеш занимает 16 МБ, а контейнеру отведено 256
+
+
+def _scrypt(pw: str, salt: bytes) -> bytes:
+    with _scrypt_slots:
+        return hashlib.scrypt(pw.encode(), salt=salt, **SCRYPT)
+
+
+def pw_valid(pw: str) -> bool:
+    """Длина в пределах, и это настоящий текст: половинку суррогатной пары захешировать нельзя."""
+    return 8 <= len(pw) <= 128 and not re.search(r"[\ud800-\udfff]", pw)
 
 
 def pw_hash(pw: str) -> str:
     salt = secrets.token_bytes(16)
-    h = hashlib.scrypt(pw.encode(), salt=salt, **SCRYPT)
+    h = _scrypt(pw, salt)
     return "scrypt$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(h).decode()
 
 
 def pw_ok(pw: str, stored: str) -> bool:
     try:
         _, salt, h = stored.split("$")
-        got = hashlib.scrypt(pw.encode(), salt=base64.b64decode(salt), **SCRYPT)
+        got = _scrypt(pw, base64.b64decode(salt))
         return hmac.compare_digest(got, base64.b64decode(h))
     except Exception:
         return False
@@ -300,7 +310,7 @@ def clean_state(data) -> dict:
                 o["title"] = str(it.get("title", ""))[:80].strip() or "…"
                 o["desc"] = str(it.get("desc", ""))[:500]
                 ts = it.get("created", 0)
-                o["created"] = ts if isinstance(ts, int) and 0 <= ts < 10 ** 13 else 0
+                o["created"] = ts if type(ts) is int and 0 <= ts < 10 ** 13 else 0
                 if it.get("notes") is True:                 # показывать заметки автора по ссылке
                     o["notes"] = True
             out[kind].append(o)
@@ -492,7 +502,7 @@ def register(body: AuthIn, req: Request, resp: Response):
     limit("reg:" + ip, 5, 3600)
     if not LOGIN_RE.fullmatch(body.login):
         raise HTTPException(400, "bad_login")
-    if not 8 <= len(body.password) <= 128:
+    if not pw_valid(body.password):
         raise HTTPException(400, "bad_password")
     if not pow_check(body.pow.c, body.pow.n):
         raise HTTPException(400, "bad_pow")
@@ -512,6 +522,8 @@ def login(body: AuthIn, req: Request, resp: Response):
     limit("auth:" + ip, 10, 60)
     if not pow_check(body.pow.c, body.pow.n):
         raise HTTPException(400, "bad_pow")
+    if not LOGIN_RE.fullmatch(body.login):                # такого логина быть не может, до базы не доводим
+        raise HTTPException(401, "bad_credentials")
     who = "fail:" + body.login.lower()[:32]
     fails = ((f"{who}|{ip}", FAILS_IP), (who, FAILS_ALL))
     with _rl_lock:
@@ -568,7 +580,7 @@ def change_password(body: PasswordIn, req: Request):
     """Смена пароля: нужен текущий пароль. Остальные сессии завершаются — если пароль утёк, вор выйдет."""
     row = current(req)
     limit("pw:" + str(row["uid"]), 5, 900)               # scrypt дорогой — не больше 5 попыток за 15 минут
-    if not 8 <= len(body.new) <= 128:
+    if not pw_valid(body.new):
         raise HTTPException(400, "bad_password")
     user = q("SELECT pw FROM users WHERE id=?", (row["uid"],), one=True)
     if not pw_ok(body.old, user["pw"]):
@@ -615,6 +627,12 @@ def put_state(body: StateIn, req: Request):
         if st:                                              # вкладка со старым кодом о новых полях не знает, поэтому не стираем их
             old = json.loads(st["data"])
             data.update({k: old[k] for k in LATER if k not in body.data and k in old})
+        # когда подборку меняли в последний раз: это показываем по ссылке, а не время любой активности автора
+        was = {c["id"]: c for c in json.loads(st["data"])["colls"]} if st else {}
+        for c in data["colls"]:
+            prev = dict(was.get(c["id"], {}))
+            stamp = prev.pop("updated", None)
+            c["updated"] = stamp if stamp and prev == c else now()
         raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         if len(raw.encode()) > MAX_STATE_BYTES:
             raise HTTPException(413, "too_large")
@@ -662,7 +680,7 @@ def unshare(slug: str, req: Request):
 def get_share(slug: str, resp: Response):
     if not re.fullmatch(r"[A-Za-z0-9_\-]{8,20}", slug):
         raise HTTPException(404, "not_found")
-    row = q("""SELECT s.coll_id, u.login, st.data, st.updated FROM shares s
+    row = q("""SELECT s.coll_id, s.created, u.login, st.data FROM shares s
                JOIN users u ON u.id = s.user_id LEFT JOIN state st ON st.user_id = s.user_id
                WHERE s.slug=?""", (slug,), one=True)
     coll, notes, recipes = None, {}, []
@@ -677,7 +695,7 @@ def get_share(slug: str, resp: Response):
     shown = {c: notes[c] for c in coll["items"] if c in notes} if coll.get("notes") else {}
     recipes = [r for r in recipes if r["id"] in coll["items"]]     # версии рецептов автор кладёт в подборку сам, но только их и отдаём
     return {"title": coll["title"], "desc": coll["desc"], "items": coll["items"], "notes": shown, "recipes": recipes,
-            "author": row["login"], "updated": row["updated"]}
+            "author": row["login"], "updated": coll.get("updated", row["created"])}
 
 
 if SITE_DIR:

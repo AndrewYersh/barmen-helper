@@ -68,12 +68,12 @@ ${items.map(id => article(byId[id], notes[id])).join("\n")}
       const el = new DOMParser().parseFromString(text, "text/html").getElementById("bar-collection");
       const d = JSON.parse(el.textContent);
       if (d.format !== FORMAT || !Array.isArray(d.items)) return null;
-      const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+      const str = (v, n) => (typeof v === "string" ? B.cut(v, n) : "");
       const items = [...new Set(d.items.filter(x => typeof x === "string"))].slice(0, A.LIMITS.items);
       const notes = {};
       for (const id of items) { const s = str(Object(d.notes)[id], 500); if (s) notes[id] = s; }
       return { title: str(d.title, 80) || t("acc.untitled"), desc: str(d.desc, 500), author: str(d.author, 32),
-               items, notes, recipes: (Array.isArray(d.recipes) ? d.recipes : []).map(R.clean).filter(Boolean), updated: Number.isFinite(d.updated) ? d.updated : 0 };
+               items, notes, recipes: (Array.isArray(d.recipes) ? d.recipes : []).map(R.clean).filter(Boolean), updated: d.updated > 0 && d.updated < 4102444800 ? d.updated : 0 };
     } catch (_) { return null; }
   }
 

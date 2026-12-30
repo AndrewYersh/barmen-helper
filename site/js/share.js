@@ -50,7 +50,8 @@
   /** Версии рецептов автора показываем, но в свои они попадут только после сохранения. */
   function addVersions() {
     for (const r of (data.recipes || []).map(R.clean)) {
-      const c = r && !byId[r.id] && R.build(r, true);
+      let c = null;
+      try { c = r && !byId[r.id] && R.build(r, true); } catch (e) { console.error(e); }      // испорченную версию пропускаем
       if (c) byId[r.id] = c;
     }
   }

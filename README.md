@@ -114,7 +114,8 @@ git lfs pull
 
 - `raw`: имя, как в рецепте;
 - `canonical`: базовое имя, несколько разделяем через `|` (например `Соль|Чили`);
-- `category`: категория в списках.
+- `category`: категория в списках;
+- `alt`: чем рецепт сам разрешает заменить этот ингредиент. Для «Джин или водка» базовое имя «Джин», а в `alt` стоит «Водка», и «Моему бару» хватит любого из них.
 
 Остальные таблицы в `data/ingredients/` ссылаются уже на базовое имя.
 
@@ -251,11 +252,17 @@ Cookie сессии по HTTPS называется `__Host-bar_sid`: с так�
 docker compose up -d --build
 ```
 
-Caddy сам получит HTTPS-сертификат, будет раздавать `site/` и передавать `/api/*` бэкенду. База лежит в томе `bar-data`, резервная копия снимается так:
+Caddy сам получит HTTPS-сертификат, будет раздавать `site/` и передавать `/api/*` бэкенду. База лежит в томе `bar-data`, а последние записи SQLite держит отдельно, в `bar.sqlite3-wal`, поэтому копировать один файл базы нельзя. Сначала снимаем целую копию внутри контейнера, затем забираем её:
 
 ```bash
-docker compose cp api:/data/bar.sqlite3 ./backup.sqlite3
+docker compose exec api python -c "import os, sqlite3; p = '/data/backup.sqlite3'; os.path.exists(p) and os.remove(p); sqlite3.connect('/data/bar.sqlite3').execute('VACUUM INTO ?', (p,))"
 ```
+
+```bash
+docker compose cp api:/data/backup.sqlite3 ./backup.sqlite3
+```
+
+В копии лежат хеши паролей и секрет сервера, поэтому храним её так же осторожно, как и сам сервер.
 
 На GitHub Pages публикуется урезанная статическая версия, только из ветки `static-pages`. В ней есть избранное и недавние, а входа, подборок и ссылок нет.
 
@@ -265,7 +272,9 @@ docker compose cp api:/data/bar.sqlite3 ./backup.sqlite3
 
 ```
 site/
-  index.html, js/search.js       поиск: строка, панель тегов, карточки
+  index.html, js/search.js       поиск: карточки коктейлей
+  js/finder.js                   строка поиска, подсказки и теги, общие для главной и «Моего бара»
+  js/shelf.js                    бар, покупки, порции и состав рецепта
   mybar.html, js/mybar.js        «Мой бар»: подбор по наличию
   diary.html, js/diary.js        дневник: календарь, записи, оценки
   builder.html, js/builder.js    конструктор: подсчёт сочетаний и схема

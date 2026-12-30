@@ -106,11 +106,11 @@
 
   /* ---------- быстрая запись ---------- */
   function suggestions() {
-    const q = norm(query.trim());
+    const split = s => norm(s).split(/[^\p{L}\p{N}']+/u).filter(Boolean), ws = split(query), q = ws.join(" ");
     if (!q) return "";
     // сначала точные совпадения и начала слов; напиткам оставляем место, иначе по слову «виски» их вытеснят коктейли
-    const rank = c => { const n = norm(title(c)); return n === q ? 0 : n.startsWith(q) ? 1 : 2; };
-    const pick = (list, n) => list.filter(c => norm(c.name_ru).includes(q) || norm(c.name_en).includes(q))
+    const rank = c => { const n = split(title(c)).join(" "); return n === q ? 0 : n.startsWith(q) ? 1 : 2; };
+    const pick = (list, n) => list.filter(c => { const n = norm(c.name_ru + " " + c.name_en); return ws.every(w => n.includes(w)); })
       .sort((a, b) => rank(a) - rank(b)).slice(0, n);
     return [...pick([...R.mine(), ...DATA.cocktails], 6), ...pick(D.all, 5)].map(c => sug(c, title(c))).join("");
   }

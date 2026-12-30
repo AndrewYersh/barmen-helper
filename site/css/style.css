@@ -1430,3 +1430,34 @@ p.mark { margin: 8px 0 0; font-size: 13.5px; }
   .buy-box { padding: 14px; }
   .buy-row .clear-btn { padding: 10px 0; }
 }
+
+/* поиск среди подобранного в «Моём баре» (finder.js) */
+.find-row { display: flex; align-items: center; gap: 10px; }
+.find-row .search-wrap { flex: 1; max-width: none; margin: 0; }
+.find-row .search { padding: 11px 18px 11px 46px; }
+.bar-find { margin-bottom: 16px; }
+.bar-find .tag-panel { margin-top: 12px; padding: 8px 16px 4px; background: var(--bg-2); border-radius: 12px; }
+.bar-find .tag-group { grid-template-columns: 110px 1fr; }
+.bar-find .tag-group-title { font-size: 17px; }
+.bar-find .results-head { margin: 14px 0 0; }
+.tag-toggle {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 11px 18px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 14px; cursor: pointer;
+}
+.tag-toggle svg { color: var(--amber); }
+.tag-toggle:hover, .tag-toggle[aria-expanded="true"] { border-color: var(--amber); }
+.tag-toggle .badge { margin-left: 0; }
+@media (min-width: 761px) and (min-height: 501px) {
+  .bar-find:not(.tags-open) .tag-panel { display: none; }
+}
+@media (max-width: 760px), (max-height: 500px) {
+  .tag-toggle { display: none; }
+  .find-row .search { font-size: 16px; }
+  .bar-find .sheet-open { position: static; margin-top: 10px; box-shadow: none; }
+  .bar-find .tag-group { grid-template-columns: 1fr; }
+  .bar-find .tag-panel { margin: 0; padding: 4px 16px 16px; background: none; border-radius: 0; }
+}
+
+/* длинное слово или ссылка без пробелов не растягивает окно коктейля */
+.modal .prose, .modal .en, .recipe .ing-own, .recipe .ing-link, .recipe .amt, .card-note { overflow-wrap: anywhere; }
+.recipe .ing-own, .recipe .ing-link { min-width: 0; }

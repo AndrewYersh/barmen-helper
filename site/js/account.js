@@ -19,7 +19,9 @@
       "acc.fav.add": "В избранное", "acc.fav.on": "В избранном", "acc.fav.remove": "Убрать из избранного",
       "acc.tolist": "В список…", "acc.menu.lists": "Отметки", "acc.menu.colls": "Подборки",
       "acc.menu.newcoll": "Новая подборка", "acc.menu.newlist": "Новая категория", "acc.menu.cabinet": "Открыть кабинет →",
-      "acc.menu.name": "Название", "acc.menu.create": "Создать",
+      "acc.ended": "Сеанс закончился. Записи сохранены в аккаунте, войдите, чтобы снова их увидеть.",
+      "acc.merge.limit": "Часть категорий или подборок с этого устройства не перенеслась: в аккаунте их уже предельное число (27 категорий, 50 подборок). Не перенеслись: {names}.",
+      "acc.out.later": "Вы вышли на этом устройстве, но сервер сейчас недоступен. Мы завершим сеанс, когда связь появится, поэтому на чужом компьютере откройте сайт ещё раз с интернетом.",
       "acc.limit": "Достигнут предел: {what}.",
       "acc.limit.lists": "не больше 27 своих категорий", "acc.limit.colls": "не больше 50 подборок",
       "acc.limit.items": "не больше 500 коктейлей в одном списке",
@@ -44,7 +46,9 @@
       "acc.fav.add": "Add to favorites", "acc.fav.on": "In favorites", "acc.fav.remove": "Remove from favorites",
       "acc.tolist": "Add to list…", "acc.menu.lists": "Marks", "acc.menu.colls": "Collections",
       "acc.menu.newcoll": "New collection", "acc.menu.newlist": "New category", "acc.menu.cabinet": "Open profile →",
-      "acc.menu.name": "Name", "acc.menu.create": "Create",
+      "acc.ended": "Your session has ended. Your records are saved in the account, sign in to see them again.",
+      "acc.merge.limit": "Some categories or collections from this device were not moved: the account already has the maximum (27 categories, 50 collections). Not moved: {names}.",
+      "acc.out.later": "You are signed out on this device, but the server cannot be reached. We will end the session once the connection is back, so on a shared computer open the site again while online.",
       "acc.limit": "Limit reached: {what}.",
       "acc.limit.lists": "at most 27 custom categories", "acc.limit.colls": "at most 50 collections",
       "acc.limit.items": "at most 500 cocktails per list",
@@ -72,10 +76,11 @@
     del(k) { try { localStorage.removeItem(k); } catch (_) { /* ignore */ } },
   };
   const K = { state: "bar.state", pending: "bar.pending", ver: "bar.ver", auth: "bar.auth",
-              recent: "bar.recent", pulled: "bar.pulled", shares: "bar.shares", held: "bar.held" };
+              recent: "bar.recent", pulled: "bar.pulled", shares: "bar.shares", held: "bar.held", bye: "bar.bye" };
   const BUILTIN = ["fav", "want", "tried"];
   const LIMITS = { lists: 27, colls: 50, items: 500, log: 2000, notes: 300, recipes: 100 };
   const NOTE_LEN = 500;
+  const cut = B.cut;
   const RECENT_MAX = 30;
 
   const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [], log: [], rates: {}, notes: {}, recipes: [], bar: [], buy: [] });
@@ -119,8 +124,8 @@
     switch (op.t) {
       case "add": if (L && !L.items.includes(op.c) && L.items.length < LIMITS.items) L.items.unshift(op.c); break;
       case "rm": if (L) L.items = L.items.filter(x => x !== op.c); break;
-      case "newList": if (!L) s.lists.push({ id: op.id, name: op.name, items: [] }); break;
-      case "newColl": if (!L) s.colls.unshift({ id: op.id, title: op.title, desc: op.desc || "",
+      case "newList": if (!L && s.lists.length - BUILTIN.length < LIMITS.lists) s.lists.push({ id: op.id, name: op.name, items: [] }); break;
+      case "newColl": if (!L && s.colls.length < LIMITS.colls) s.colls.unshift({ id: op.id, title: op.title, desc: op.desc || "",
                                                  items: [...(op.items || [])], created: op.created || 0, notes: !!op.notes }); break;
       case "edit":
         if (!L) break;
@@ -170,7 +175,8 @@
     shown.forEach(id => { delete byId[id]; });
     shown = [];
     for (const r of state.recipes) {
-      const c = R.build(r);
+      let c = null;
+      try { c = R.build(r); } catch (e) { console.error(e); }      // одна испорченная запись не должна ронять страницу
       if (c) { byId[r.id] = c; shown.push(r.id); }
     }
   }
@@ -191,10 +197,14 @@
 
   // другая вкладка что-то поменяла — подхватываем
   function reread() {
-    state = normalize(LS.get(K.state)); auth = LS.get(K.auth, null);
+    const raw = LS.get(K.state);                      // вкладка с прежней версией сайта записывает состояние без бара и покупок, свои не теряем
+    state = normalize(raw && (!raw.bar || !raw.buy) ? { ...raw, bar: raw.bar || state.bar, buy: raw.buy || state.buy } : raw);
+    auth = LS.get(K.auth, null);
     pending = LS.get(K.pending, []); ver = LS.get(K.ver, 0); shares = LS.get(K.shares, {});
     emit();
   }
+  // страница вернулась из кэша переходов: за это время могли выйти из аккаунта или что-то записать
+  window.addEventListener("pageshow", e => { if (e.persisted) reread(); });
   /** Бар и покупки могли изменить без нас: статический сайт на этом же адресе или версия, которая о них в состоянии не знала. */
   function adoptShelf() {
     const ops = SH.diff(state, SH.stored(state));
@@ -274,6 +284,10 @@
     })();
     return syncing;
   }
+  /** Дождаться, пока отправится всё, включая правки, сделанные во время отправки. */
+  async function flush() {
+    for (let i = 0; i < 4 && auth && pending.length && NET.online && !(i && syncErr); i++) await sync();
+  }
   // уходим со страницы — отправляем хвост без ожидания ответа
   window.addEventListener("pagehide", () => {
     flushNote();
@@ -287,8 +301,10 @@
     if (!auth || !NET.online) return;
     if (!force && Date.now() - LS.get(K.pulled, 0) < 30000) return;
     LS.set(K.pulled, Date.now());
+    const had = ver;
     try {
       const srv = await api("state");
+      if (srv.version < ver && ver !== had) return;   // пока ждали ответ, успели отправить правку, и он уже устарел
       rebase(srv);
       save(); emit();
       if (pending.length) sync();
@@ -366,7 +382,7 @@
     for (const [c, v] of Object.entries(g.notes)) {      // разные заметки к одному коктейлю склеиваем
       const old = s.notes[c];
       if (!old && Object.keys(s.notes).length >= LIMITS.notes) continue;
-      if (!old || !old.includes(v)) ops.push({ t: "note", c, v: (old ? old + "\n" + v : v).slice(0, NOTE_LEN) });
+      if (!old || !old.includes(v)) ops.push({ t: "note", c, v: cut(old ? old + "\n" + v : v, NOTE_LEN) });
     }
     if (g.bar.length) ops.push({ t: "bar", ns: g.bar, v: 1 });
     for (const x of g.buy) if (!s.bar.includes(x.n)) ops.push({ t: "buy", ns: [x.n], v: 1, c: x.c });
@@ -384,48 +400,65 @@
     LS.set(K.auth, auth);
     // данные, собранные без входа, переносим в аккаунт, а прерванный сеанс продолжаем с его очередью
     if (!mine) pending = guestOps(was ? blank() : state, normalize(srv.data));
-    LS.del(K.held);
+    LS.del(K.held); LS.del(K.bye);
     rebase(srv);
+    // что не поместилось в пределы аккаунта, на сервер не отправляем, но говорим об этом
+    const lost = mine ? [] : pending.filter(op => (op.t === "newList" || op.t === "newColl") && !find(state, op.id));
+    pending = pending.filter(op => !lost.some(x => x.id === op.id));
     LS.set(K.pulled, Date.now());
     save(); emit();
-    await sync();
+    if (lost.length) alert(t("acc.merge.limit", { names: lost.map(op => op.name || op.title || t("acc.untitled")).join(", ") }));
+    await flush();
     return auth;
   }
   function dropAuth() {
     auth = null; state = blank(); pending = []; ver = 0; shares = {}; syncErr = "";
     clearTimeout(timer);
-    [K.auth, K.pulled, K.held].forEach(LS.del);
+    // за этим же устройством может войти другой человек, поэтому убираем и недавние, и черновик рецепта, и открытый файл подборки
+    [K.auth, K.pulled, K.held, K.recent, "bar.draft", "bar.myBarScope"].forEach(LS.del);
+    try { sessionStorage.removeItem("bar.import"); } catch (_) { /* ignore */ }
     save(); emit();
   }
   /** Сеанс закончился сам (срок, смена пароля, выход с другого устройства). Если всё уже на сервере, данные
       с устройства убираем, а если нет, оставляем их вместе с очередью до следующего входа. */
   function endSession() {
     if (held() || !LS.get(K.auth, null)) return reread();    // другая вкладка уже всё сделала
-    if (!pending.length) return dropAuth();
+    if (!pending.length) { dropAuth(); return toast(t("acc.ended")); }
     LS.set(K.held, auth.login);
     auth = null; shares = {}; syncErr = "";
     clearTimeout(timer);
     [K.auth, K.pulled].forEach(LS.del);
     save(); emit();
-    if (document.getElementById("cabBody")) return;    // в кабинете об этом сказано под заголовком
+    if (!document.getElementById("cabBody")) toast(t("acc.held", { login: held() }));    // в кабинете об этом сказано под заголовком
+  }
+  function toast(text) {
     const el = document.createElement("div");
     el.className = "app-toast"; el.setAttribute("role", "status");
-    el.innerHTML = `<span>${esc(t("acc.held", { login: held() }))}</span><a class="btn" href="cabinet.html#tab=account">${esc(t("acc.signin"))}</a>
+    el.innerHTML = `<span>${esc(text)}</span><a class="btn" href="cabinet.html#tab=account">${esc(t("acc.signin"))}</a>
       <button type="button" class="clear-btn">${esc(t("app.update.later"))}</button>`;
     el.querySelector("button").onclick = () => el.remove();
     document.body.appendChild(el);
   }
   async function logout() {
-    await sync().catch(() => {});
-    try { await api("logout", { method: "POST" }); } catch (_) { /* всё равно выходим */ }
+    await flush().catch(() => {});
+    let ok = true;                                    // сеанс завершаем и в офлайн-режиме: выйти человек попросил сам
+    try { await api("logout", { method: "POST", always: true, noLogout: true }); } catch (e) { ok = e.status > 0; }
+    if (!ok) LS.set(K.bye, 1);
     dropAuth();
+    if (!ok) alert(t("acc.out.later"));
   }
+  /** Выход, который не дошёл до сервера, повторяем, когда появляется связь. */
+  async function sayBye() {
+    if (auth || !LS.get(K.bye, 0)) return;
+    try { await api("logout", { method: "POST", always: true, noLogout: true }); LS.del(K.bye); } catch (e) { if (e.status > 0) LS.del(K.bye); }
+  }
+  window.addEventListener("online", sayBye);
 
   /* ---------- недавние ---------- */
-  const recent = () => LS.get(K.recent, []).filter(id => byId[id]);
+  const recent = () => { const r = LS.get(K.recent, []); return Array.isArray(r) ? r.filter(id => byId[id]) : []; };
   function pushRecent(id) {
     if (byId[id].drink || byId[id].foreign) return;
-    const r = [id, ...LS.get(K.recent, []).filter(x => x !== id)].slice(0, RECENT_MAX);
+    const r = [id, ...recent().filter(x => x !== id)].slice(0, RECENT_MAX);
     LS.set(K.recent, r);
   }
 
@@ -433,15 +466,15 @@
   /** Добавить данные из копии к тому, что уже есть. Файл мог быть испорчен, поэтому берём только то, что похоже на правду. */
   function restore(raw, recentIds) {
     const g = normalize(raw);
-    const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+    const str = (v, n) => (typeof v === "string" ? cut(v, n) : "");
     g.recipes = g.recipes.map(R.clean).filter(r => r && R.build(r));
     const own = new Set(g.recipes.map(r => r.id)), known = c => byId[c] || own.has(c);
     const ids = L => [...new Set(L.items.filter(known))].slice(0, LIMITS.items);
-    const okId = x => typeof x === "string" && /^[\w-]{1,40}$/.test(x);
-    g.lists = g.lists.filter(l => okId(l.id)).map(l => ({ id: l.id, name: str(l.name, 40), items: ids(l) }));
-    g.colls = g.colls.filter(c => okId(c.id)).map(c => ({ id: c.id, title: str(c.title, 80) || t("acc.untitled"), desc: str(c.desc, 500),
+    const okId = (x, p) => typeof x === "string" && new RegExp(`^${p}_[a-z0-9]{4,16}$`).test(x);     // те же правила, что в server/app.py
+    g.lists = g.lists.filter(l => BUILTIN.includes(l.id) || okId(l.id, "l")).map(l => ({ id: l.id, name: str(l.name, 40), items: ids(l) }));
+    g.colls = g.colls.filter(c => okId(c.id, "c")).map(c => ({ id: c.id, title: str(c.title, 80) || t("acc.untitled"), desc: str(c.desc, 500),
       items: ids(c), created: Number(c.created) || 0, notes: c.notes === true }));
-    g.log = g.log.filter(e => okId(e.id) && known(e.c) && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(e.d));
+    g.log = g.log.filter(e => okId(e.id, "d") && known(e.c) && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(e.d));
     g.rates = Object.fromEntries(Object.entries(g.rates).filter(([c, v]) => known(c) && [1, 2, 3, 4, 5].includes(v)));
     g.notes = Object.fromEntries(Object.entries(g.notes).filter(([c, v]) => known(c) && str(v, 1)));
     g.bar = g.bar.filter(n => DATA.ingredients[n]);
@@ -473,14 +506,14 @@
   function createList(name) {
     if (state.lists.length - BUILTIN.length >= LIMITS.lists) return limitAlert("lists"), null;
     const id = newId("l");
-    mutate({ t: "newList", id, name: String(name).trim().slice(0, 40) || t("acc.untitled") });
+    mutate({ t: "newList", id, name: cut(String(name).trim(), 40) || t("acc.untitled") });
     return id;
   }
   function createColl(title, items = [], desc = "") {
     if (state.colls.length >= LIMITS.colls) return limitAlert("colls"), null;
     const id = newId("c");
-    mutate({ t: "newColl", id, title: String(title).trim().slice(0, 80) || t("acc.untitled"),
-             desc: String(desc).slice(0, 500), items: items.slice(0, LIMITS.items), created: Date.now() });
+    mutate({ t: "newColl", id, title: cut(String(title).trim(), 80) || t("acc.untitled"),
+             desc: cut(desc, 500), items: items.slice(0, LIMITS.items), created: Date.now() });
     return id;
   }
 
@@ -533,7 +566,7 @@
     return same ? same.id : saveRecipe({ ...r, id: null, created: Date.now() });
   }
   function setNote(cid, text) {
-    const v = String(text).trim().slice(0, NOTE_LEN);
+    const v = cut(String(text).trim(), NOTE_LEN);
     if (v === note(cid)) return;
     if (v && !note(cid) && Object.keys(state.notes).length >= LIMITS.notes) return limitAlert("notes");
     mutate({ t: "note", c: cid, v });
@@ -709,9 +742,9 @@
       <a class="acc-menu-foot" href="cabinet.html">${esc(t("acc.menu.cabinet"))}</a>`;
   }
   function renderMenu(menu) {
-    const back = keepDrafts(menu);
+    const back = keepDrafts(menu), focus = B.keepFocus(menu);
     menu.innerHTML = menuHTML(openId);
-    back();
+    back(); focus();
   }
   /** Запоминает начатое в формах «новая категория» и «новая подборка» и возвращает функцию, которая восстановит это после перерисовки. */
   function keepDrafts(box) {
@@ -810,10 +843,10 @@
       emit();
       return me;
     },
-    on: fn => listeners.add(fn), api, sync, pull, logout, authenticate, cardHTML, favBtn, restore,
+    on: fn => listeners.add(fn), api, sync, flush, pull, logout, authenticate, cardHTML, favBtn, restore,
     async share(collId) {
-      await sync();
-      if (pending.length) throw new Error(syncErr || "not_synced");
+      await flush();
+      if (pending.length) throw new Error(syncErr || (NET.online ? "not_synced" : "offline"));
       const r = await api("share", { method: "POST", body: { coll: collId } });
       shares = r.shares; save(); emit();
       return r.slug;
@@ -828,5 +861,6 @@
   adoptShelf();
   let wasOnline = NET.online;
   NET.on(() => { if (NET.online !== wasOnline) { wasOnline = NET.online; if (wasOnline) pull(true); } });
+  sayBye();
   pull();
 })();

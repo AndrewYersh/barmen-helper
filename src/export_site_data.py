@@ -99,6 +99,8 @@ def main():
             "unit": r["unit"],
             "optional": "(опц.)" in raw,
             "canon": canon_of(raw),
+            # «джин или водка»: вместо базового ингредиента подойдёт любой из этих
+            **({"alt": mapping[raw]["alt"].split("|")} if (mapping.get(raw) or {}).get("alt") else {}),
         })
 
     variations = defaultdict(list)
