@@ -1372,3 +1372,61 @@ p.mark { margin: 8px 0 0; font-size: 13.5px; }
   .rc-x { width: 34px; height: 40px; }
   .di-kinds .tag, .di-add .sug { padding: 8px 13px; }
 }
+
+/* ---------- состав рецепта: наличие в баре и порции; покупки (shelf.js, mybar.js) ---------- */
+.sh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.modal .sh-head h3 { margin: 0; }
+.portions { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.portions span { min-width: 78px; text-align: center; font-variant-numeric: tabular-nums; }
+.portions button {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+  color: var(--text); font-size: 17px; line-height: 1; cursor: pointer; padding: 0;
+}
+.portions button:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
+.portions button:disabled { opacity: .35; cursor: default; }
+.recipe.marked li { flex-wrap: wrap; column-gap: 10px; row-gap: 4px; }
+.recipe.marked li[class=""] { padding-left: 26px; }
+.sh-ic { width: 16px; height: 16px; flex: none; align-self: center; }
+.sh-ic svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--st-light); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lack .sh-ic svg { stroke: var(--copper); stroke-width: 1.6; }
+.recipe.marked .ing-link, .recipe.marked .ing-own { min-width: 0; }
+.recipe.marked li > .ing-link, .recipe.marked li > .ing-own { flex: 0 1 auto; max-width: calc(100% - 110px); }
+.sh-lack {
+  flex-basis: 100%; padding-left: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+  font-size: 13px; color: var(--muted);
+}
+.sh-lack .ing-link { font-size: inherit; }
+.buy-btn { border: 0; background: none; padding: 3px 0; color: var(--amber); font-size: 13px; cursor: pointer; white-space: nowrap; }
+.buy-btn:hover { text-decoration: underline; }
+.buy-btn[aria-pressed="true"] { color: var(--st-light); }
+.sh-lack .buy-btn { margin-left: auto; }
+.sh-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+.bar-head { flex-wrap: wrap; row-gap: 10px; }
+.bar-head .cab-tabs { margin: 0; order: 3; flex-basis: 100%; }
+.page.buying .mode-wrap, .page.buying .builder, .page.buying .sheet-open { display: none; }
+.buy-box { padding: 20px 22px; }
+.buy-hint { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.buy-done { margin: 0; color: var(--st-light); font-size: 14px; }
+.buy-done:not(:empty) { margin-bottom: 12px; }
+.buy-list { list-style: none; margin: 0 0 18px; padding: 0; }
+.buy-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.buy-check { flex: none; width: 40px; height: 40px; margin: -4px 0 -4px -8px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.buy-check i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--c); display: grid; place-items: center; }
+.buy-check:hover i::after, .buy-check:focus-visible i::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.buy-txt { flex: 1; min-width: 0; }
+.buy-name { border: 0; background: none; padding: 0; color: var(--text); font-size: 16px; text-align: left; cursor: pointer; }
+.buy-name:hover { color: var(--amber); }
+.buy-for { color: var(--muted); font-size: 13px; }
+.buy-for button { border: 0; background: none; padding: 2px 0; color: inherit; font-size: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.buy-for button:hover { color: var(--amber); }
+@media (max-width: 640px) {                    /* шапка стоит столбиком, вкладки сразу под заголовком */
+  .bar-head { flex-wrap: nowrap; }
+  .bar-head .cab-tabs { order: 0; flex-basis: auto; width: 100%; }
+}
+@media (max-width: 760px), (max-height: 500px) {
+  .portions button { width: 38px; height: 38px; }
+  .buy-btn { padding: 6px 0; }
+  .buy-box { padding: 14px; }
+  .buy-row .clear-btn { padding: 10px 0; }
+}

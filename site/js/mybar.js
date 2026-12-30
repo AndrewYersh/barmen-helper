@@ -5,27 +5,18 @@
    - вода, лёд, сахар, соль считаются всегда доступными (BASICS);
    - ингредиенты «по желанию» не обязательны;
    - режим «только алкоголь»: учитываются только бутылки, остальное просто перечисляется;
-   - «Искать в»: можно ограничить поиск коктейлями из отметок и подборок кабинета (несколько сразу). */
+   - «Искать в»: можно ограничить поиск коктейлями из отметок и подборок кабинета (несколько сразу).
+   Вкладка «Покупки»: список того, чего не хватает. Купленное одним нажатием переходит в бар. */
 (function () {
   const { DATA, byId, esc, norm, catColor, ingCategory, thumbHTML, openCocktail, closeModal, sheet, infoBtn,
-          t, term, ingName, title, subtitle, cmp } = window.BAR;
+          t, term, ingName, title, subtitle, cmp, readHash, writeHash } = window.BAR;
+  const S = window.SHELF, { isAlc, BASICS } = S;   // бар и покупки (shelf.js)
   const $ = id => document.getElementById(id);
 
   const MAX_MISS = 3;
   const UNLOCK_N = 8;
-  const ALC_CATS = new Set(["Крепкий алкоголь", "Ликёры", "Вермуты и аперитивы", "Вино, игристое, пиво"]);
-  const NOT_ALC = new Set(["Безалкогольный аперитив"]);
-  const BASICS = new Set(["Вода", "Лёд", "Сахар", "Сахарный сироп", "Соль"]);
-  // что ещё «есть», если отмечено это: из фрукта можно выжать сок, игристое = шампанское
-  const IMPLIES = {
-    "Лайм": ["Сок лайма"], "Лимон": ["Сок лимона"], "Апельсин": ["Апельсиновый сок"],
-    "Ананас": ["Ананасовый сок"], "Яблоко": ["Яблочный сок"],
-    "Игристое вино": ["Шампанское"], "Шампанское": ["Игристое вино"],
-  };
-  const KEY_SEL = "bar.myBar", KEY_MODE = "bar.myBarMode", KEY_SCOPE = "bar.myBarScope";
+  const KEY_MODE = "bar.myBarMode", KEY_SCOPE = "bar.myBarScope";
   const A = window.ACC;   // отметки и подборки (account.js)
-
-  const isAlc = n => ALC_CATS.has(ingCategory(n)) && !NOT_ALC.has(n);
 
   // по каждому коктейлю: обязательный алкоголь, прочее обязательное, всё (с опциональными)
   const rec = c => {
@@ -44,21 +35,20 @@
   const total = new Map();
   for (const r of recs) for (const n of r.all) total.set(n, (total.get(n) || 0) + 1);
 
-  let sel = new Set();
+  let sel = S.bar;
+  let tab = readHash().tab === "buy" ? "buy" : "bar";
   let mode = "all";   // "all" | "alc"
   let filter = "";
   let scope = new Set();  // id отметок и подборок, в которых ищем; пусто — во всех коктейлях
 
   function load() {
     try {
-      sel = new Set(JSON.parse(localStorage.getItem(KEY_SEL) || "[]").filter(n => DATA.ingredients[n]));
       mode = localStorage.getItem(KEY_MODE) === "alc" ? "alc" : "all";
       scope = new Set(JSON.parse(localStorage.getItem(KEY_SCOPE) || "[]"));
     } catch (_) { /* приватный режим */ }
   }
   function save() {
     try {
-      localStorage.setItem(KEY_SEL, JSON.stringify([...sel]));
       localStorage.setItem(KEY_MODE, mode);
       localStorage.setItem(KEY_SCOPE, JSON.stringify([...scope]));
     } catch (_) { /* приватный режим */ }
@@ -79,9 +69,7 @@
   /* ---------- подбор ---------- */
   function match() {
     const only = scopeSet();
-    const avail = new Set(sel);
-    for (const n of sel) for (const m of IMPLIES[n] || []) avail.add(m);
-    const has = n => avail.has(n);
+    const has = S.has;
     const out = [];
     const unlock = new Map();   // ингредиент -> сколько коктейлей станут «можно сейчас»
     for (const r of inLists(only)) {
@@ -187,8 +175,8 @@
     const summary = parts.map(p => `<span>${p}</span>`).join("") +
       (only ? `<span class="bar-scope-note">${num("mybar.scope.in", { n: inScope })}</span>` : "");
     const unlock = unl.length ? `<div class="unlock"><span class="lbl">${t("mybar.unlock")}</span>
-        ${unl.map(([n, k]) => `<button class="tag sm" data-add="${esc(n)}" style="--c:${catColor(ingCategory(n))}"
-          title="${esc(t("mybar.unlock.tip", { n: k }))}">+ ${esc(ingName(n))}<span class="n">+${k}</span></button>`).join("")}
+        ${unl.map(([n, k]) => { const on = S.inBuy(n); return `<button type="button" class="tag sm ${on ? "on" : ""}" data-tobuy="${esc(JSON.stringify([n]))}" data-for=""
+          aria-pressed="${on}" style="--c:${catColor(ingCategory(n))}" title="${esc(t("mybar.unlock.tip", { n: k }))}">${on ? "✓" : "+"} ${esc(ingName(n))}<span class="n">+${k}</span></button>`; }).join("")}
       </div>` : "";
 
     let body = "";
@@ -257,6 +245,9 @@
 
   const picker = sheet(document.querySelector(".ing-panel"), { title: t("mybar.have"), anchor: document.querySelector(".builder") });
   function render() {
+    sel = S.bar;
+    renderTabs();
+    renderBuy();
     renderMode();
     renderScope();
     const cnt = [...sel].filter(x => mode === "all" || isAlc(x)).length;
@@ -266,8 +257,97 @@
     save();
   }
 
+  /* ---------- покупки ---------- */
+  const FOR_N = 3;                                // сколько коктейлей показываем в строке «для»
+  const catIndex = n => DATA.categories.indexOf(ingCategory(n));
+  const buyList = () => S.buy.slice().sort((a, b) => catIndex(a.n) - catIndex(b.n) || cmp(ingName(a.n), ingName(b.n)));
+  const buyFor = x => x.c.filter(id => byId[id]);
+  let done = null, doneTimer = null;              // последняя покупка, несколько секунд её можно отменить
+
+  function renderTabs() {
+    $("barTabs").innerHTML = ["bar", "buy"].map(k => `<button type="button" role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${k === tab}"
+      class="${k === tab ? "on" : ""}">${esc(t("mybar.tab." + k))}${k === "buy" ? `<span class="n">${S.buy.length}</span>` : ""}</button>`).join("");
+    document.querySelector(".page").classList.toggle("buying", tab === "buy");
+    $("buyBox").hidden = tab !== "buy";
+  }
+  function renderBuy() {
+    const list = buyList();
+    const row = x => {
+      const ids = buyFor(x), rest = ids.length - FOR_N;
+      return `<li class="buy-row">
+        <button type="button" class="buy-check" data-bought="${esc(x.n)}" aria-label="${esc(t("buy.got.aria", { name: ingName(x.n) }))}">
+          <i style="--c:${catColor(ingCategory(x.n))}"></i></button>
+        <div class="buy-txt"><button type="button" class="buy-name" data-ing-info="${esc(x.n)}">${esc(ingName(x.n))}</button>
+          ${ids.length ? `<div class="buy-for">${esc(t("buy.for"))} ${ids.slice(0, FOR_N).map(id =>
+            `<button type="button" data-id="${esc(id)}">${esc(title(byId[id]))}</button>`).join(", ")}${rest > 0 ? ` ${esc(t("buy.more", { n: rest }))}` : ""}</div>` : ""}</div>
+        <button type="button" class="clear-btn danger" data-unbuy="${esc(x.n)}" aria-label="${esc(t("buy.rm.aria", { name: ingName(x.n) }))}">${esc(t("buy.rm"))}</button>
+      </li>`;
+    };
+    $("buyList").innerHTML = list.length
+      ? `<p class="buy-hint">${esc(t("buy.hint"))}</p><ul class="buy-list">${list.map(row).join("")}</ul>
+         <div class="acc-buttons"><button type="button" class="btn" data-buy-send>${esc(t("buy.send"))}</button>
+           <button type="button" class="btn ghost" data-buy-clear>${esc(t("buy.clear"))}</button></div>`
+      : `<div class="empty"><b>${esc(t("buy.empty"))}</b>${esc(t("buy.empty.text"))}</div>`;
+  }
+  function say(html, ms = 7000) {
+    clearTimeout(doneTimer);
+    $("buyDone").innerHTML = html;
+    if (html) doneTimer = setTimeout(() => { done = null; $("buyDone").innerHTML = ""; }, ms);
+  }
+  function bought(n) {
+    done = { ...S.buy.find(x => x.n === n), had: S.bar.has(n) };
+    S.change({ t: "bar", ns: [n], v: 1 });
+    say(`${esc(t("buy.done", { name: ingName(n) }))} <button type="button" class="clear-btn" data-buy-undo>${esc(t("buy.undo"))}</button>`);
+    const next = document.querySelector("#buyList [data-bought]") || $("tab-buy");
+    next.focus({ preventScroll: true });          // нажатая строка исчезла, фокус оставляем в списке
+  }
+  async function send() {
+    const text = t("buy.send.title") + "\n" + buyList().map(x => {
+      const names = buyFor(x).map(id => title(byId[id]));
+      return "• " + ingName(x.n) + (names.length ? ` (${names.join(", ")})` : "");
+    }).join("\n");
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {
+      const a = document.createElement("textarea");           // без HTTPS буфер обмена доступен только так
+      a.value = text; a.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(a); a.select();
+      try { ok = document.execCommand("copy"); } catch (_) { /* не поддерживается */ }
+      a.remove();
+    }
+    say(esc(t(ok ? "buy.copied" : "buy.copy.fail")));
+  }
+  $("barTabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-tab]");
+    if (!b || b.dataset.tab === tab) return;
+    tab = b.dataset.tab;
+    writeHash({ tab: tab === "buy" ? tab : "" });
+    renderTabs();
+    $("tab-" + tab).focus({ preventScroll: true });
+  });
+  window.addEventListener("hashchange", () => {
+    const k = readHash().tab === "buy" ? "buy" : "bar";
+    if (k !== tab) { tab = k; renderTabs(); }
+  });
+  $("buyBox").addEventListener("click", e => {
+    const g = s => e.target.closest(s);
+    let el;
+    if ((el = g("[data-bought]"))) return bought(el.dataset.bought);
+    if ((el = g("[data-unbuy]"))) return S.change({ t: "buy", ns: [el.dataset.unbuy], v: 0 });
+    if ((el = g("[data-id]"))) return openCocktail(el.dataset.id);
+    if (g("[data-buy-send]")) return send();
+    if (g("[data-buy-clear]")) { if (confirm(t("buy.clear.ask"))) S.change({ t: "buy", ns: S.buy.map(x => x.n), v: 0 }); return; }
+    if (g("[data-buy-undo]") && done) {
+      const d = done;
+      done = null; say("");
+      S.change(...(d.had ? [] : [{ t: "bar", ns: [d.n], v: 0 }]), { t: "buy", ns: [d.n], v: 1, c: d.c });
+    }
+  });
+
   /* ---------- события ---------- */
-  const toggle = n => { sel.has(n) ? sel.delete(n) : sel.add(n); render(); };
+  const toggle = n => S.change({ t: "bar", ns: [n], v: sel.has(n) ? 0 : 1 });
 
   $("barQ").addEventListener("input", e => { filter = e.target.value; renderList(); });
   $("barList").addEventListener("click", e => {
@@ -276,12 +356,12 @@
   });
   $("barCount").addEventListener("click", e => {
     if (!e.target.closest("[data-clear]")) return;
-    for (const n of [...sel]) if (mode === "all" || isAlc(n)) sel.delete(n);
-    render();
+    S.change({ t: "bar", ns: [...sel].filter(n => mode === "all" || isAlc(n)), v: 0 });
   });
   $("barResults").addEventListener("click", e => {
     const a = e.target.closest("[data-add]");
-    if (a) { sel.add(a.dataset.add); return render(); }
+    if (a) return S.change({ t: "bar", ns: [a.dataset.add], v: 1 });
+    if (e.target.closest("[data-tobuy]")) return;             // покупки добавляет shelf.js
     const c = e.target.closest("[data-id]");
     if (c) openCocktail(c.dataset.id);
   });
@@ -306,11 +386,11 @@
     }
     render();
   });
-  // отметки и подборки меняются (сердечко, синхронизация с сервером) — пересчитываем
-  if (A) A.on(() => {
+  // меняется бар, покупки, отметки или подборки (в том числе после синхронизации): пересчитываем
+  S.on(() => {
     // удалённые списки убираем из выбора, но только когда данные уже есть
     const ids = new Set(lists().map(l => l.id));
-    for (const id of [...scope]) if (!ids.has(id)) scope.delete(id);
+    if (A) for (const id of [...scope]) if (!ids.has(id)) scope.delete(id);
     render();
   });
 

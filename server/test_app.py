@@ -238,6 +238,32 @@ def test_old_client_keeps_recipes(client):
     assert client.get("/api/state").json()["data"]["recipes"] == []
 
 
+def test_shelf_cleaning_and_limits(client):
+    reg(client)
+    data = {"lists": [], "colls": [], "bar": ["Джин", "Джин", "", 5, "ж" * 61],
+            "buy": [{"n": "Кампари", "c": ["negroni", "negroni", "BAD ID", 1], "x": 1}, {"n": "Кампари", "c": []}, {"n": "", "c": []}, {"n": "Мята"}]}
+    assert client.put("/api/state", json={"base": 0, "data": data}, headers=H).status_code == 200
+    got = client.get("/api/state").json()["data"]
+    assert got["bar"] == ["Джин"]
+    assert got["buy"] == [{"n": "Кампари", "c": ["negroni"]}, {"n": "Мята", "c": []}]
+    for bad, err in (({"bar": [f"и{i}" for i in range(301)]}, "too_many_bar"), ({"buy": [{"n": f"и{i}", "c": []} for i in range(201)]}, "too_many_buy"),
+                     ({"bar": {}}, "bad_state"), ({"buy": ["Мята"]}, "bad_state")):
+        r = client.put("/api/state", json={"base": 1, "data": {"lists": [], "colls": [], **bad}}, headers=H)
+        assert r.status_code == 400 and r.json()["error"] == err
+
+
+def test_old_client_keeps_shelf(client):
+    reg(client)
+    shelf = {"bar": ["Джин"], "buy": [{"n": "Мята", "c": ["mojito"]}]}
+    client.put("/api/state", json={"base": 0, "data": {"lists": [], "colls": [], **shelf}}, headers=H)
+    client.put("/api/state", json={"base": 1, "data": {"lists": [], "colls": []}}, headers=H)
+    got = client.get("/api/state").json()["data"]
+    assert {k: got[k] for k in shelf} == shelf
+    client.put("/api/state", json={"base": 2, "data": {"lists": [], "colls": [], "bar": [], "buy": []}}, headers=H)
+    got = client.get("/api/state").json()["data"]
+    assert got["bar"] == [] and got["buy"] == []
+
+
 def test_share_only_recipes_from_collection(client):
     reg(client)
     data = {"lists": [], "colls": [{"id": "c_abcd", "title": "Летние", "desc": "", "items": ["mojito", "r_aaaa"]}],

@@ -329,9 +329,34 @@
     return `<span class="strength-badge ${cls}"><span class="dots">${dots}</span>${esc(term(str))}</span>`;
   }
 
-  function fmtAmount(i) {
+  const UNITS = {
+    "дэш": [["дэш", "дэша", "дэшей"], ["dash", "dashes"]], "капля": [["капля", "капли", "капель"], ["drop", "drops"]],
+    "щепотка": [["щепотка", "щепотки", "щепоток"], ["pinch", "pinches"]], "веточка": [["веточка", "веточки", "веточек"], ["sprig", "sprigs"]],
+    "шарик": [["шарик", "шарика", "шариков"], ["sphere", "spheres"]], "стакан": [["стакан", "стакана", "стаканов"], ["glass", "glasses"]],
+    "ломтик": [["ломтик", "ломтика", "ломтиков"], ["slice", "slices"]], "кусок": [["кусок", "куска", "кусков"], ["piece", "pieces"]],
+  };
+  /** Единица рядом с числом: «3 дэша», «0.5 стакана». */
+  function unitName(u, n) {
+    const f = UNITS[u];
+    if (!f || !(n > 0)) return term(u);
+    return Number.isInteger(n) ? I.plural(n, ...f) : L === "ru" ? f[0][1] : f[1][n > 1 ? 1 : 0];
+  }
+  /** Количество на k порций. В своих версиях встречаются «1/2» и «30-40», а то, что числом не является, просто помечаем «× k». */
+  function scaleAmount(a, k) {
+    if (k === 1) return a;
+    const m = /^(\d+(?:[.,]\d+)?|\d+\/[1-9]\d*)(?:(\s*[-–]\s*)(\d+(?:[.,]\d+)?))?$/.exec(a);
+    if (!m) return `${a} × ${k}`;
+    const one = s => {
+      const [x, y = 1] = s.replace(",", ".").split("/"), v = String(Math.round(x / y * k * 100) / 100);
+      return s.includes(",") ? v.replace(".", ",") : v;
+    };
+    return one(m[1]) + (m[3] ? m[2] + one(m[3]) : "");
+  }
+  function fmtAmount(i, k = 1) {
     if (!i.amount) return term(i.unit) || "";
-    return `${i.amount} ${term(i.unit)}`;
+    const a = scaleAmount(String(i.amount).trim(), k);
+    const [x, y = 1] = a.split(/[-–]/).pop().trim().replace(",", ".").split("/");   // «3-4 дэша» склоняем по последнему числу
+    return `${a} ${unitName(i.unit, x / y)}`;
   }
 
   /* ---------- телефон: системная кнопка «Назад» закрывает верхнее окно, а не страницу ----------
@@ -422,17 +447,8 @@
   /** Состав и приготовление. Отдельно от окна, т.к при листании версий (recipes.js) меняется только эта часть. */
   function recipeHTML(c) {
     const own = c.version;
-    const recipe = c.ingredients.map(i => {
-      const name = esc(rawName(i).replace(/\s*\((опц\.|optional)\)/i, ""));
-      return `<li>
-        ${DATA.ingredients[i.canon[0]] ? `<button type="button" class="ing-link" data-ing-info="${esc(i.canon[0])}"
-          title="${esc(t("info.aria", { name: ingName(i.canon[0]) }))}">${name}</button>` : `<span class="ing-own">${name}</span>`}
-        ${i.optional ? `<span class="opt">${t("modal.optional")}</span>` : ""}${i.mark ? `<span class="mark">${esc(i.mark)}</span>` : ""}
-        <span class="amt">${esc(fmtAmount(i))}</span></li>`;
-    }).join("");
     return `
-      <h3>${t("modal.recipe")}</h3>
-      <ul class="recipe">${recipe}</ul>
+      ${window.SHELF.recipe(c)}
       ${c.removedText ? `<p class="mark">${esc(c.removedText)}</p>` : ""}
       <h3>${t("modal.method")}</h3>
       <p class="prose">${esc(field(c, "instructions"))}</p>
@@ -479,6 +495,7 @@
     const c = byId[id];
     if (!c) return;
     const b = ensureModal();
+    window.SHELF.reset();
     b.querySelector(".modal").innerHTML = c.drink ? drinkHTML(c) : cocktailHTML(c);
     if (!releaseModal) releaseModal = onBack(() => { releaseModal = null; closeModal(); });
     // account.js добавляет кнопки «в избранное / в список» и запоминает просмотр
@@ -646,6 +663,7 @@
     const links = opts.links === false ? "" : `<div class="ii-links">
         <a href="builder.html#ing=${encodeURIComponent(n)}">${t("info.pairs")}</a>
         ${(DATA.substitutions || {})[n] ? `<a href="substitutes.html#ing=${encodeURIComponent(n)}">${t("info.swap")}</a>` : ""}
+        ${window.SHELF.buyBtn([n])}
       </div>`;
     return `
       <div class="ii-head">

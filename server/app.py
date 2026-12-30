@@ -47,6 +47,8 @@ MAX_NOTES = 300
 NOTE_LEN = 500
 MAX_RECIPES = 100              # своих версий рецептов
 MAX_ROWS = 20                  # ингредиентов в одной версии
+MAX_BAR = 300                  # ингредиентов в «Моём баре»
+MAX_BUY = 200                  # строк в списке покупок
 FAILS_IP = 10                  # неудачных входов в один логин за 15 минут с одного адреса
 FAILS_ALL = 100                # и со всех адресов вместе: выше, иначе посторонний легко закрывал бы вход владельцу
 # всегда сверяем через fullmatch: «$» пропускает перевод строки в конце, а это второй логин, на вид неотличимый от чужого
@@ -304,10 +306,11 @@ def clean_state(data) -> dict:
             out[kind].append(o)
     out.update(clean_diary(data, bad))
     out["recipes"] = clean_recipes(data.get("recipes", []), bad)
+    out.update(clean_shelf(data, bad))
     return out
 
 
-LATER = ("log", "rates", "notes", "recipes")     # поля, о которых старые версии сайта не знают
+LATER = ("log", "rates", "notes", "recipes", "bar", "buy")     # поля, о которых старые версии сайта не знают
 
 
 def is_day(v) -> bool:
@@ -372,6 +375,29 @@ def clean_recipes(arr, bad) -> list:
                     "ing": ing, "how": text(r, "how", 1000), "note": text(r, "note", 500),
                     "created": ts if type(ts) is int and 0 <= ts < 10 ** 13 else 0}
     return list(out.values())
+
+
+def clean_shelf(data: dict, bad) -> dict:
+    """Бар (имена ингредиентов) и покупки (имя и коктейли, для которых оно нужно). Битое отбрасываем."""
+    bar, buy = data.get("bar", []), data.get("buy", [])
+    if not isinstance(bar, list) or not isinstance(buy, list):
+        bad()
+    if len(bar) > MAX_BAR:
+        bad("too_many_bar")
+    if len(buy) > MAX_BUY:
+        bad("too_many_buy")
+
+    def ok(n):
+        return isinstance(n, str) and 0 < len(n) <= 60
+
+    rows = {}
+    for x in buy:
+        if not isinstance(x, dict):
+            bad()
+        n, c = x.get("n"), x.get("c", [])
+        if ok(n) and n not in rows and isinstance(c, list):
+            rows[n] = {"n": n, "c": list(dict.fromkeys(i for i in c if isinstance(i, str) and ITEM_RE.fullmatch(i)))[:20]}
+    return {"bar": list(dict.fromkeys(n for n in bar if ok(n))), "buy": list(rows.values())}
 
 
 # ---------------------------------------------------------------- приложение

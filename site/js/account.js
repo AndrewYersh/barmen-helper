@@ -1,13 +1,13 @@
-/* Отметки, подборки, дневник (выпитое, оценки, заметки), свои версии рецептов, недавние и аккаунт.
+/* Отметки, подборки, дневник (выпитое, оценки, заметки), свои версии рецептов, бар с покупками, недавние и аккаунт.
    Всё хранится в браузере (localStorage) и работает без входа. После входа изменения
    копятся в очереди операций и уходят на сервер одной пачкой через пару секунд:
    сервер хранит один JSON-документ с номером версии; при конфликте клиент берёт свежую
    версию и заново применяет к ней свои операции. «Недавние» на сервер не уходят.
-   Подключается после common.js, drinks.js, recipes.js и до скрипта страницы. */
+   Подключается после common.js, shelf.js, drinks.js, recipes.js и до скрипта страницы. */
 (function () {
   const I = window.I18N;
   const B = window.BAR;
-  const R = window.RECIPES, DR = window.DRINKS;
+  const R = window.RECIPES, DR = window.DRINKS, SH = window.SHELF;
   const NET = window.APP;                // режим связи: в офлайн-режиме на сервер ничего не отправляем
   const { DATA, byId, esc, title, subtitle, term, field, thumbHTML } = B;
 
@@ -78,7 +78,7 @@
   const NOTE_LEN = 500;
   const RECENT_MAX = 30;
 
-  const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [], log: [], rates: {}, notes: {}, recipes: [] });
+  const blank = () => ({ lists: BUILTIN.map(id => ({ id, items: [] })), colls: [], log: [], rates: {}, notes: {}, recipes: [], bar: [], buy: [] });
   function normalize(s) {
     s = s && typeof s === "object" ? s : {};
     const lists = (Array.isArray(s.lists) ? s.lists : []).filter(Boolean);
@@ -92,6 +92,7 @@
       log: (Array.isArray(s.log) ? s.log : []).filter(e => e && e.id && e.c && e.d).map(e => ({ ...e })),   // {id, c: коктейль, d: "2026-12-22"}
       rates: dict(s.rates), notes: dict(s.notes),                                    // по id коктейля
       recipes: (Array.isArray(s.recipes) ? s.recipes : []).filter(r => r && r.id && r.c && Array.isArray(r.ing)),       // см. recipes.js
+      ...SH.clean(s),                                                                // bar и buy, см. shelf.js
     };
   }
   const newId = p => p + "_" + (Math.random().toString(36).slice(2) + "00000000").slice(0, 8);
@@ -108,6 +109,7 @@
 
   function save() {
     LS.set(K.state, state); LS.set(K.pending, pending); LS.set(K.ver, ver); LS.set(K.shares, shares);
+    SH.store(state);
   }
 
   /* ---------- операции: одна и та же функция меняет и локальную, и серверную копию ---------- */
@@ -158,6 +160,7 @@
       case "redate": s.log.forEach(e => { if (e.id === op.id) e.d = op.d; }); break;
       case "rate": if (op.v) s.rates[op.c] = op.v; else delete s.rates[op.c]; break;
       case "note": if (op.v) s.notes[op.c] = op.v; else delete s.notes[op.c]; break;
+      case "bar": case "buy": SH.apply(s, op); break;
     }
   }
 
@@ -176,9 +179,11 @@
   const listeners = new Set();
   const emit = () => { syncRecipes(); listeners.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
 
-  function mutate(op) {
-    apply(state, op);
-    if (auth || held()) pending.push(op);
+  function mutate(...ops) {
+    for (const op of ops) {
+      apply(state, op);
+      if (auth || held()) pending.push(op);
+    }
     if (auth) scheduleSync();
     save();
     emit();
@@ -190,7 +195,18 @@
     pending = LS.get(K.pending, []); ver = LS.get(K.ver, 0); shares = LS.get(K.shares, {});
     emit();
   }
-  window.addEventListener("storage", e => { if (e.key === K.state || e.key === K.auth) reread(); });
+  /** Бар и покупки могли изменить без нас: статический сайт на этом же адресе или версия, которая о них в состоянии не знала. */
+  function adoptShelf() {
+    const ops = SH.diff(state, SH.stored(state));
+    if (ops.length) mutate(...ops);
+  }
+  let shelfTimer = null;
+  window.addEventListener("storage", e => {
+    if (e.key === K.state || e.key === K.auth) reread();
+    if (e.key !== SH.KEYS.bar && e.key !== SH.KEYS.buy) return;
+    clearTimeout(shelfTimer);                          // другая вкладка пишет состояние и эти ключи по очереди, ждём все записи
+    shelfTimer = setTimeout(() => { reread(); adoptShelf(); }, 300);
+  });
 
   /* ---------- сервер ---------- */
   async function api(path, opts = {}) {
@@ -352,6 +368,8 @@
       if (!old && Object.keys(s.notes).length >= LIMITS.notes) continue;
       if (!old || !old.includes(v)) ops.push({ t: "note", c, v: (old ? old + "\n" + v : v).slice(0, NOTE_LEN) });
     }
+    if (g.bar.length) ops.push({ t: "bar", ns: g.bar, v: 1 });
+    for (const x of g.buy) if (!s.bar.includes(x.n)) ops.push({ t: "buy", ns: [x.n], v: 1, c: x.c });
     return ops;
   }
   async function authenticate(kind, login, password) {
@@ -426,6 +444,8 @@
     g.log = g.log.filter(e => okId(e.id) && known(e.c) && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(e.d));
     g.rates = Object.fromEntries(Object.entries(g.rates).filter(([c, v]) => known(c) && [1, 2, 3, 4, 5].includes(v)));
     g.notes = Object.fromEntries(Object.entries(g.notes).filter(([c, v]) => known(c) && str(v, 1)));
+    g.bar = g.bar.filter(n => DATA.ingredients[n]);
+    g.buy = g.buy.filter(x => DATA.ingredients[x.n]).map(x => ({ n: x.n, c: x.c.filter(c => byId[c]) }));
     let lists = state.lists.length - BUILTIN.length, colls = state.colls.length;
     for (const op of guestOps(g, state)) {
       if (op.t === "newList" && !find(state, op.id) && ++lists > LIMITS.lists) continue;
@@ -749,6 +769,7 @@
     });
     menu.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.stopPropagation(); show(false); btn.focus(); } });
   });
+  listeners.add(SH.changed);
   listeners.add(() => {
     refreshHearts();
     refreshMine();
@@ -804,6 +825,7 @@
   };
   B.favBtn = favBtn;
 
+  adoptShelf();
   let wasOnline = NET.online;
   NET.on(() => { if (NET.online !== wasOnline) { wasOnline = NET.online; if (wasOnline) pull(true); } });
   pull();

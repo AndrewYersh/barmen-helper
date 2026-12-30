@@ -33,7 +33,7 @@
   </header>
 
   <main class="page">
-    <div class="builder-head">
+    <div class="builder-head bar-head">
       <div>
         <div class="help-title">
           <h1 data-i18n="mybar.title">Мой бар</h1>
@@ -43,6 +43,7 @@
           </div>
         </div>
       </div>
+      <div id="barTabs" class="cab-tabs" role="tablist"></div>
       <div class="mode-wrap">
         <div class="mode-row">
           <div class="mode-switch" role="group">
@@ -57,6 +58,11 @@
         <div id="modeHint" class="mode-hint"></div>
       </div>
     </div>
+
+    <section id="buyBox" class="panel buy-box" role="tabpanel" aria-labelledby="tab-buy" hidden>
+      <p id="buyDone" class="buy-done" role="status"></p>
+      <div id="buyList"></div>
+    </section>
 
     <div class="builder">
       <aside class="panel ing-panel">
@@ -78,6 +84,7 @@
   <script src="data/data.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/shelf.js"></script>
   <script src="js/drinks.js"></script>
   <script src="js/recipes.js"></script>
   <script src="js/app.js"></script>

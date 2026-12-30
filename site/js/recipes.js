@@ -85,7 +85,7 @@
       if (!b) { i.mark = t("rc.added"); bits.push("+ " + name); continue; }
       const old = fmtAmount(b).trim();
       if (swap) { i.mark = t("rc.instead", { n: rawName(b) }); bits.push(`${rawName(b)} → ${name}`); }
-      else if (old !== now) { i.mark = t("rc.was", { n: old || "—" }); bits.push(`${name}: ${old || "—"} → ${now || "—"}`); }
+      else if (old !== now) { i.was = b; i.mark = t("rc.was", { n: old || "—" }); bits.push(`${name}: ${old || "—"} → ${now || "—"}`); }
     }
     left.forEach(b => bits.push("− " + rawName(b)));
     return { removed: left.map(rawName), bits };

@@ -1,7 +1,7 @@
 /* Настройки: режим связи, установка приложения, резервная копия, язык. */
 (function () {
   const I = window.I18N;
-  const { esc, DATA } = window.BAR;
+  const { esc } = window.BAR;
   const A = window.ACC, P = window.APP;
 
   I.add({
@@ -50,16 +50,15 @@
   const arr = v => (Array.isArray(v) ? v.filter(x => typeof x === "string") : []);
 
   function backup() {
-    const data = { format: FORMAT, v: 1, date: A.today(), state: A.state, recent: get("bar.recent", []), bar: get("bar.myBar", []) };
+    const data = { format: FORMAT, v: 1, date: A.today(), state: A.state, recent: get("bar.recent", []), bar: A.state.bar };
     P.sendFile(`bar-map-${A.today()}.json`, "application/json", JSON.stringify(data));
   }
   function restore(text) {
     let d;
     try { d = JSON.parse(text); } catch (_) { d = null; }
     if (!d || d.format !== FORMAT || !d.state || typeof d.state !== "object") return alert(t("set.badcopy"));
-    try { A.restore(d.state, arr(d.recent)); } catch (_) { return alert(t("set.badcopy")); }
-    const bar = new Set([...get("bar.myBar", []), ...arr(d.bar)].filter(x => DATA.ingredients[x]));
-    try { localStorage.setItem("bar.myBar", JSON.stringify([...bar])); } catch (_) { /* приватный режим */ }
+    // в копиях прежних версий бар лежал отдельно от состояния
+    try { A.restore({ ...d.state, bar: [...arr(d.state.bar), ...arr(d.bar)] }, arr(d.recent)); } catch (_) { return alert(t("set.badcopy")); }
     done = true;
     render();
   }
