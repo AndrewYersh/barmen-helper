@@ -307,6 +307,38 @@ def test_rate_limit(client):
     assert 429 in codes
 
 
+def test_only_created_accounts_count_towards_registration_limit(client, monkeypatch):
+    t0 = 1_800_000_000                                                   # начало часа, чтобы окно не сменилось посреди теста
+    clock = [t0]
+    monkeypatch.setattr(client.mod, "now", lambda: clock[0])
+    def go(login, pw="secret123"):
+        clock[0] += 10                                                   # не упираемся в предел попыток в минуту
+        return reg(client, login, pw)
+    assert go("user0").status_code == 200
+    assert [go("user0").status_code for _ in range(4)] == [409] * 4      # занятый логин и короткий пароль предел не тратят
+    assert [go("short", "123").status_code for _ in range(3)] == [400] * 3
+    assert [go(f"user{i}").status_code for i in range(1, 5)] == [200] * 4
+    last = go("user5")
+    assert last.status_code == 429 and 60 < int(last.headers["retry-after"]) <= 3600
+
+
+def test_activity_prolongs_session_cookie(client, monkeypatch):
+    reg(client)
+    assert "set-cookie" not in client.get("/api/state").headers          # только что вошли, продлевать рано
+    t0, day = client.mod.now(), 86400
+    old = client.cookies["bar_sid"]
+    monkeypatch.setattr(client.mod, "now", lambda: t0 + 29 * day)
+    r = client.get("/api/state")
+    assert f"bar_sid={old};" in r.headers["set-cookie"] and f"Max-Age={30 * day}" in r.headers["set-cookie"]
+    assert "HttpOnly" in r.headers["set-cookie"]
+    assert "set-cookie" not in client.get("/api/state").headers          # второй раз за час не нужно
+    monkeypatch.setattr(client.mod, "now", lambda: t0 + 45 * day)        # первоначальный срок давно прошёл
+    r = client.put("/api/state", json={"base": 7, "data": {"lists": [], "colls": []}}, headers=H)
+    assert r.status_code == 409 and "set-cookie" in r.headers            # и при ответе с ошибкой тоже
+    gone = client.post("/api/logout", headers=H).headers.get_list("set-cookie")
+    assert len(gone) == 1 and "Max-Age=0" in gone[0]
+
+
 def test_ping_from_other_origin(client):
     r = client.get("/api/ping", headers={"Origin": "https://example.github.io"})
     assert r.json() == {"ok": True}
@@ -419,6 +451,13 @@ def test_pages_forbid_foreign_scripts():
         policies.add(re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)[1])
         assert not re.search(r"<script(?![^>]*\bsrc=)|\son\w+=|javascript:", html), page.name    # встроенный скрипт CSP не пропустит
     assert len(policies) == 1 and "script-src 'self';" in policies.pop()
+
+
+def test_foreign_styles_do_not_block_pages():
+    """Пока чужой сервер молчит, обычная таблица стилей не даёт странице открыться."""
+    pages = list((Path(__file__).parent.parent / "site").glob("*.html"))
+    links = [x for p in pages for x in re.findall(r"<link[^>]*rel=\"stylesheet\"[^>]*>", p.read_text(encoding="utf-8")) if "https://" in x]
+    assert len(links) == len(pages) and all('media="print" data-fonts' in x for x in links)
 
 
 def test_all_dependencies_are_pinned():

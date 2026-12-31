@@ -2,7 +2,7 @@
    VERSION и FILES пишет src/build_app.py, руками их не правим. Новая версия скачивается в фоне,
    а включается по кнопке «Обновить» (см. app.js), т.е старые и новые файлы не смешиваются. */
 /* build:start */
-const VERSION = "f3f3a3543a";
+const VERSION = "c08ba06799";
 const FILES = [
   "builder.html",
   "cabinet.html",
@@ -45,7 +45,7 @@ const INBOX = "bar-inbox";                    // файл, присланный 
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 const DEV = self.location.hostname === "localhost";   // при разработке сеть важнее кэша, иначе правок не видно
 
-/** Шрифты приходят с чужого сервера: если он недоступен, обойдёмся системными. */
+/** Шрифты приходят с чужого сервера: если он недоступен, обойдёмся системными. Ждём недолго, иначе приложение не установится. */
 async function cacheFonts() {
   const page = await (await caches.open(CACHE)).match("index.html");
   const url = ((await page.text()).match(/https:\/\/fonts\.googleapis\.com\/css2[^"]+/) || [])[0];
@@ -53,11 +53,12 @@ async function cacheFonts() {
   const href = url.replace(/&amp;/g, "&");
   const cache = await caches.open(FONTS);
   if (await cache.match(href)) return;
-  const css = await fetch(href, { mode: "cors", credentials: "omit" });
+  const signal = AbortSignal.timeout(10000);
+  const css = await fetch(href, { mode: "cors", credentials: "omit", signal });
   if (!css.ok) return;
   const text = await css.clone().text();
   const files = [...text.matchAll(/\/\* (cyrillic|latin) \*\/[^}]*?url\((https:[^)]+)\)/g)].map(m => m[2]);
-  await cache.addAll([...new Set(files)].map(f => new Request(f, { mode: "cors", credentials: "omit" })));
+  await cache.addAll([...new Set(files)].map(f => new Request(f, { mode: "cors", credentials: "omit", signal })));
   await cache.put(href, css);
 }
 

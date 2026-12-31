@@ -110,7 +110,7 @@
     for (const cat of DATA.categories) {
       const names = Object.keys(DATA.ingredients)
         .filter(n => DATA.ingredients[n].category === cat && !BASICS.has(n) && (mode === "all" || isAlc(n)))
-        .filter(n => !f || norm(n + " " + ingName(n)).includes(f))
+        .filter(n => !f || window.BAR.ingFind(n, f))
         .sort((a, b) => (total.get(b) || 0) - (total.get(a) || 0) || cmp(ingName(a), ingName(b)));
       if (!names.length) continue;
       const on = names.filter(n => sel.has(n)).length;
@@ -200,7 +200,7 @@
     $("barFindHead").hidden = !F.active;
     let body = "";
     if (out.length && !shown.length) {
-      body = `<div class="empty"><b>${t("results.empty.title")}</b>${t("mybar.find.empty")}</div>`;
+      body = F.emptyHTML(t("mybar.find.empty"));
     } else if (!out.length) {
       body = `<div class="empty"><b>${t("mybar.empty.title")}</b>${t(mode === "alc" ? "mybar.empty.alc" : "mybar.empty.text")}</div>`;
     } else if (mode === "alc") {
@@ -398,8 +398,20 @@
   });
   $("barCount").addEventListener("click", e => {
     if (!e.target.closest("[data-clear]")) return;
-    S.change({ t: "bar", ns: [...sel].filter(n => mode === "all" || isAlc(n)), v: 0 });
+    const ns = [...sel].filter(n => mode === "all" || isAlc(n));
+    S.change({ t: "bar", ns, v: 0 });
+    showCleared(ns);
   });
+  /** Бар стирается одним нажатием, поэтому несколько секунд его можно вернуть. */
+  let clearedTimer = null;
+  function showCleared(ns) {
+    const box = $("barDone");
+    clearTimeout(clearedTimer);
+    box.innerHTML = ns ? `<span>${esc(t("mybar.cleared", { n: ns.length }))}</span><button type="button" class="clear-btn">${esc(t("mybar.cleared.undo"))}</button>` : "";
+    if (!ns) return;
+    box.querySelector("button").onclick = () => { showCleared(null); S.change({ t: "bar", ns, v: 1 }); };
+    clearedTimer = setTimeout(showCleared, 10000, null);
+  }
   $("barResults").addEventListener("click", e => {
     const a = e.target.closest("[data-add]");
     if (a) return S.change({ t: "bar", ns: [a.dataset.add], v: 1 });

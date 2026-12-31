@@ -17,6 +17,8 @@
       "title.share": "Подборка — Барная карта",
       "acc.list.fav": "Избранное", "acc.list.want": "Хочу попробовать", "acc.list.tried": "Пробовал(а)",
       "acc.fav.add": "В избранное", "acc.fav.on": "В избранном", "acc.fav.remove": "Убрать из избранного",
+      "acc.fav.add.aria": "В избранное: {name}", "acc.fav.remove.aria": "Убрать из избранного: {name}",
+      "acc.merge.lost": "В аккаунте уже предельное число заметок (300), версий рецептов (100) или записей дневника (2000). Не перенеслось записей: {n}.",
       "acc.tolist": "В список…", "acc.menu.lists": "Отметки", "acc.menu.colls": "Подборки",
       "acc.menu.newcoll": "Новая подборка", "acc.menu.newlist": "Новая категория", "acc.menu.cabinet": "Открыть кабинет →",
       "acc.ended": "Сеанс закончился. Записи сохранены в аккаунте, войдите, чтобы снова их увидеть.",
@@ -44,6 +46,8 @@
       "title.share": "Collection — Bar Map",
       "acc.list.fav": "Favorites", "acc.list.want": "Want to try", "acc.list.tried": "Tried",
       "acc.fav.add": "Add to favorites", "acc.fav.on": "In favorites", "acc.fav.remove": "Remove from favorites",
+      "acc.fav.add.aria": "Add to favorites: {name}", "acc.fav.remove.aria": "Remove from favorites: {name}",
+      "acc.merge.lost": "The account already has the maximum number of notes (300), recipe versions (100) or diary entries (2000). Entries not moved: {n}.",
       "acc.tolist": "Add to list…", "acc.menu.lists": "Marks", "acc.menu.colls": "Collections",
       "acc.menu.newcoll": "New collection", "acc.menu.newlist": "New category", "acc.menu.cabinet": "Open profile →",
       "acc.ended": "Your session has ended. Your records are saved in the account, sign in to see them again.",
@@ -164,7 +168,10 @@
       case "undrink": s.log = s.log.filter(e => e.id !== op.id); break;
       case "redate": s.log.forEach(e => { if (e.id === op.id) e.d = op.d; }); break;
       case "rate": if (op.v) s.rates[op.c] = op.v; else delete s.rates[op.c]; break;
-      case "note": if (op.v) s.notes[op.c] = op.v; else delete s.notes[op.c]; break;
+      case "note":                                     // лишнюю заметку не берём: из-за неё сервер отверг бы весь документ
+        if (!op.v) delete s.notes[op.c];
+        else if (s.notes[op.c] || Object.keys(s.notes).length < LIMITS.notes) s.notes[op.c] = op.v;
+        break;
       case "bar": case "buy": SH.apply(s, op); break;
     }
   }
@@ -204,7 +211,11 @@
     emit();
   }
   // страница вернулась из кэша переходов: за это время могли выйти из аккаунта или что-то записать
-  window.addEventListener("pageshow", e => { if (e.persisted) reread(); });
+  window.addEventListener("pageshow", e => {
+    if (!e.persisted) return;
+    reread();
+    if (auth && pending.length) scheduleSync(300);
+  });
   /** Бар и покупки могли изменить без нас: статический сайт на этом же адресе или версия, которая о них в состоянии не знала. */
   function adoptShelf() {
     const ops = SH.diff(state, SH.stored(state));
@@ -213,6 +224,9 @@
   let shelfTimer = null;
   window.addEventListener("storage", e => {
     if (e.key === K.state || e.key === K.auth) reread();
+    // соседняя вкладка пишет очередь и версию после состояния, их подхватываем отдельно, иначе вкладки затирали бы их друг другу
+    if (e.key === K.pending) pending = LS.get(K.pending, []);
+    if (e.key === K.ver) ver = LS.get(K.ver, 0);
     if (e.key !== SH.KEYS.bar && e.key !== SH.KEYS.buy) return;
     clearTimeout(shelfTimer);                          // другая вкладка пишет состояние и эти ключи по очереди, ждём все записи
     shelfTimer = setTimeout(() => { reread(); adoptShelf(); }, 300);
@@ -236,7 +250,7 @@
     try { j = await r.json(); } catch (_) { /* пусто */ }
     if (!r.ok) {
       if (r.status === 401 && auth && !opts.noLogout) endSession();
-      const e = new Error(j.error || "http_" + r.status); e.status = r.status; e.data = j; throw e;
+      const e = new Error(j.error || "http_" + r.status); e.status = r.status; e.data = j; e.wait = +r.headers.get("Retry-After") || 0; throw e;
     }
     return j;
   }
@@ -260,11 +274,12 @@
       let retry = 0;
       try {
         for (let tries = 0; tries < 3; tries++) {
-          const n = pending.length;
+          const sent = pending.map(op => JSON.stringify(op));
           try {
             const r = await api("state", { method: "PUT", body: { base: ver, data: state } });
             ver = r.version; shares = r.shares || shares;
-            pending = pending.slice(n);
+            // убираем именно отправленное: пока ждали ответа, очередь могла смениться правками соседней вкладки
+            pending = pending.filter(op => { const i = sent.indexOf(JSON.stringify(op)); if (i >= 0) sent.splice(i, 1); return i < 0; });
             syncErr = "";
             break;
           } catch (e) {
@@ -289,11 +304,20 @@
     for (let i = 0; i < 4 && auth && pending.length && NET.online && !(i && syncErr); i++) await sync();
   }
   // уходим со страницы — отправляем хвост без ожидания ответа
+  let leaving = false;
   window.addEventListener("pagehide", () => {
+    leaving = true;
     flushNote();
     if (auth && pending.length && !syncing)
       api("state", { method: "PUT", keepalive: true, body: { base: ver, data: state } })
         .then(r => { ver = r.version; pending = []; save(); }).catch(() => {});
+  });
+  window.addEventListener("pageshow", () => { leaving = false; });
+  // приложение свернули: на телефоне его могут закрыть без pagehide, а обычный запрос, в отличие от keepalive, не ограничен 64 КБ
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "hidden" || leaving) return;
+    flushNote();
+    sync();
   });
 
   /** Забрать свежую версию с сервера (не чаще раза в 30 секунд, если не force). */
@@ -381,13 +405,15 @@
     for (const [c, v] of Object.entries(g.rates)) if (!s.rates[c]) ops.push({ t: "rate", c, v });
     for (const [c, v] of Object.entries(g.notes)) {      // разные заметки к одному коктейлю склеиваем
       const old = s.notes[c];
-      if (!old && Object.keys(s.notes).length >= LIMITS.notes) continue;
       if (!old || !old.includes(v)) ops.push({ t: "note", c, v: cut(old ? old + "\n" + v : v, NOTE_LEN) });
     }
     if (g.bar.length) ops.push({ t: "bar", ns: g.bar, v: 1 });
     for (const x of g.buy) if (!s.bar.includes(x.n)) ops.push({ t: "buy", ns: [x.n], v: 1, c: x.c });
     return ops;
   }
+  /** Перенесённые заметки, версии и записи дневника, которым в пределах аккаунта не хватило места. */
+  const unfit = ops => ops.filter(op => op.t === "note" ? op.v && !state.notes[op.c]
+    : op.t === "recipe" ? !state.recipes.some(r => r.id === op.r.id) : op.t === "drink" && !state.log.some(e => e.id === op.id));
   async function authenticate(kind, login, password) {
     const was = held(), mine = was && kind === "login" && was.toLowerCase() === login.toLowerCase();
     if (was && !mine && !confirm(t("acc.held.other", { login: was }))) throw new Error("cancelled");
@@ -405,9 +431,12 @@
     // что не поместилось в пределы аккаунта, на сервер не отправляем, но говорим об этом
     const lost = mine ? [] : pending.filter(op => (op.t === "newList" || op.t === "newColl") && !find(state, op.id));
     pending = pending.filter(op => !lost.some(x => x.id === op.id));
+    const extra = mine ? [] : unfit(pending);          // сравниваем сами операции: у заметок своего id нет
+    pending = pending.filter(op => !extra.includes(op));
     LS.set(K.pulled, Date.now());
     save(); emit();
     if (lost.length) alert(t("acc.merge.limit", { names: lost.map(op => op.name || op.title || t("acc.untitled")).join(", ") }));
+    if (extra.length) alert(t("acc.merge.lost", { n: extra.length }));
     await flush();
     return auth;
   }
@@ -480,15 +509,19 @@
     g.bar = g.bar.filter(n => DATA.ingredients[n]);
     g.buy = g.buy.filter(x => DATA.ingredients[x.n]).map(x => ({ n: x.n, c: x.c.filter(c => byId[c]) }));
     let lists = state.lists.length - BUILTIN.length, colls = state.colls.length;
-    for (const op of guestOps(g, state)) {
+    const ops = guestOps(g, state);
+    for (const op of ops) {
       if (op.t === "newList" && !find(state, op.id) && ++lists > LIMITS.lists) continue;
       if (op.t === "newColl" && ++colls > LIMITS.colls) continue;
       apply(state, op);
       if (auth || held()) pending.push(op);
     }
     LS.set(K.recent, [...new Set([...recent(), ...recentIds])].filter(id => byId[id]).slice(0, RECENT_MAX));
+    const extra = unfit(ops);
+    pending = pending.filter(op => !extra.includes(op));
     save(); emit();
     if (auth) scheduleSync();
+    if (extra.length) alert(t("acc.merge.lost", { n: extra.length }));
   }
 
   /* ---------- удобные функции ---------- */
@@ -663,11 +696,12 @@
 
   /* ---------- сердечко на карточке ---------- */
   const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.4-9.5C1.4 7.6 3.6 4.3 7 4.3c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z"/></svg>`;
+  const favAria = (id, on) => t(on ? "acc.fav.remove.aria" : "acc.fav.add.aria", { name: byId[id] ? B.title(byId[id]) : "" });
   function favBtn(id) {
     const on = has("fav", id);
     const label = t(on ? "acc.fav.remove" : "acc.fav.add");
     return `<span class="fav-btn${on ? " on" : ""}" role="button" tabindex="0" data-fav="${esc(id)}"
-      aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}">${HEART}</span>`;
+      aria-pressed="${on}" aria-label="${esc(favAria(id, on))}" title="${esc(label)}">${HEART}</span>`;
   }
   function refreshHearts() {
     document.querySelectorAll("[data-fav]").forEach(el => {
@@ -675,7 +709,7 @@
       el.classList.toggle("on", on);
       el.setAttribute("aria-pressed", on);
       const label = t(on ? "acc.fav.remove" : "acc.fav.add");
-      el.setAttribute("aria-label", label); el.title = label;
+      el.setAttribute("aria-label", favAria(el.dataset.fav, on)); el.title = label;
       const txt = el.querySelector(".fav-txt");
       if (txt) txt.textContent = t(on ? "acc.fav.on" : "acc.fav.add");
     });
@@ -863,4 +897,6 @@
   NET.on(() => { if (NET.online !== wasOnline) { wasOnline = NET.online; if (wasOnline) pull(true); } });
   sayBye();
   pull();
+  // очередь, которую не успела отправить предыдущая страница. Если сервер эти правки уже получил, повтор ничего не изменит
+  if (auth && pending.length) scheduleSync(300);
 })();

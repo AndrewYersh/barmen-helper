@@ -32,14 +32,14 @@
     let html = "";
     for (const cat of DATA.categories) {
       const names = Object.keys(DATA.ingredients)
-        .filter(n => DATA.ingredients[n].category === cat && (!f || norm(n + " " + ingName(n)).includes(f)))
+        .filter(n => DATA.ingredients[n].category === cat && (!f || window.BAR.ingFind(n, f)))
         .sort((a, b) => (total.get(b) || 0) - (total.get(a) || 0) || cmp(ingName(a), ingName(b)));
       if (!names.length) continue;
       html += `<div class="cat-title"><span class="cat-dot" style="background:${catColor(cat)}"></span>${esc(term(cat))}</div>`;
       html += names.map(n => `<button class="ing-item ${sel.includes(n) ? "on" : excl.includes(n) ? "ex" : ""}" data-ing="${esc(n)}">
           <span class="nm">${esc(ingName(n))}</span><span class="n">${total.get(n) || 0}</span>
-          <span class="add" data-add title="${t("builder.add")}">+</span>
-          <span class="add exc" data-exc title="${t("builder.exclude")}">−</span></button>`).join("");
+          <span class="add" data-add="${esc(n)}" role="button" tabindex="0" title="${t("builder.add")}" aria-label="${esc(t("builder.node.aria", { name: ingName(n) }))}">+</span>
+          <span class="add exc" data-exc="${esc(n)}" role="button" tabindex="0" title="${t("builder.exclude")}" aria-label="${esc(t("builder.exclude.name", { name: ingName(n) }))}">−</span></button>`).join("");
     }
     $("ingList").innerHTML = html || `<p style="color:var(--muted);padding:12px">${t("builder.nothing")}</p>`;
   }
@@ -217,6 +217,10 @@
     if (e.target.closest("[data-exc]")) return exclude(item.dataset.ing);
     picker.closeOnMobile();
     only(item.dataset.ing);
+  });
+  $("ingList").addEventListener("keydown", e => {
+    const b = (e.key === "Enter" || e.key === " ") && e.target.closest("[data-add], [data-exc]");
+    if (b) { e.preventDefault(); b.click(); }          // «+» и «−» лежат внутри кнопки, и сама она сработать не должна
   });
   $("detail").addEventListener("click", e => {
     const t = e.target;

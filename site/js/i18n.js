@@ -2,6 +2,12 @@
    Подключается до common.js. Переводы данных (теги, ингредиенты, тексты коктейлей)
    приходят из data.js (поля i18n и terms), их готовит src/export_site_data.py. */
 (function () {
+  // шрифты подключены с media="print", т.е страница их не ждёт: пока чужой сервер не ответил, текст набран системными
+  document.querySelectorAll("link[data-fonts]").forEach(l => {
+    const on = () => { l.media = "all"; };
+    if (l.sheet) on(); else l.addEventListener("load", on, { once: true });
+  });
+
   const LANGS = { ru: "Русский", en: "English" };
   const KEY = "bar.lang";
 
@@ -11,7 +17,7 @@
       "title.builder": "Конструктор — Барная карта",
       "title.subs": "Замены — Барная карта",
       "logo": "Барная <span>карта</span>",
-      "nav.search": "Поиск", "nav.builder": "Конструктор", "nav.subs": "Замены", "nav.mybar": "Мой бар", "nav.diary": "Дневник", "nav.cabinet": "Кабинет",
+      "nav.search": "Поиск", "nav.builder": "Конструктор", "nav.subs": "Замены", "nav.mybar": "Мой бар", "nav.diary": "Дневник", "nav.cabinet": "Кабинет", "nav.more": "Ещё", "nav.settings": "Настройки",
       "help.aria": "Подсказка к странице",
       "title.mybar": "Мой бар — Барная карта",
       "mybar.title": "Мой бар", "mybar.tab.bar": "Бар", "mybar.tab.buy": "Покупки",
@@ -29,7 +35,7 @@
       "mybar.mode.all": "Всё, что есть", "mybar.mode.alc": "Только алкоголь",
       "mybar.hint.all": "учитываем все отмеченные ингредиенты",
       "mybar.hint.alc": "отмечаете только бутылки — остальное перечислим",
-      "mybar.have": "В баре", "mybar.selected": "выбрано {n}", "mybar.clear": "очистить",
+      "mybar.have": "В баре", "mybar.selected": "выбрано {n}", "mybar.clear": "очистить", "mybar.cleared": "Бар очищен, убрано: {n}.", "mybar.cleared.undo": "отменить",
       "mybar.start.title": "Что есть в баре?",
       "mybar.start.text": "Отметьте бутылки и продукты в списке или начните с самых ходовых:",
       "mybar.start.alc": "Отметьте бутылки в списке или начните с самых ходовых:",
@@ -59,17 +65,21 @@
       "results.title": "Коктейли",
       "results.clear": "сбросить всё",
       "results.empty.title": "Ничего не нашлось",
-      "results.empty.text": "Попробуйте убрать один из тегов — фильтр показывает только коктейли, где есть все выбранные.",
+      "results.empty.text": "Попробуйте сократить запрос или убрать один из тегов.",
       "tags.aria": "Теги", "tags.more": "показать все ({n})", "tags.less": "свернуть", "tags.remove": "Убрать",
+      "results.lucky": "Наугад", "results.near": "Возможно, вы искали:", "skip.results": "К коктейлям", "top.aria": "Наверх",
+      "suggest.var": "вариация: {name}", "card.var": "Вариация: {name}",
       "suggest.tags": "Теги", "suggest.cocktails": "Коктейли",
       "group.flavor": "Вкус", "group.strength": "Крепость", "group.occasion": "Настроение и повод",
-      "group.base": "База", "group.extra": "Ещё",
+      "group.base": "База", "group.extra": "Ещё", "group.free": "Состав",
+      "free.egg": "без яйца", "free.milk": "без молочного", "free.nuts": "без орехов",
+      "free.note": "по рецепту, без гарантии для аллергиков",
       "strength.zero": "безалкогольный, 0%", "badge.zero": "0%, без алкоголя",
 
       "modal.close": "Закрыть", "modal.recipe": "Состав", "modal.method": "Приготовление",
       "modal.facts": "Подача и происхождение", "modal.history": "История", "modal.variations": "Вариации",
       "modal.about": "О напитке", "dr.kind": "Вид",
-      "modal.optional": "по желанию",
+      "modal.optional": "по желанию", "modal.tags.more": "ещё {n}",
       "fact.glass": "Бокал", "fact.method": "Метод", "fact.ice": "Лёд", "fact.garnish": "Украшение",
       "fact.family": "Семейство", "fact.era": "Эпоха", "fact.year": "Год", "fact.origin": "Откуда",
       "fact.creator": "Автор", "fact.iba": "IBA",
@@ -113,7 +123,7 @@
       "title.builder": "Builder — Bar Map",
       "title.subs": "Substitutes — Bar Map",
       "logo": "Bar <span>Map</span>",
-      "nav.search": "Search", "nav.builder": "Builder", "nav.subs": "Substitutes", "nav.mybar": "My bar", "nav.diary": "Diary", "nav.cabinet": "Profile",
+      "nav.search": "Search", "nav.builder": "Builder", "nav.subs": "Substitutes", "nav.mybar": "My bar", "nav.diary": "Diary", "nav.cabinet": "Profile", "nav.more": "More", "nav.settings": "Settings",
       "help.aria": "About this page",
       "title.mybar": "My bar — Bar Map",
       "mybar.title": "My bar", "mybar.tab.bar": "Bar", "mybar.tab.buy": "Shopping list",
@@ -131,7 +141,7 @@
       "mybar.mode.all": "Everything I have", "mybar.mode.alc": "Alcohol only",
       "mybar.hint.all": "all ticked ingredients are taken into account",
       "mybar.hint.alc": "tick only bottles — we'll list the rest",
-      "mybar.have": "In my bar", "mybar.selected": "{n} selected", "mybar.clear": "clear",
+      "mybar.have": "In my bar", "mybar.selected": "{n} selected", "mybar.clear": "clear", "mybar.cleared": "Bar cleared, removed: {n}.", "mybar.cleared.undo": "undo",
       "mybar.start.title": "What's in your bar?",
       "mybar.start.text": "Tick bottles and mixers in the list, or start with the most common ones:",
       "mybar.start.alc": "Tick bottles in the list, or start with the most common ones:",
@@ -161,17 +171,21 @@
       "results.title": "Cocktails",
       "results.clear": "clear all",
       "results.empty.title": "Nothing found",
-      "results.empty.text": "Try removing one of the tags — the filter only shows cocktails that match all of them.",
+      "results.empty.text": "Try shortening the query or removing one of the tags.",
       "tags.aria": "Tags", "tags.more": "show all ({n})", "tags.less": "show less", "tags.remove": "Remove",
+      "results.lucky": "Surprise me", "results.near": "Did you mean:", "skip.results": "Skip to cocktails", "top.aria": "Back to top",
+      "suggest.var": "variation of {name}", "card.var": "Variation: {name}",
       "suggest.tags": "Tags", "suggest.cocktails": "Cocktails",
       "group.flavor": "Flavor", "group.strength": "Strength", "group.occasion": "Mood & occasion",
-      "group.base": "Base", "group.extra": "More",
+      "group.base": "Base", "group.extra": "More", "group.free": "Free from",
+      "free.egg": "egg-free", "free.milk": "dairy-free", "free.nuts": "nut-free",
+      "free.note": "based on the recipe, not a guarantee for allergies",
       "strength.zero": "non-alcoholic, 0%", "badge.zero": "0%, alcohol-free",
 
       "modal.close": "Close", "modal.recipe": "Ingredients", "modal.method": "Method",
       "modal.facts": "Serving & origin", "modal.history": "History", "modal.variations": "Variations",
       "modal.about": "About", "dr.kind": "Kind",
-      "modal.optional": "optional",
+      "modal.optional": "optional", "modal.tags.more": "{n} more",
       "fact.glass": "Glass", "fact.method": "Method", "fact.ice": "Ice", "fact.garnish": "Garnish",
       "fact.family": "Family", "fact.era": "Era", "fact.year": "Year", "fact.origin": "Origin",
       "fact.creator": "Created by", "fact.iba": "IBA",
@@ -244,7 +258,8 @@
   /* ---------- статичный текст страниц: data-i18n, data-i18n-html, data-i18n-placeholder ---------- */
   function applyStatic() {
     document.documentElement.lang = lang;
-    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    // строку, которую ещё не добавил свой скрипт, пока не трогаем, иначе на экране мелькнёт её ключ
+    document.querySelectorAll("[data-i18n]").forEach(el => { if (UI.ru[el.dataset.i18n]) el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
     document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });

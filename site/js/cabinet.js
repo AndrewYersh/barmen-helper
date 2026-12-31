@@ -69,7 +69,7 @@
       "err.mismatch": "Пароли не совпадают.",
       "err.login_taken": "Такой логин уже занят.",
       "err.bad_credentials": "Неверный логин или пароль.",
-      "err.too_many_requests": "Слишком много запросов. Подождите минуту.",
+      "err.too_many_requests": "Слишком много запросов. Подождите минуту.", "err.wait": "Слишком много попыток. Попробуйте через {n} {word}.",
       "err.too_many_attempts": "Слишком много неудачных попыток. Попробуйте через 15 минут.",
       "err.not_synced": "Последние изменения ещё не дошли до сервера. Подождите несколько секунд и попробуйте снова.", "err.offline": "Нет связи с сервером.",
       "err.generic": "Что-то пошло не так. Попробуйте ещё раз.",
@@ -137,7 +137,7 @@
       "err.mismatch": "Passwords do not match.",
       "err.login_taken": "This login is already taken.",
       "err.bad_credentials": "Wrong login or password.",
-      "err.too_many_requests": "Too many requests. Wait a minute.",
+      "err.too_many_requests": "Too many requests. Wait a minute.", "err.wait": "Too many attempts. Try again in {n} {word}.",
       "err.too_many_attempts": "Too many failed attempts. Try again in 15 minutes.",
       "err.not_synced": "Your latest changes have not reached the server yet. Wait a few seconds and try again.", "err.offline": "No connection to the server.",
       "err.generic": "Something went wrong. Please try again.",
@@ -433,11 +433,18 @@
     if (tab === "account") render();
   }
 
-  function showErr(code) {
-    const el = $("authErr");
+  /** Текст ошибки сервера. Если ждать дольше минуты, говорим сколько. */
+  function errText(e) {
+    const n = Math.ceil((e.wait || 0) / 60);
+    if (e.message === "too_many_requests" && n > 1) return t("err.wait", { n, word: plural(n, ["минуту", "минуты", "минут"], ["minute", "minutes"]) });
+    const code = "err." + (e.status === 0 ? "offline" : e.message);
+    return t(code) !== code ? t(code) : t("err.generic");
+  }
+  function showErr(e) {
+    const el = $("authErr"), text = !e ? "" : typeof e === "string" ? t("err." + e) : errText(e);
     if (!el) return;
-    el.hidden = !code;
-    el.textContent = code ? (I.t("err." + code) !== "err." + code ? t("err." + code) : t("err.generic")) : "";
+    el.hidden = !text;
+    el.textContent = text;
   }
 
   /* ---------- события ---------- */
@@ -484,7 +491,7 @@
     if ((el = g("[data-add]"))) { A.toggle(collId, el.dataset.add, true); return; }
     if ((el = g("[data-share]"))) {
       el.disabled = true;
-      try { await A.share(el.dataset.share); } catch (e) { alert(t("err." + (A.syncError || (e.status === 429 ? "too_many_requests" : e.message === "not_synced" ? "not_synced" : "offline")))); el.disabled = false; }
+      try { await A.share(el.dataset.share); } catch (e) { alert(A.syncError ? t("err." + A.syncError) : e.status === 429 ? errText(e) : t(e.message === "not_synced" ? "err.not_synced" : "err.offline")); el.disabled = false; }
       return;
     }
     if ((el = g("[data-unshare]"))) { try { await A.unshare(el.dataset.unshare); } catch (_) { alert(t("err.offline")); } return; }
@@ -557,7 +564,7 @@
         render();
       } catch (err) {
         btn.disabled = false;
-        showErr(err.status === 0 ? "offline" : err.message);
+        showErr(err);
       }
       return;
     }
@@ -575,7 +582,7 @@
       render();
     } catch (err) {
       btn.disabled = false; btn.textContent = label;
-      showErr(err.message === "cancelled" ? "" : err.status === 0 ? "offline" : err.message);
+      showErr(err.message === "cancelled" ? "" : err);
     }
   });
 

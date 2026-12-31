@@ -15,10 +15,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" data-fonts>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <button type="button" id="skip" class="skip" data-i18n="skip.results">К коктейлям</button>
   <header class="topbar">
     <a class="logo" href="index.html" data-i18n-html="logo">Барная <span>карта</span></a>
     <nav class="nav">
@@ -55,6 +56,7 @@
       <div class="results-head">
         <h2 data-i18n="results.title">Коктейли</h2>
         <span id="count" class="count"></span>
+        <button type="button" id="lucky" class="clear-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01" stroke-width="3" stroke-linecap="round"/></svg><span data-i18n="results.lucky">Наугад</span></button>
         <div id="active" class="active-filters"></div>
         <button id="clear" class="clear-btn" hidden data-i18n="results.clear">сбросить всё</button>
       </div>
@@ -62,8 +64,8 @@
     </section>
   </main>
 
-  <script src="data/data.js"></script>
   <script src="js/i18n.js"></script>
+  <script src="data/data.js"></script>
   <script src="js/common.js"></script>
   <script src="js/shelf.js"></script>
   <script src="js/drinks.js"></script>

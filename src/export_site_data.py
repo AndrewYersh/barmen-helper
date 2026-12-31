@@ -187,6 +187,8 @@ def main():
             ru = {f: r[f].strip() for f in i18n_tool.INFO_FIELDS}
             v["info"] = {"abv": r["abv"].strip(), **ru,
                          "i18n": tr_fields("ingredient_info", n, ru, i18n_tool.INFO_FIELDS)}
+            if r.get("aliases"):                          # марки и другие названия, по которым ингредиент ищут
+                v["aliases"] = [a.strip() for a in r["aliases"].split("|") if a.strip()]
     no_info = sorted(n for n in ingredients if n not in info)
     unknown_info = sorted(set(info) - set(ingredients))
     payload = {"cocktails": out, "ingredients": ingredients, "categories": cats,

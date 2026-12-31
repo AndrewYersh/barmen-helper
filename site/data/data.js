@@ -20003,6 +20003,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Водка"
+     ],
+     "alt": [
+      "Джин"
      ]
     },
     {
@@ -20073,6 +20076,9 @@ window.BAR_DATA = {
      "optional": false,
      "canon": [
       "Водка"
+     ],
+     "alt": [
+      "Джин"
      ]
     },
     {
@@ -42396,7 +42402,7 @@ window.BAR_DATA = {
    "origin": "ЮАР / Австралия",
    "year": "1950",
    "creator": "",
-   "description": "Рок шэнди — популярный в ЮАР и Австралии напиток из лимонада и содовой поровну с несколькими каплями Ангостуры. Менее сладкий, чем лимонад, и пряный за счёт биттера; его часто заказывают водители и спортсмены.",
+   "description": "Рок шэнди — популярный в ЮАР и Австралии напиток из лимонада и содовой поровну с несколькими каплями Ангостуры. Менее сладкий, чем лимонад, и пряный за счёт биттера; его часто заказывают водители и спортсмены. Ангостура содержит алкоголь: в бокал его попадает совсем немного, но полностью безалкогольным напиток не назвать.",
    "image": null,
    "ingredients": [
     {
@@ -42440,7 +42446,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Pour lemonade and soda over ice and add bitters.",
-     "description": "The Rock Shandy, popular in South Africa and Australia, is equal parts lemonade and soda water with a few dashes of Angostura. Less sweet than lemonade and spicy from the bitters; it's a common order for drivers and athletes.",
+     "description": "The Rock Shandy, popular in South Africa and Australia, is equal parts lemonade and soda water with a few dashes of Angostura. Less sweet than lemonade and spicy from the bitters; it's a common order for drivers and athletes. Angostura contains alcohol: only a tiny amount ends up in the glass, but the drink is not strictly alcohol-free.",
      "garnish": "lemon wheel",
      "origin": "South Africa / Australia"
     }
@@ -42478,7 +42484,7 @@ window.BAR_DATA = {
    "origin": "Австралия",
    "year": "1950",
    "creator": "",
-   "description": "LLB — фирменный безалкогольный напиток австралийских пабов: лимонно-лаймовая газировка, лаймовый кордиал и щедрая порция Ангостуры, которая окрашивает напиток в розовый. Освежающий, сладко-пряный.",
+   "description": "LLB — фирменный безалкогольный напиток австралийских пабов: лимонно-лаймовая газировка, лаймовый кордиал и щедрая порция Ангостуры, которая окрашивает напиток в розовый. Освежающий, сладко-пряный. Ангостура содержит алкоголь: в бокал его попадает совсем немного, но полностью безалкогольным напиток не назвать.",
    "image": null,
    "ingredients": [
     {
@@ -42522,7 +42528,7 @@ window.BAR_DATA = {
    "i18n": {
     "en": {
      "instructions": "Soak the ice with bitters, then top up with soda and cordial.",
-     "description": "LLB is the signature soft drink of Australian pubs: lemon-lime soda, lime cordial and a generous dose of Angostura, which turns the drink pink. Refreshing, sweet and spiced.",
+     "description": "LLB is the signature soft drink of Australian pubs: lemon-lime soda, lime cordial and a generous dose of Angostura, which turns the drink pink. Refreshing, sweet and spiced. Angostura contains alcohol: only a tiny amount ends up in the glass, but the drink is not strictly alcohol-free.",
      "garnish": "lemon wedge",
      "origin": "Australia"
     }
@@ -49194,7 +49200,11 @@ window.BAR_DATA = {
       "taste": "Neutral, bubbly"
      }
     }
-   }
+   },
+   "aliases": [
+    "club soda",
+    "soda water"
+   ]
   },
   "Тёмный ром": {
    "category": "Крепкий алкоголь",
@@ -49449,7 +49459,12 @@ window.BAR_DATA = {
       "taste": "Coffee, caramel, sweet"
      }
     }
-   }
+   },
+   "aliases": [
+    "Калуа",
+    "Kahlua",
+    "Tia Maria"
+   ]
   },
   "Сливочный ликёр": {
    "category": "Ликёры",
@@ -49466,7 +49481,11 @@ window.BAR_DATA = {
       "taste": "Cream, vanilla, cocoa"
      }
     }
-   }
+   },
+   "aliases": [
+    "Бейлис",
+    "Baileys"
+   ]
   },
   "Апельсиновый кюрасао": {
    "category": "Ликёры",

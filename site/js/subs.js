@@ -19,7 +19,7 @@
 
   function renderList() {
     const f = norm(filter).trim();
-    const names = Object.keys(SUBS).filter(n => !f || norm(n + " " + ingName(n)).includes(f));
+    const names = Object.keys(SUBS).filter(n => !f || window.BAR.ingFind(n, f));
     const cats = [...DATA.categories, ""];
     let html = "";
     for (const cat of cats) {
@@ -98,7 +98,7 @@
     writeHash({ ing: current });
   }
 
-  const select = n => { current = n; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const select = n => { current = n; render(); window.scrollTo({ top: 0, behavior: window.BAR.smooth() }); };
   $("subQ").addEventListener("input", e => { filter = e.target.value; renderList(); });
   $("subList").addEventListener("click", e => {
     const b = e.target.closest("[data-ing]");

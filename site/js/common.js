@@ -41,11 +41,24 @@
     occasion: { title: t("group.occasion"), cls: "g-occasion", get: c => c.occasion },
     base:     { title: t("group.base"),     cls: "g-base",     get: c => [c.base_spirit] },
     extra:    { title: t("group.extra"),    cls: "g-extra",    get: c => c.extra },
+    free:     { title: t("group.free"),     cls: "g-free",     get: c => freeOf(c), note: t("free.note") },
   };
+  /* ---------- чего в коктейле нет: теги «без яйца», «без молочного», «без орехов» ----------
+     Необязательный ингредиент и украшение тоже считаем: лучше не показать лишнего, чем обещать зря. */
+  const CONTAINS = {
+    egg:  [["Яйцо", "Яичный белок", "Яичный ликёр", "Мороженое"], /яйц|желт|белок/],
+    milk: [["Молоко", "Сливки", "Сгущённое молоко", "Сливочный ликёр", "Сливочное масло", "Мороженое", "Якульт", "Шоколад"], /сливк|молок|шоколад(?!ный ободок)/],
+    nuts: [["Амаретто", "Оршад", "Миндальный ликёр", "Ореховый ликёр", "Фалернум"], /миндал|(?<!мускатный )орех/],
+  };
+  function freeOf(c) {
+    if (c.drink || !c.ingredients.every(i => i.canon.length && i.canon.every(n => DATA.ingredients[n]))) return [];   // про незнакомый ингредиент ничего не обещаем
+    const has = new Set(c.ingredients.flatMap(i => [...i.canon, ...(i.alt || [])])), g = String(c.garnish || "").toLowerCase();
+    return Object.keys(CONTAINS).filter(k => !CONTAINS[k][0].some(n => has.has(n)) && !CONTAINS[k][1].test(g));
+  }
   const STRENGTH_ORDER = ["безалкогольный", "лёгкий", "средний", "крепкий"];
   const STRENGTH_CLS = plainMap({ "безалкогольный": "st-zero", "лёгкий": "st-light", "средний": "st-medium", "крепкий": "st-strong" });
   const tagClass = (g, v) => GROUPS[g].cls + (g === "strength" ? " " + (STRENGTH_CLS[v] || "") : "");
-  const tagText = (g, v) => g === "strength" && v === "безалкогольный" ? t("strength.zero") : term(v);
+  const tagText = (g, v) => g === "free" ? t("free." + v) : g === "strength" && v === "безалкогольный" ? t("strength.zero") : term(v);
 
   /* ---------- категории ингредиентов ---------- */
   const CAT_COLORS = ["#e0a458", "#c8743f", "#d9694a", "#b5708f", "#8f6a4a", "#e6c55a",
@@ -365,18 +378,22 @@
     return `${RU ? a.replace(/\./g, ",") : a} ${unitName(i.unit, x / y)}`;
   }
 
-  /* ---------- телефон: системная кнопка «Назад» закрывает верхнее окно, а не страницу ----------
+  /* ---------- кнопка «Назад» закрывает верхнее окно, а не страницу ----------
      Открывая окно, кладём в историю запись с его глубиной { bar: n }. onBack(close) возвращает функцию,
-     которую вызываем, когда окно закрыли иначе: она убирает эту запись (leave: оставляет, т.к сейчас уйдём со страницы). */
+     которую вызываем, когда окно закрыли иначе: она убирает эту запись (leave: оставляет, т.к сейчас уйдём со страницы).
+     Окно коктейля закрываем так и на компьютере (always): у него свой адрес, и «Назад» ждут именно к списку. */
   const layers = [];
   let curUrl = location.href, skipPop = 0;
   try { history.replaceState({ bar: 0 }, ""); } catch (_) { /* file:// в некоторых браузерах */ }
-  function onBack(close) {
-    if (!MOBILE.matches) return () => {};
+  function onBack(close, always) {
+    if (!always && !MOBILE.matches) return () => {};
     const layer = { close };
     layers.push(layer);
     curUrl = location.href;
+    // закрыв окно, браузер вернул бы прежнюю прокрутку и сбил переход к выбранному тегу. Сама страница под окном не двигалась
+    history.scrollRestoration = "manual";
     history.pushState({ bar: layers.length }, "");
+    history.scrollRestoration = "auto";
     return leave => {
       const i = layers.indexOf(layer);
       if (i < 0) return;
@@ -388,6 +405,7 @@
     };
   }
   window.addEventListener("popstate", e => {
+    history.scrollRestoration = "auto";
     const depth = e.state && e.state.bar;
     if (depth == null) {                          // обычный переход по ссылке с хэшем внутри страницы
       layers.length = 0; curUrl = location.href;
@@ -403,6 +421,15 @@
   });
 
   /* ---------- модальное окно ---------- */
+  /** Tab ходит по кругу внутри открытого окна и не уводит на страницу под ним. */
+  function trapTab(e, box) {
+    const list = [...box.querySelectorAll("button, a[href], input, select, textarea, [tabindex='0']")].filter(x => !x.disabled && x.offsetParent);
+    const first = list[0], last = list[list.length - 1], on = document.activeElement;
+    if (!first) return;
+    if (!box.contains(on)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && on === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && on === last) { e.preventDefault(); first.focus(); }
+  }
   let back, releaseModal = null, opener = null;       // opener: что было в фокусе до открытия окна
   function ensureModal() {
     if (back) return back;
@@ -410,6 +437,11 @@
     back.className = "modal-back";
     back.innerHTML = `<div class="modal" role="dialog" aria-modal="true"></div>`;
     document.body.appendChild(back);
+    // на телефоне название переезжает в полосу с крестиком, когда заголовок ушёл за край
+    back.addEventListener("scroll", () => {
+      const bar = back.querySelector(".modal-bar"), h = back.querySelector(".modal h2");
+      if (bar && h) bar.classList.toggle("on", h.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom - 8);
+    }, { passive: true });
     // текст выделяют мышью и отпускают кнопку уже за краем окна: браузер шлёт click на фон, но закрывать окно нельзя
     let downOnBack = false;
     back.addEventListener("mousedown", e => { downOnBack = e.target === back; });
@@ -417,14 +449,7 @@
     document.addEventListener("keydown", e => {
       if (!back.classList.contains("open")) return;
       if (e.key === "Escape") return closeModal();
-      if (e.key !== "Tab" || popFor) return;
-      // Tab ходит по кругу внутри окна и не уводит на страницу под ним
-      const list = [...back.querySelectorAll("button, a[href], input, select, textarea, [tabindex='0']")].filter(x => !x.disabled && x.offsetParent);
-      const first = list[0], last = list[list.length - 1], on = document.activeElement;
-      if (!first) return;
-      if (!back.contains(on)) { e.preventDefault(); first.focus(); }
-      else if (e.shiftKey && on === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && on === last) { e.preventDefault(); first.focus(); }
+      if (e.key === "Tab" && !popFor) trapTab(e, back);
     });
     back.addEventListener("click", e => {
       const t = e.target.closest("[data-tag]");
@@ -438,6 +463,8 @@
     });
     return back;
   }
+  /** Полоса с крестиком: остаётся на виду, пока окно листают. На компьютере от неё виден только крестик. */
+  const modalBar = name => `<div class="modal-bar"><b aria-hidden="true">${esc(name)}</b><button type="button" class="modal-close" aria-label="${t("modal.close")}">×</button></div>`;
   function tagChip(group, value, extraCls = "") {
     return `<button class="tag sm ${tagClass(group, value)} ${extraCls}" data-tag="${esc(group + ":" + value)}">${esc(tagText(group, value))}</button>`;
   }
@@ -445,7 +472,7 @@
   function drinkHTML(c) {
     const rows = [["dr.kind", c.kind], ["group.strength", c.abv], ["info.made", field(c, "made")], ["info.taste", field(c, "description")]].filter(([, v]) => v);
     return `
-      <button class="modal-close" aria-label="${t("modal.close")}">×</button>
+      ${modalBar(title(c))}
       <div class="modal-head">
         <h2>${esc(title(c))}</h2>
         ${subtitle(c) && subtitle(c) !== title(c) ? `<div class="en">${esc(subtitle(c))}</div>` : ""}
@@ -486,7 +513,7 @@
       ...c.extra.filter(t => !(c.strength === "безалкогольный" && t === "безалкогольный")).map(t => tagChip("extra", t)),
     ].join("");
     return `
-      <button class="modal-close" aria-label="${t("modal.close")}">×</button>
+      ${modalBar(own ? c.baseTitle : title(c))}
       <div class="modal-head">
         ${own ? `<button type="button" class="clear-btn rc-back" data-rc="open" data-id="${esc(own.c)}">← ${esc(t("rc.base"))}</button>` : ""}
         <h2>${esc(own ? c.baseTitle : title(c))}</h2>
@@ -508,6 +535,18 @@
           <div class="v-recipe">${esc(field(v, "ingredients"))}</div>
         </div>`).join("")}</div>` : ""}`;
   }
+  /** На телефоне оставляем две строки тегов и кнопку «ещё», чтобы состав был ближе к началу окна. */
+  function foldTags(box) {
+    const chips = box ? [...box.children] : [];
+    const rows = () => new Set([...box.children].filter(x => !x.hidden).map(x => x.offsetTop)).size;
+    if (!MOBILE.matches || !chips.length || rows() <= 2) return;
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "more-btn";
+    box.append(btn);
+    let n = 0;
+    do { chips[chips.length - ++n].hidden = true; btn.textContent = t("modal.tags.more", { n }); } while (rows() > 2 && n < chips.length);
+    btn.onclick = () => { chips.forEach(x => { x.hidden = false; }); btn.remove(); chips[chips.length - n].focus({ preventScroll: true }); };
+  }
   function openCocktail(id) {
     const c = byId[id];
     if (!c) return;
@@ -515,12 +554,14 @@
     if (!b.classList.contains("open")) opener = document.activeElement;
     window.SHELF.reset();
     b.querySelector(".modal").innerHTML = c.drink ? drinkHTML(c) : cocktailHTML(c);
-    if (!releaseModal) releaseModal = onBack(() => { releaseModal = null; closeModal(); });
+    b.querySelector(".modal").setAttribute("aria-label", c.version ? `${c.baseTitle}: ${c.version.name}` : title(c));
+    if (!releaseModal) releaseModal = onBack(() => { releaseModal = null; closeIngInfo(); closeModal(); }, true);
     // account.js добавляет кнопки «в избранное / в список» и запоминает просмотр
     document.dispatchEvent(new CustomEvent("bar:cocktail", { detail: { id, modal: b.querySelector(".modal") } }));
     b.classList.add("open");
     document.body.style.overflow = "hidden";
     b.scrollTop = 0;
+    foldTags(b.querySelector(".modal-tags"));
     b.querySelector(".modal-close").focus({ preventScroll: true });
     if (window.BAR.onModal) window.BAR.onModal(id);
   }
@@ -533,6 +574,9 @@
     if (window.BAR.onModal) window.BAR.onModal(null);
     if (releaseModal) { const r = releaseModal; releaseModal = null; r(leave === true); }
   }
+
+  /** Плавность прокрутки с учётом настройки «уменьшить движение». */
+  const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
   /* ---------- хэш-параметры URL ---------- */
   function readHash() {
@@ -550,6 +594,20 @@
   /** Для поиска: без регистра, «ё» как «е», «curaçao» как «curacao», любой апостроф как прямой. Кириллицу не разбираем, иначе «й» станет «и». */
   const norm = s => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[’‘ʼ`]/g, "'")
     .replace(/[\u00c0-\u024f]/g, ch => ch.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+
+  /** Для сравнения названий: norm без знаков и связок. «Gin & Tonic», «gin and tonic» и «gin-tonic» совпадают. */
+  const plain = s => (" " + norm(s).replace(/'/g, "").replace(/[^\p{L}\p{N}%]+/gu, " ") + " ")
+    .replace(/ (?:and|n|и) (?=\S)/g, " ").replace(/whisky/g, "whiskey").trim();
+  /** Под какими названиями ищут ингредиент: на обоих языках, как в рецептах («просекко») и народные из данных. */
+  const ingHay = plainMap();
+  for (const [n, v] of Object.entries(DATA.ingredients)) ingHay[n] = [n, ...Object.values(v.i18n || {}), ...(v.aliases || [])];
+  for (const c of DATA.cocktails) for (const i of c.ingredients) if (i.canon.length === 1)
+    ingHay[i.canon[0]].push(...[i.name, ...Object.values(i.i18n || {})].map(s => s.replace(/\(.*?\)/g, "").split(/ (?:или|or) /)[0]));
+  for (const n in ingHay) ingHay[n] = plain([...new Set(ingHay[n])].join(" | "));
+  const ingFind = (n, q) => {
+    const own = plain(n + " " + ingName(n)), all = " " + ingHay[n];
+    return plain(q).split(" ").every(w => own.includes(w) || all.includes(" " + w));
+  };
 
   /** Запоминает кнопку в фокусе по её data-атрибутам. Возвращает функцию, которая после перерисовки box вернёт фокус на такую же. */
   function keepFocus(box) {
@@ -652,7 +710,7 @@
         wrap.classList.add("open"); sheetBack.classList.add("open");
         document.body.classList.add("sheet-lock");
         sheetBack.onclick = api.close;
-        wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-label", opts.title || "");
+        wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-label", opts.title || ""); wrap.setAttribute("aria-modal", "true");
         head.querySelector(".sheet-done").focus({ preventScroll: true });
       },
       close() {
@@ -660,7 +718,7 @@
         isOpen = false;
         wrap.classList.remove("open"); sheetBack.classList.remove("open");
         document.body.classList.remove("sheet-lock");
-        wrap.removeAttribute("role"); wrap.removeAttribute("aria-label");
+        wrap.removeAttribute("role"); wrap.removeAttribute("aria-label"); wrap.removeAttribute("aria-modal");
         if (wrap.contains(document.activeElement)) btn.focus({ preventScroll: true });
         if (release) { const r = release; release = null; r(); }
       },
@@ -672,7 +730,10 @@
     };
     btn.addEventListener("click", api.open);
     head.querySelector(".sheet-done").addEventListener("click", api.close);
-    document.addEventListener("keydown", e => { if (e.key === "Escape") api.close(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") api.close();
+      if (e.key === "Tab" && isOpen && !popFor) trapTab(e, wrap);
+    });
     MOBILE.addEventListener?.("change", () => { if (!MOBILE.matches) api.close(); });
     return api;
   }
@@ -743,6 +804,7 @@
     pop.setAttribute("aria-label", ingName(n));
     const mobile = MOBILE.matches;
     pop.classList.toggle("as-sheet", mobile);
+    if (mobile) pop.setAttribute("aria-modal", "true"); else pop.removeAttribute("aria-modal");
     popBack.classList.toggle("open", mobile);
     pop.style.left = pop.style.top = "";
     pop.classList.add("open");
@@ -778,6 +840,7 @@
   }, true);
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && popFor) { e.stopImmediatePropagation(); closeIngInfo(); return; }
+    if (e.key === "Tab" && popFor) return trapTab(e, pop);
     const trg = (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-ing-info]");
     if (trg && trg.tagName !== "BUTTON") { e.preventDefault(); e.stopPropagation(); openIngInfo(trg.dataset.ingInfo, trg); }
   }, true);
@@ -785,10 +848,10 @@
   window.addEventListener("resize", () => closeIngInfo());
 
   window.BAR = {
-    DATA, byId, esc, cut, norm, abvText, keepFocus, GROUPS, STRENGTH_ORDER, tagClass, tagText,
+    DATA, byId, esc, cut, norm, plain, ingFind, abvText, keepFocus, GROUPS, STRENGTH_ORDER, tagClass, tagText,
     t, L, term, ingName, rawName, field, title, subtitle, cmp, plural: I.plural,
-    catColor, ingCategory, thumbHTML, recipeHTML, glassSVG, strengthBadge,
-    fmtAmount, navIcon, onBack, openCocktail, closeModal, tagChip, readHash, writeHash, sheet,
+    catColor, ingCategory, thumbHTML, recipeHTML, modalBar, glassSVG, strengthBadge,
+    fmtAmount, navIcon, onBack, smooth, openCocktail, closeModal, tagChip, readHash, writeHash, sheet,
     usage: n => usageCount.get(n) || 0, ingInfoHTML, inCocktails, infoBtn, openIngInfo, closeIngInfo, abvClass,
     onTagClick: null, onModal: null,
   };

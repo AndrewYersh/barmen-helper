@@ -6,7 +6,7 @@
 
   I.add({
     ru: {
-      "nav.more": "Ещё", "nav.settings": "Настройки", "title.settings": "Настройки — Барная карта",
+      "title.settings": "Настройки — Барная карта",
       "app.update": "Доступна новая версия приложения.", "app.update.do": "Обновить", "app.update.later": "Позже",
       "net.off": "Офлайн-режим: приложение не обращается к серверу.",
       "net.check": "Проверяем связь с сервером…",
@@ -17,7 +17,7 @@
       "net.retry": "Проверить ещё раз",
     },
     en: {
-      "nav.more": "More", "nav.settings": "Settings", "title.settings": "Settings — Bar Map",
+      "title.settings": "Settings — Bar Map",
       "app.update": "A new version of the app is available.", "app.update.do": "Update", "app.update.later": "Later",
       "net.off": "Offline mode: the app does not contact the server.",
       "net.check": "Checking the server…",
@@ -177,6 +177,17 @@
     back.addEventListener("click", () => show(false));
     document.addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("open")) { show(false); moreBtn.focus(); } });
   }
+
+  /* ---------- «Наверх» на длинных страницах ---------- */
+  const up = document.createElement("button");
+  up.type = "button"; up.className = "to-top"; up.hidden = true; up.setAttribute("aria-label", t("top.aria"));
+  up.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
+  up.addEventListener("click", () => {
+    scrollTo({ top: 0, behavior: window.BAR.smooth() });
+    up.blur();
+  });
+  document.body.append(up);
+  addEventListener("scroll", () => { up.hidden = scrollY < innerHeight * 2; }, { passive: true });
 
   window.APP = {
     HOST, SERVER, standalone, touch, canSW, mode, setMode, ping, statusHTML, version, sendFile, pickFile,

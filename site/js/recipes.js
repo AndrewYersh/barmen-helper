@@ -225,7 +225,7 @@
       ing: base.ingredients.map(i => ({ n: i.name, a: i.amount, u: i.unit, ...(i.optional && { o: true }) })),
     });
     modal.innerHTML = `
-      <button class="modal-close" aria-label="${esc(t("modal.close"))}">×</button>
+      ${B.modalBar(title(base))}
       <div class="modal-head"><h2>${esc(t(old ? "rc.title.edit" : "rc.title", { name: title(base) }))}</h2>
         ${saved ? `<p class="rc-draft" role="status">${esc(t("rc.draft"))}</p>` : ""}</div>
       <form class="rc-form" novalidate>

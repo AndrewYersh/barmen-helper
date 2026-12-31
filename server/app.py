@@ -122,8 +122,8 @@ _rl_lock = threading.Lock()
 _rl_clean = [0]
 
 
-def limit(key: str, n: int, per: int) -> None:
-    """Фиксированное окно: не больше n событий за per секунд, иначе 429."""
+def limit(key: str, n: int, per: int, spend: bool = True) -> None:
+    """Фиксированное окно: не больше n событий за per секунд, иначе 429. Со spend=False только проверяем, не считая событие."""
     t = now()
     w = t // per
     with _rl_lock:
@@ -138,7 +138,8 @@ def limit(key: str, n: int, per: int) -> None:
             win, cnt = w, 0
         if cnt >= n:
             raise HTTPException(429, "too_many_requests", headers={"Retry-After": str((w + 1) * per - t)})
-        _rl[k] = (win, cnt + 1)
+        if spend:
+            _rl[k] = (win, cnt + 1)
 
 
 def client_ip(req: Request) -> str:
@@ -238,6 +239,11 @@ def sid_of(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def set_session_cookie(resp: Response, token: str) -> None:
+    resp.set_cookie(COOKIE, token, max_age=SESSION_DAYS * 86400, httponly=True,
+                    secure=COOKIE_SECURE, samesite="lax", path="/")
+
+
 def new_session(resp: Response, user_id: int, ua: str) -> None:
     token = secrets.token_urlsafe(32)
     t = now()
@@ -250,8 +256,7 @@ def new_session(resp: Response, user_id: int, ua: str) -> None:
                    (user_id, user_id, MAX_SESSIONS))
         db.execute("DELETE FROM sessions WHERE expires < ?", (t,))
     tx(run)
-    resp.set_cookie(COOKIE, token, max_age=SESSION_DAYS * 86400, httponly=True,
-                    secure=COOKIE_SECURE, samesite="lax", path="/")
+    set_session_cookie(resp, token)
 
 
 def current(req: Request, required=True):
@@ -270,6 +275,7 @@ def current(req: Request, required=True):
     t = now()
     if t - row["last_seen"] > SESSION_TOUCH:
         q("UPDATE sessions SET last_seen=?, expires=? WHERE id=?", (t, t + SESSION_DAYS * 86400, row["sid"]))
+        req.state.renew = token                           # срок вырос и у cookie, её заново поставит guard
     return row
 
 
@@ -429,7 +435,10 @@ async def guard(req: Request, call_next):
                     raise HTTPException(413, "too_large")
         except HTTPException as e:
             return JSONResponse({"error": e.detail}, e.status_code, headers=e.headers)
+    req.state.renew = None
     resp = await call_next(req)
+    if req.state.renew and "set-cookie" not in resp.headers:
+        set_session_cookie(resp, req.state.renew)
     if "cache-control" not in resp.headers:   # API не кэшируем, статику — только со сверкой ETag
         resp.headers["Cache-Control"] = "no-store" if req.url.path.startswith("/api/") else "no-cache"
     return resp
@@ -499,7 +508,7 @@ def _me(row, req: Request):
 def register(body: AuthIn, req: Request, resp: Response):
     ip = client_ip(req)
     limit("auth:" + ip, 10, 60)
-    limit("reg:" + ip, 5, 3600)
+    limit("reg:" + ip, 5, 3600, spend=False)              # считаем только созданные аккаунты, а не опечатки в форме
     if not LOGIN_RE.fullmatch(body.login):
         raise HTTPException(400, "bad_login")
     if not pw_valid(body.password):
@@ -512,6 +521,10 @@ def register(body: AuthIn, req: Request, resp: Response):
                                        (body.login, h, now())).lastrowid)
     except sqlite3.IntegrityError:
         raise HTTPException(409, "login_taken")
+    try:
+        limit("reg:" + ip, 5, 3600)
+    except HTTPException:                                 # предел заняла одновременная регистрация, а этот аккаунт уже создан
+        pass
     new_session(resp, uid, req.headers.get("user-agent", ""))
     return {"login": body.login, "created": now()}
 
